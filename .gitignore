@@ -1,0 +1,40 @@
+# Virtual environment
+venv/
+.env
+env/
+ENV/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore compiled model files
+*.pkl
+*.joblib
+*.h5
+*.pt
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# Logs
+*.log
+
+# VSCode / PyCharm
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+
+# Local data / temp files
+/data/
+tmp/
+*.tmp
+
+# Byte-compiled files
+*.so
+
+# Uvicorn reload artifacts
+*.pid
