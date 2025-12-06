@@ -1,6 +1,6 @@
 
 
-# ML Prediction Service
+# Machine Learning Service
 
 ## Getting Started
 
