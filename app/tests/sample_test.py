@@ -1,4 +1,4 @@
-# test_example.py
+# sample test
 
 
 def add(x, y):

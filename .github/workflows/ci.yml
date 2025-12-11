@@ -18,7 +18,7 @@ jobs:
         run: ruff check --output-format=github .
       - name: Get Python changed files
         id: changed-py-files
-        uses: tj-actions/changed-files@v23
+        uses: tj-actions/changed-files@v40
         with:
           files: |
             *.py
