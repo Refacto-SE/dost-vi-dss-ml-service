@@ -1,0 +1,76 @@
+[project]
+name = "dost-vi-dss-ml-service"
+version = "0.1.0"
+description = "Machine Learning Service for DOST-VI"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+
+dependencies = [
+    "annotated-doc>=0.0.4",
+    "annotated-types>=0.7.0",
+    "anyio>=4.12.0",
+    "click>=8.3.1",
+    "fastapi>=0.123.10",
+    "h11>=0.16.0",
+    "idna>=3.11",
+    "joblib>=1.5.2",
+    "librt>=0.7.3",
+    "numpy>=2.3.5",
+    "packaging>=25.0",
+    "pandas>=2.3.3",
+    "pydantic>=2.12.5",
+    "pydantic-core>=2.41.5",
+    "Pygments>=2.19.2",
+    "python-dateutil>=2.9.0.post0",
+    "pytz>=2025.2",
+    "scikit-learn>=1.7.2",
+    "scipy>=1.16.3",
+    "six>=1.17.0",
+    "starlette>=0.50.0",
+    "threadpoolctl>=3.6.0",
+    "typing-inspection>=0.4.2",
+    "typing-extensions>=4.15.0",
+    "tzdata>=2025.2",
+    "uvicorn>=0.38.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "cfgv>=3.5.0",
+    "distlib>=0.4.0",
+    "filelock>=3.20.0",
+    "identify>=2.6.15",
+    "iniconfig>=2.3.0",
+    "mypy>=1.19.0",
+    "mypy-extensions>=1.1.0",
+    "nodeenv>=1.9.1",
+    "pathspec>=0.12.1",
+    "platformdirs>=4.5.1",
+    "pluggy>=1.6.0",
+    "pre-commit>=4.5.0",
+    "pytest>=9.0.2",
+    "PyYAML>=6.0.3",
+    "ruff>=0.14.8",
+    "virtualenv>=20.35.4",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]
+addopts = ["-v"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

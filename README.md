@@ -13,10 +13,26 @@ source venv/bin/activate  # Linux/Mac
 ### 2. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### 3. Run the service locally
+
+#### Development dependencies (includes pytest, ruff):
+
+```bash
+pip install -e ".[dev]"
+```
+
+### 3. Set up pre-commit hooks (optional)
+
+```bash
+pre-commit install
+```
+
+This enables automated code quality checks before each commit.
+
+### 4. Run the service
 
 ```bash
 uvicorn app.main:app --reload
@@ -55,3 +71,20 @@ docker run -p 8000:8000 dost-vi-dss-ml-service
 
 - This maps **container port 8000** to **0.0.0.0:8000**
 - The ML service should now be reachable at [http://0.0.0.0:8000](http://0.0.0.0:8000) or [http://localhost:8000](http://localhost:8000)
+- Open browser: `http://127.0.0.1:8000/` → Should show `{"message": "Service is alive!"}`
+
+## Development
+
+### Run tests
+
+```bash
+pytest
+```
+
+### Code formatting & linting
+
+```bash
+ruff check .          # Check for issues
+ruff check . --fix    # Auto-fix issues
+ruff format .         # Format code
+```
