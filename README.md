@@ -13,7 +13,7 @@ curl -sSL https://install.python-poetry.org | python3 -
 Then install the project dependencies:
 
 ```bash
-poetry install
+poetry install --no-root
 ```
 
 #### Development dependencies only:
