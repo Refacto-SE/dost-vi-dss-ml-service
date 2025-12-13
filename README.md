@@ -2,40 +2,36 @@
 
 ## Getting Started
 
-### 1. Set up a virtual environment (optional)
+### 1. Install dependencies
+
+Make sure you have [Poetry](https://python-poetry.org/) installed. If not, install it:
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-.\venv\Scripts\Activate.ps1 # Windows PowerShell
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-### 2. Install dependencies
+Then install the project dependencies:
 
 ```bash
-pip install -e .
+poetry install
 ```
 
-### 3. Run the service locally
+#### Development dependencies only:
 
-#### Development dependencies (includes pytest, ruff):
+Development dependencies (pytest, ruff, pre-commit) are automatically included with `poetry install`.
 
-```bash
-pip install -e ".[dev]"
-```
-
-### 3. Set up pre-commit hooks (optional)
+### 2. Set up pre-commit hooks
 
 ```bash
-pre-commit install
+poetry run pre-commit install
 ```
 
 This enables automated code quality checks before each commit.
 
-### 4. Run the service
+### 3. Run the service
 
 ```bash
-uvicorn app.main:app --reload
+poetry run uvicorn app.main:app --reload
 ```
 
 - Open browser: [http://127.0.0.1:8000/](http://127.0.0.1:8000/) → Should show `{"message": "Service is alive!"}`
@@ -78,13 +74,30 @@ docker run -p 8000:8000 dost-vi-dss-ml-service
 ### Run tests
 
 ```bash
-pytest
+poetry run pytest
 ```
 
 ### Code formatting & linting
 
 ```bash
-ruff check .          # Check for issues
-ruff check . --fix    # Auto-fix issues
-ruff format .         # Format code
+poetry run ruff check .          # Check for issues
+poetry run ruff check . --fix    # Auto-fix issues
+poetry run ruff format .         # Format code
 ```
+
+## Poetry Commands Reference
+
+| Command                            | Description                                       |
+| ---------------------------------- | ------------------------------------------------- |
+| `poetry install`                   | Install all dependencies from `poetry.lock`       |
+| `poetry add <package>`             | Add a new dependency to the project               |
+| `poetry add --group dev <package>` | Add a development dependency                      |
+| `poetry remove <package>`          | Remove a dependency from the project              |
+| `poetry update`                    | Update all dependencies to their latest versions  |
+| `poetry update <package>`          | Update a specific package                         |
+| `poetry show`                      | List all installed packages                       |
+| `poetry show <package>`            | Show details about a specific package             |
+| `poetry run <command>`             | Run a command within the virtual environment      |
+| `poetry shell`                     | Activate the virtual environment shell            |
+| `poetry lock`                      | Update `poetry.lock` without installing packages  |
+| `poetry env info`                  | Display information about the virtual environment |
