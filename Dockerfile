@@ -14,7 +14,7 @@ ENV POETRY_NO_INTERACTION=1 \
 WORKDIR /app
 
 # Install Poetry
-RUN pip install poetry==1.6.1
+RUN pip install poetry==2.2.1
 
 # Install the app
 COPY pyproject.toml poetry.lock ./
