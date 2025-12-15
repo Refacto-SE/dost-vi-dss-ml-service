@@ -1,9 +1,11 @@
 from fastapi import FastAPI, HTTPException, Depends
+from app.routers.predict import router as api_router
 from app.schemas.request_response import PredictionRequest, PredictionResponse
 from app.models.model import predict
 from app.core.auth.verify_key import verify_auth_key
 
-app = FastAPI(title="DOST-VI ML Service", version="0.1.0")
+app = FastAPI(title="dost-vi-dss-ml-service", version="0.1.1")
+app.include_router(api_router, prefix="/api")
 
 
 @app.get("/")
