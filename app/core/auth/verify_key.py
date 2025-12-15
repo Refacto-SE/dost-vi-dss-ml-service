@@ -2,12 +2,11 @@ from fastapi import HTTPException, Security
 from fastapi.security import APIKeyHeader
 import secrets
 import os
+from dotenv import load_dotenv
 
 # Load .env file only when running locally (not in Docker)
 # Docker uses --env-file which loads vars directly into container environment
 if os.getenv("DOCKER_CONTAINER") != "true":
-    from dotenv import load_dotenv
-
     load_dotenv()
 
 AUTH_KEY = os.getenv("ML_SERVICE_AUTH_KEY", "")
