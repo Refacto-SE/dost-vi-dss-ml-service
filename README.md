@@ -62,7 +62,7 @@ This will create a Docker image named `dost-vi-dss-ml-service`.
 After building the image, start a container:
 
 ```bash
-docker run -p 8000:8000 dost-vi-dss-ml-service
+docker run --env-file .env -p 8000:8000 dost-vi-dss-ml-service
 ```
 
 - This maps **container port 8000** to **0.0.0.0:8000**
