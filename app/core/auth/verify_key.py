@@ -10,7 +10,7 @@ if os.getenv("DOCKER_CONTAINER") != "true":
 
     load_dotenv()
 
-AUTH_KEY = os.getenv("ML_SERVICE_AUTH_KEY", "itlog")
+AUTH_KEY = os.getenv("ML_SERVICE_AUTH_KEY", "")
 if not AUTH_KEY:
     raise ValueError("ML_SERVICE_AUTH_KEY environment variable is not set")
 
@@ -19,7 +19,6 @@ auth_key_header = APIKeyHeader(name="Authorization", auto_error=True)
 
 async def verify_auth_key(auth_key: str = Security(auth_key_header)) -> str:
     """Verify key from Authorization header"""
-    print(AUTH_KEY)
     if not auth_key or not secrets.compare_digest(auth_key, AUTH_KEY):
         raise HTTPException(status_code=401, detail="Unauthorized: Invalid API Key")
     return auth_key

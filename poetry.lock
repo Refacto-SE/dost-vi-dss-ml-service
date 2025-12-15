@@ -96,20 +96,6 @@ files = [
 ]
 
 [[package]]
-name = "dotenv"
-version = "0.9.9"
-description = "Deprecated package"
-optional = false
-python-versions = "*"
-groups = ["main"]
-files = [
-    {file = "dotenv-0.9.9-py2.py3-none-any.whl", hash = "sha256:29cf74a087b31dafdb5a446b6d7e11cbce8ed2741540e2339c69fbef92c94ce9"},
-]
-
-[package.dependencies]
-python-dotenv = "*"
-
-[[package]]
 name = "fastapi"
 version = "0.123.10"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
@@ -1244,4 +1230,4 @@ test = ["covdefaults (>=2.3)", "coverage (>=7.2.7)", "coverage-enable-subprocess
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "089a484f5a0775b96a5be41b347571edd632f9abda36c1932645992d10430d0c"
+content-hash = "47650b7074fd032ecf87ab8cfc678a1096ed9872ecdd3fd5e2f0513e155bb345"
