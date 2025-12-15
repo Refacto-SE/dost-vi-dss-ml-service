@@ -30,6 +30,12 @@ This enables automated code quality checks before each commit.
 
 ### 3. Run the service
 
+create env file
+
+```bash
+ML_SERVICE_AUTH_KEY=yourkey
+```
+
 ```bash
 poetry run uvicorn app.main:app --reload
 ```
