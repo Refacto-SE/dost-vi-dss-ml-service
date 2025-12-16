@@ -1,31 +1,43 @@
-# Stage 1: Install dependencies
-FROM python:3.12.7-slim AS deps
+FROM python:3.12.7-slim AS base
 
-# Set working directory inside container
+ARG DEV=false
+ENV VIRTUAL_ENV=/app/.venv \
+    PATH="/app/.venv/bin:$PATH"
+
+FROM base AS builder
+
+ENV POETRY_NO_INTERACTION=1 \
+    POETRY_VIRTUALENVS_IN_PROJECT=1 \
+    POETRY_VIRTUALENVS_CREATE=1 \
+    POETRY_CACHE_DIR=/tmp/poetry_cache
+
 WORKDIR /app
 
-# Copy requirements first (for caching)
-COPY requirements.txt .
+# Install Poetry
+RUN pip install poetry==2.2.1
 
-# Install dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Install the app
+COPY pyproject.toml poetry.lock ./
+RUN if [ "$DEV" = "true" ]; then \
+      poetry install --with dev --no-root && rm -rf $POETRY_CACHE_DIR; \
+    else \
+      poetry install --without dev --no-root && rm -rf $POETRY_CACHE_DIR; \
+    fi
 
-# Stage 2: Build the app
-FROM python:3.12.7-slim
 
-# Set working directory
+FROM base AS runtime
+
+COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
+
 WORKDIR /app
 
-# Copy installed dependencies from deps stage
-COPY --from=deps /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=deps /usr/local/bin /usr/local/bin
-
-# Copy source code (adjusted to your folder name)
-COPY ./app ./app
+COPY app ./app
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8000
+ENV PYTHONPATH=/app
+ENV DOCKER_CONTAINER=true
 
 # Expose port for the ML service
 EXPOSE 8000
