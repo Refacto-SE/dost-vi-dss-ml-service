@@ -38,3 +38,6 @@ tmp/
 
 # Uvicorn reload artifacts
 *.pid
+
+# PDF documents
+*.pdf
