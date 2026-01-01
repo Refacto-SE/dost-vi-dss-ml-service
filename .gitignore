@@ -42,5 +42,8 @@ tmp/
 # PDF documents
 *.pdf
 
-# CSV documents
 *.csv
+
+*.docx
+
+*.doc
