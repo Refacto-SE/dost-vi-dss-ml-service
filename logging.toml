@@ -7,7 +7,7 @@ disable_existing_loggers = false
 ########################
 
 [formatters.standard]
-format = "%(levelname)s %(message)s %(funcName)s %(name)s %(asctime)s"
+format = "%(levelname)s %(message)s %(funcName)s %(name)s"
 
 
 ########################
