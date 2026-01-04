@@ -20,9 +20,9 @@ class Preprocess:
         logger.info("Extracting project details from %s", self.filename)
         choices = []
         years_operated = 0
-        # proponent_equity = 0
+        proponent_equity = 0
         ifund = 0
-        # total_project_cost = 0
+        total_project_cost = 0
         total_workers = 0
         try:
             # this parses from the second page
@@ -36,12 +36,21 @@ class Preprocess:
             self.page = self.doc.load_page(0)
             text = str(self.page.get_text("text")).lower()  # temp fix for type issues
             ifund = self.getIfund(text)
+            total_project_cost = self.getProjectCost(text)
+            proponent_equity = total_project_cost - ifund
         except FileNotFoundError:
             logger.error("File not found")
         except Exception:
             logger.error("Extraction failed")
         finally:
-            return choices, years_operated, total_workers, ifund
+            return (
+                choices,
+                years_operated,
+                total_workers,
+                ifund,
+                total_project_cost,
+                proponent_equity,
+            )
 
     def projectSectionExtraction(self):
         """This should get Text correlating to each sector [overview, operation, marketing, technological, financial]"""
@@ -95,6 +104,30 @@ class Preprocess:
                 logger.error("Connot  get Ifund %s", ifund)
         return ifund
 
+    def getProjectCost(self, text: str) -> int:
+        """Return the total project cost of the proposal."""
+        words = text.split()
+        token = "cost:"
+        max_cost = 0
+
+        try:
+            start_idx = words.index(token)
+        except ValueError:
+            return 0  # "cost:" not found
+
+        for word in words[start_idx + 1 : start_idx + 31]:
+            cleaned = self._cleanDigit(word.replace(",", ""))
+            if not cleaned:
+                continue
+
+            try:
+                cost = int(float(cleaned))
+                max_cost = max(max_cost, cost)
+            except ValueError:
+                continue
+
+        return max_cost
+
     def close(self):
         if not self.doc.is_closed:
             self.doc.close()
@@ -115,6 +148,14 @@ class Preprocess:
                 splitted_text
             ):
                 out.append(splitted_text[i + 1])
+        return out
+
+    def _cleanDigit(self, word) -> str:
+        """This cleans the number"""
+        out = ""
+        for letter in word:
+            if letter.isdigit():
+                out += letter
         return out
 
 
