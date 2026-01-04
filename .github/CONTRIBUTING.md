@@ -1,174 +1,346 @@
-# Contributing Guide – ML Service
+# Contributing Guidelines
 
-Thank you for contributing to the **DOST VI Decision Support System – Machine Learning Service**.
+Thank you for contributing to the **DOST VI Decision Support System - Machine Learning Service**.
 
-This repository contains the **core ML and AI logic** of the system, including:
-- Model training and inference
-- Feature processing and transformations
-- Prediction and recommendation logic
-- REST APIs consumed exclusively by the NestJS backend
-
-Because this service directly impacts **decision-making and production outcomes**, we enforce strict contribution and review standards.
-
----
-
-## 📌 General Rules
-
-- All changes **must go through Pull Requests**
-- Direct pushes to `main` are **not allowed**
-- All development work is merged into `staged` first
-- CI **must pass** before any merge
-- Code quality, correctness, and clarity are non-negotiable
-
-This repo follows **real-world production engineering practices**, not classroom shortcuts.
+These guidelines ensure the codebase remains clean, predictable, and maintainable. Please read carefully before contributing.
 
 ---
 
 ## 🌿 Branching Strategy
 
-We follow a **two-stage merge flow**:
+We follow a **two-stage merge workflow**:
 
-```txt
-feature/* → staged → main
-````
+```
+feature branches → staged → main
+```
 
-### Branch usage
+### Branch Usage
 
 | Branch      | Purpose                            |
 | ----------- | ---------------------------------- |
-| `feature/*` | Individual feature or fix branches |
-| `staged`    | Integration & testing branch       |
+| `type/name` | Individual feature or fix branches |
+| `staged`    | Integration and testing branch     |
 | `main`      | Production-ready, stable code      |
 
-### Rules
+### Branch Naming Convention
 
-* All PRs **must target `staged`**
-* Only tested and verified code from `staged` is merged into `main`
-* CI must pass on `staged` before promoting to `main`
+Use the following format:
 
----
-
-## 🧪 Quality Assurance & CI
-
-This repository uses **two CI pipelines**:
-
-### 1. Quality Assurance (QA)
-
-**Runs on every push to any branch**
-
-Checks include:
-
-* Linting via **ruff**
-* Type correctness
-* Unit tests via **pytest**
-* Basic service validation
-
-### 2. Docker Validation
-
-**Runs on PRs targeting `staged` and `main`**
-
-Checks include:
-
-* Docker image build
-* Container startup validation
-* Runtime sanity checks
-
-> ❌ If CI fails, the PR will not be merged. No exceptions.
-
----
-
-## 🧠 Development Standards
-
-### Code Style
-
-* Follow **PEP 8**
-* Enforced automatically using **ruff**
-* Keep functions small, testable, and readable
-* Prefer explicit logic over “clever” one-liners
-
-### Linting & Formatting
-
-Before pushing, always run:
-
-```bash
-poetry run ruff check .
-poetry run ruff format .
+```
+type/short-description
 ```
 
-Fix issues locally — do **not** rely on CI to clean up after you.
+**Examples:**
 
----
-
-## 🧪 Testing Requirements
-
-* All new logic **must include tests**
-* Tests live in `app/tests/`
-* Use **pytest**
-* Test both:
-
-  * Happy paths
-  * Failure / edge cases
-
-Run tests locally before pushing:
-
-```bash
-poetry run pytest
+```
+feat/repayment-risk-classifier
+fix/prediction-input-validation
+refactor/feature-engineering
+docs/api-endpoint-documentation
 ```
 
-If you skip tests, expect your PR to be blocked.
+### Pull Request Rules
+
+- All PRs **must target `staged`** branch
+- Never push directly to `staged` or `main`
+- Only tested and verified code from `staged` is merged into `main`
+- CI must pass before any merge
 
 ---
 
-## 🔐 Security & Access Rules
+## 🧾 Commit Message Standards
 
-* This service is **not public-facing**
-* All requests must originate from the **NestJS backend**
-* Authentication is enforced using `ML_SERVICE_AUTH_KEY`
-* Do **not** add public auth, OAuth, or user-facing logic here
+This repository follows **Conventional Commits** format.
 
-### Environment Variables
+### Format
 
-* Use `.env` locally
-* Never commit `.env` files
-* Only `.env.example` is allowed in Git
+```
+type: description
+```
+
+### Common Types
+
+| Type       | Usage                                      |
+| ---------- | ------------------------------------------ |
+| `feat`     | New feature or functionality               |
+| `fix`      | Bug fix                                    |
+| `refactor` | Code restructuring without behavior change |
+| `docs`     | Documentation changes                      |
+| `style`    | Code style/formatting (no logic change)    |
+| `test`     | Adding or updating tests                   |
+| `chore`    | Maintenance tasks, dependencies            |
+| `perf`     | Performance improvements                   |
+
+**Good Examples:**
+
+```
+feat: add repayment risk classifier model
+fix: validate input schema for prediction endpoint
+refactor: simplify feature engineering pipeline
+test: add edge case coverage for missing values
+```
+
+**Bad Examples:**
+
+```
+update stuff
+fix things
+WIP
+changes
+```
+
+---
+
+## 📁 Project Structure Rules
+
+- Follow the documented folder structure in `README.md`
+- Keep training logic separate from inference logic
+- Store models in `trained_models/` (never commit them)
+- Use `app/services/` for business logic
+- Keep routers thin, delegate to services
+
+### Code Organization
+
+- `app/core/` → Configuration and shared logic
+- `app/models/` → ML model loading and management
+- `app/routers/` → FastAPI route definitions
+- `app/schemas/` → Pydantic request/response schemas
+- `app/services/` → Business logic and ML operations
+- `app/tests/` → Unit and integration tests
+- `app/utils/` → Helper functions
+
+---
+
+## 🧩 Development Guidelines
+
+### Python Standards
+
+- Follow **PEP 8** style guide
+- Use type hints for all function signatures
+- Keep functions small and focused
+- Prefer explicit logic over implicit behavior
+- Write self-documenting code
+
+### Code Quality
+
+- Use **ruff** for linting and formatting
+- Implement proper error handling
+- Validate all inputs using Pydantic
+- Log appropriately (not excessively)
+- Handle edge cases explicitly
+
+### Machine Learning Standards
+
+- Feature engineering must be deterministic
+- Models must be reproducible
+- Document model assumptions and limitations
+- Version models appropriately
+- Test predictions with known inputs
 
 ---
 
 ## 🧠 Machine Learning Guidelines
 
-* Training logic lives in this repository
-* **Training datasets must never be committed**
-* Models are serialized using `.pkl`
-* Feature logic must be deterministic and reproducible
-* Avoid hidden state, global mutations, or implicit assumptions
+### Model Development
 
-> If a model cannot be explained to another engineer, it does not belong here.
+- Training logic lives in this repository
+- **Training datasets must never be committed**
+- Models are serialized using `.pkl` format
+- Use consistent feature engineering across train/inference
+- Document feature definitions clearly
+
+### Model Management
+
+- Version models semantically (e.g., `v1.0.0`)
+- Store models in `trained_models/` directory
+- Load models on service startup
+- Implement model fallback mechanisms
+- Log model performance metrics
+
+### Reproducibility
+
+- Set random seeds for reproducibility
+- Document data preprocessing steps
+- Version control feature engineering code
+- Track model hyperparameters
+- Maintain experiment logs
 
 ---
 
-## 🧾 Commit Standards
+## 🧪 Testing Requirements
 
-* Follow conventional, clear commit messages
-* One logical change per commit
-* Avoid “fix stuff”, “update”, or “WIP” commits
+Tests are **required** for:
 
-**Good examples:**
+- Prediction and recommendation endpoints
+- Feature engineering logic
+- Input validation and error handling
+- Model loading and caching
+- Edge cases and failure scenarios
 
-```txt
-feat: add repayment risk classifier
-fix: validate input schema for prediction endpoint
-test: add edge case coverage for missing values
+### Running Tests
+
+```bash
+poetry run pytest              # Run all tests
+poetry run pytest -v           # Verbose output
+poetry run pytest --cov=app    # With coverage
 ```
 
+### Test Guidelines
+
+- Test both happy paths and edge cases
+- Use fixtures for common test data
+- Mock external dependencies
+- Test error handling explicitly
+- Maintain high test coverage
+
 ---
 
-## 📞 Questions & Coordination
+## 🔐 Security Rules
 
-If you are unsure about:
+- **Never commit `.env` files**
+- Never commit training datasets
+- This service is internal-only (backend access only)
+- Authentication via `ML_SERVICE_AUTH_KEY`
+- Validate all API inputs
+- Do not add public-facing authentication
+- Handle sensitive data appropriately
 
-* Model design decisions
-* Feature engineering approaches
-* API contracts with the backend
+---
 
-Discuss it **before** implementing.
-Silent assumptions are how production ML breaks.
+## 🚀 Development Workflow
+
+### 1. Create a Feature Branch
+
+```bash
+git checkout -b feat/your-feature-name
+```
+
+### 2. Make Your Changes
+
+- Write clean, readable code
+- Follow existing patterns and conventions
+- Add tests for critical logic
+- Update documentation if needed
+
+### 3. Run Quality Checks
+
+```bash
+poetry run ruff check .        # Linting
+poetry run ruff format .       # Formatting
+poetry run pytest              # Tests
+poetry run mypy app            # Type checking (if configured)
+```
+
+### 4. Commit Your Changes
+
+```bash
+git add .
+git commit -m "feat: add new feature description"
+```
+
+### 5. Push and Create PR
+
+```bash
+git push origin feat/your-feature-name
+```
+
+- Open a Pull Request targeting `staged`
+- Use the provided PR template
+- Ensure CI passes
+- Request review from maintainers
+
+### 6. Address Review Feedback
+
+- Make requested changes
+- Keep PRs focused and avoid scope creep
+- Squash commits if needed before merging
+
+---
+
+## 🔄 CI/CD Pipeline
+
+### QA Pipeline (runs on every push)
+
+- Linting with ruff
+- Code formatting validation
+- Unit and integration tests
+- Type checking
+
+### Docker Pipeline (runs on PRs to `staged` and `main`)
+
+- Docker image build verification
+- Container startup checks
+- Runtime sanity checks
+
+> ⚠️ **All CI checks must pass before merge**
+
+---
+
+## 📦 Dependency Management
+
+### Using Poetry
+
+```bash
+poetry add <package>              # Add production dependency
+poetry add --group dev <package>  # Add development dependency
+poetry remove <package>           # Remove dependency
+poetry update                     # Update all dependencies
+poetry lock                       # Update lock file
+```
+
+### Guidelines
+
+- Justify all new dependencies
+- Pin versions for production dependencies
+- Keep dependencies minimal
+- Review security advisories regularly
+
+---
+
+## 🚫 What Not To Do
+
+- ❌ Do not commit environment files (`.env`)
+- ❌ Do not commit training datasets or large files
+- ❌ Do not commit trained model files (`.pkl`)
+- ❌ Do not push directly to `staged` or `main`
+- ❌ Do not merge PRs with failing CI
+- ❌ Do not skip tests for ML logic
+- ❌ Do not use global state or mutations
+- ❌ Do not add public-facing authentication
+
+---
+
+## 💡 Best Practices
+
+- Write clear, self-documenting code
+- Add docstrings for complex functions
+- Use type hints consistently
+- Keep functions pure when possible
+- Handle errors gracefully
+- Log important operations
+- Document model assumptions
+- Ask questions when unclear
+
+---
+
+## 📞 Getting Help
+
+If you need clarification on:
+
+- Model design decisions
+- Feature engineering approaches
+- API contracts with the backend
+- Performance optimization
+
+Please open a discussion or ask maintainers before implementing.
+
+---
+
+## 📝 Final Notes
+
+- Code quality and correctness are prioritized over speed
+- This is a production-target system
+- All contributions are reviewed thoroughly
+- Be respectful and professional in all interactions
+
+Thank you for contributing to the DOST VI Decision Support System!

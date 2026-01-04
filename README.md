@@ -1,270 +1,459 @@
-# DOST VI Decision Support System – Machine Learning Service
+# DOST VI Decision Support System - Machine Learning Service
 
 <div align="center">
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="Python" width="56" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/fastapi/fastapi-original.svg" alt="FastAPI" width="56" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" alt="scikit-learn" width="56" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/numpy/numpy-original.svg" alt="NumPy" width="56" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/pandas/pandas-original.svg" alt="pandas" width="56" />
-</p>
+  <p align="center">
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="Python" width="56" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/fastapi/fastapi-original.svg" alt="FastAPI" width="56" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" alt="scikit-learn" width="56" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/numpy/numpy-original.svg" alt="NumPy" width="56" />
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/pandas/pandas-original.svg" alt="pandas" width="56" />
+  </p>
 
-![Python](https://img.shields.io/badge/Python-3.12+-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-green)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
-![NumPy](https://img.shields.io/badge/NumPy-Numerical%20Computing-blueviolet)
-![pandas](https://img.shields.io/badge/pandas-Data%20Processing-lightgrey)
+  <p align="center">
+    <img src="https://img.shields.io/badge/Python-3.12+-blue" alt="Python" />
+    <img src="https://img.shields.io/badge/FastAPI-REST%20API-green" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/scikit--learn-ML-orange" alt="scikit-learn" />
+    <img src="https://img.shields.io/badge/NumPy-Numerical%20Computing-blueviolet" alt="NumPy" />
+    <img src="https://img.shields.io/badge/pandas-Data%20Processing-lightgrey" alt="pandas" />
+  </p>
+
+  <p align="center">
+    Machine learning inference service for the <strong>DOST VI Decision Support System</strong>, providing AI-driven predictions and recommendations for project proposal evaluation.
+  </p>
 
 </div>
 
+---
+
+## 📖 Overview
+
+The ML service is a specialized Python-based API that handles all machine learning operations for the Decision Support System, including model training, inference, and recommendation generation.
+
+**System Architecture Role:**
+
+- Internal service consumed exclusively by the NestJS backend
+- Performs ML model inference for proposal evaluation
+- Generates AI-driven recommendations based on historical data
+- Manages model lifecycle (training, versioning, deployment)
+- Isolated from direct frontend or external access
+
+**Key Features:**
+
+- FastAPI-based REST endpoints for prediction and recommendations
+- Serialized model storage using `.pkl` files
+- Scalable inference pipeline
+- Internal authentication for secure backend communication
+- Comprehensive error handling and logging
 
 ---
 
-## 📌 Overview
+## 🎯 Core Responsibilities
 
-This repository contains the **Machine Learning and AI service** for the  
-**DOST VI Decision Support System (DSS)**.
+**What this service does:**
 
-The service is responsible for:
-
-- Training machine learning models
-- Running predictions
-- Generating AI-based recommendations
-- Serving ML inference via a REST API
-
-This service operates as an **internal backend component** and is intended to be accessed **only by the NestJS backend**.
-
----
-
-## 🧠 Responsibilities
-
-This service **does**:
-
-- Handle ML model training and retraining
-- Perform inference for prediction and recommendation
-- Serialize and load trained models using `.pkl` files
+- Train and retrain machine learning models
+- Load and manage serialized ML models
+- Perform real-time inference for proposal predictions
+- Generate AI-based recommendations
 - Expose FastAPI endpoints for backend consumption
+- Handle model versioning and updates
 
-This service **does NOT**:
+**What this service does NOT do:**
 
-- Store training datasets in the repository
-- Handle authentication for end users
-- Act as a public API
+- Store training datasets in the repository (managed externally)
+- Handle end-user authentication (backend responsibility)
+- Serve as a public-facing API
+- Persist evaluation data (backend responsibility)
 
 ---
 
 ## 🔐 Security Model
 
-- REST-based internal communication
-- Requests must originate from the **NestJS backend**
-- Authentication is enforced via a shared internal key
+This service operates as an **internal-only API** with the following security measures:
 
-Required environment variable:
+- REST-based communication with the backend only
+- Authentication via shared secret key
+- Network isolation (not exposed to public internet)
+- Request validation and rate limiting
+
+**Required Environment Variable:**
 
 ```env
-ML_SERVICE_AUTH_KEY=yourkey
+ML_SERVICE_AUTH_KEY=your_secure_internal_key
 ```
 
----
-
-## ⚙️ Tech Stack
-
-- **Language:** Python
-- **Framework:** FastAPI
-- **Machine Learning:**
-
-  - scikit-learn
-  - XGBoost
-  - pandas
-  - numpy
-
-- **Model Storage:** `.pkl`
-- **Dependency Management:** Poetry
-- **Testing:** pytest
-- **Linting & Formatting:** ruff
-- **Pre-commit Hooks:** pre-commit
-- **Containerization:** Docker
-- **CI:** GitHub Actions
+> 🔒 This service must only be accessible by the NestJS backend — never directly from the frontend or external clients
 
 ---
 
-## 📂 Project Structure
+## 🛠️ Tech Stack
 
-```text
+| Technology       | Purpose                        |
+| ---------------- | ------------------------------ |
+| **Python**       | Programming language           |
+| **FastAPI**      | High-performance API framework |
+| **scikit-learn** | Machine learning algorithms    |
+| **XGBoost**      | Gradient boosting models       |
+| **pandas**       | Data manipulation and analysis |
+| **NumPy**        | Numerical computing            |
+| **Poetry**       | Dependency management          |
+| **pytest**       | Testing framework              |
+| **ruff**         | Linting and formatting         |
+| **Docker**       | Containerization               |
+
+---
+
+## 📁 Project Structure
+
+```
 .
-├── .github/                 # CI workflows (QA and Docker checks)
 ├── app/
 │   ├── core/                # Core configuration and shared logic
 │   ├── models/              # ML models and model-loading logic
 │   ├── routers/             # FastAPI route definitions
-│   ├── schemas/             # Request/response schemas
+│   ├── schemas/             # Request/response Pydantic schemas
+│   ├── services/            # Business logic and ML operations
 │   ├── tests/               # Unit and integration tests
 │   ├── utils/               # Utility functions
 │   ├── main.py              # FastAPI application entry point
 │   └── __init__.py
-├── Dockerfile               # Docker build configuration
-├── pyproject.toml           # Poetry project configuration
-├── poetry.lock              # Locked dependency versions
-├── requirements.txt         # Dependency list (compatibility)
-├── .pre-commit-config.yaml  # Pre-commit hooks
-├── .env                     # Environment variables (not committed)
-├── .gitignore
-└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## 📋 Prerequisites
 
-### 1️⃣ Install Dependencies
+Before running this service, ensure you have:
 
-Ensure **Poetry** is installed:
-
-```bash
-curl -sSL https://install.python-poetry.org | python3 -
-```
-
-Install project dependencies:
-
-```bash
-poetry install --no-root
-```
-
-> Development dependencies (pytest, ruff, pre-commit) are included by default.
+- **Python**: 3.12 or higher
+- **Poetry**: Latest version for dependency management
+- **Docker**: Optional, for containerized deployment
 
 ---
 
-### 2️⃣ Set Up Pre-commit Hooks
+## ⚙️ Environment Variables
 
-```bash
-poetry run pre-commit install
-```
-
-This enables automatic linting and formatting before each commit.
-
----
-
-### 3️⃣ Run the Service Locally
-
-Create a `.env` file:
+Create a `.env` file in the root directory based on `.env.example`:
 
 ```env
-ML_SERVICE_AUTH_KEY=yourkey
+# Internal Authentication
+ML_SERVICE_AUTH_KEY=your_secure_internal_key
 ```
 
-Start the service:
+> ⚠️ Never commit `.env` files to version control  
+> ⚠️ The authentication key must match the backend configuration
 
-```bash
-poetry run uvicorn app.main:app --reload
-```
+---
 
-Verify the service is running:
+## 🚀 Quick Start
 
-- Open: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-- Expected response:
+### Local Development
 
-```json
-{ "message": "Service is alive!" }
-```
+1. **Install Poetry**
+
+   ```bash
+   curl -sSL https://install.python-poetry.org | python3 -
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   poetry install --no-root
+   ```
+
+3. **Set up environment variables**
+
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+4. **Set up pre-commit hooks** (optional but recommended)
+
+   ```bash
+   poetry run pre-commit install
+   ```
+
+5. **Start the service**
+
+   ```bash
+   poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+6. **Verify the service**
+
+   ```
+   GET http://localhost:8000/
+   ```
+
+   Expected response:
+
+   ```json
+   {
+     "message": "DOST VI Decision Support System - ML Service",
+     "status": "operational",
+     "version": "1.0.0"
+   }
+   ```
+
+### Development Scripts
+
+| Command                                    | Description                      |
+| ------------------------------------------ | -------------------------------- |
+| `poetry run uvicorn app.main:app --reload` | Start dev server with hot reload |
+| `poetry run pytest`                        | Run all tests                    |
+| `poetry run pytest -v`                     | Run tests with verbose output    |
+| `poetry run ruff check .`                  | Run linting checks               |
+| `poetry run ruff check . --fix`            | Auto-fix linting issues          |
+| `poetry run ruff format .`                 | Format code                      |
 
 ---
 
 ## 🐳 Running with Docker
 
-This service is fully containerized and designed to run as a **separate container**.
-
-### 1️⃣ Build the Docker Image
+### Build the Docker Image
 
 ```bash
 docker build -t dost-vi-dss-ml-service .
 ```
 
----
-
-### 2️⃣ Run the Container
+### Run the Container
 
 ```bash
-docker run --env-file .env -p 8000:8000 dost-vi-dss-ml-service
+docker run -p 8000:8000 \
+  -e ML_SERVICE_AUTH_KEY="your_secure_key" \
+  -v $(pwd)/trained_models:/app/trained_models \
+  dost-vi-dss-ml-service
 ```
 
-- Container port `8000` → host port `8000`
-- Access via:
+### Access the Service
 
-  - [http://localhost:8000](http://localhost:8000)
-  - [http://127.0.0.1:8000](http://127.0.0.1:8000)
-
----
-
-## 🧪 Development
-
-### Run Tests
-
-```bash
-poetry run pytest
+```
+http://localhost:8000
 ```
 
----
+**Docker Notes:**
 
-### Code Formatting & Linting
-
-```bash
-poetry run ruff check .          # Lint checks
-poetry run ruff check . --fix    # Auto-fix issues
-poetry run ruff format .         # Format code
-```
+- Port `8000` inside the container maps to port `8000` on the host
+- Volume mount for `trained_models/` allows model updates without rebuilding
+- For multi-service deployment, refer to the deployment repository's Docker Compose configuration
 
 ---
 
 ## 📦 Poetry Commands Reference
 
-| Command                            | Description                                  |
-| ---------------------------------- | -------------------------------------------- |
-| `poetry install`                   | Install dependencies                         |
-| `poetry add <package>`             | Add a dependency                             |
-| `poetry add --group dev <package>` | Add a development dependency                 |
-| `poetry remove <package>`          | Remove a dependency                          |
-| `poetry update`                    | Update all dependencies                      |
-| `poetry run <command>`             | Run a command inside the virtual environment |
-| `poetry shell`                     | Activate virtual environment shell           |
-| `poetry lock`                      | Update `poetry.lock`                         |
+| Command                             | Description                              |
+| ----------------------------------- | ---------------------------------------- |
+| `poetry install`                    | Install all dependencies                 |
+| `poetry install --no-root`          | Install dependencies without the project |
+| `poetry add <package>`              | Add a production dependency              |
+| `poetry add --group dev <package>`  | Add a development dependency             |
+| `poetry remove <package>`           | Remove a dependency                      |
+| `poetry update`                     | Update all dependencies                  |
+| `poetry update <package>`           | Update specific package                  |
+| `poetry run <command>`              | Run command in virtual environment       |
+| `poetry shell`                      | Activate virtual environment shell       |
+| `poetry lock`                       | Update `poetry.lock` file                |
+| `poetry export -f requirements.txt` | Export to `requirements.txt`             |
 
 ---
 
-## 🔄 CI/CD
+## 🧪 Testing
 
-### Quality Assurance Pipeline
+### Run All Tests
 
-Triggered on:
+```bash
+poetry run pytest
+```
 
-- Push to **any branch**
+### Run Tests with Coverage
 
-Includes:
+```bash
+poetry run pytest --cov=app --cov-report=html
+```
 
-- Linting
-- Formatting checks
-- Tests
-- Build validation
+### Run Specific Test File
 
-### Docker Pipeline
-
-Triggered on:
-
-- Pull Requests to `staged` and `main`
-
-Includes:
-
-- Docker build
-- Container startup verification
+```bash
+poetry run pytest app/tests/test_predictions.py
+```
 
 ---
 
-## 📎 Notes
+## 🔧 Code Quality
 
-- Training datasets are **not committed** to this repository
-- Data is managed externally and coordinated with the backend
-- This repository focuses strictly on ML logic and inference APIs
+### Linting
+
+```bash
+# Check for issues
+poetry run ruff check .
+
+# Auto-fix issues
+poetry run ruff check . --fix
+```
+
+### Formatting
+
+```bash
+# Format all files
+poetry run ruff format .
+
+# Check formatting without changes
+poetry run ruff format . --check
+```
+
+### Pre-commit Hooks
+
+Pre-commit hooks automatically run quality checks before each commit:
+
+```bash
+# Install hooks
+poetry run pre-commit install
+
+# Run manually
+poetry run pre-commit run --all-files
+```
+
+---
+
+## 📡 API Endpoints
+
+### Health Check
+
+```http
+GET /
+```
+
+Returns service status and version information.
+
+### Prediction
+
+```http
+POST /predict
+Authorization: Bearer <ML_SERVICE_AUTH_KEY>
+Content-Type: application/json
+
+{
+  "proposal_data": { ... }
+}
+```
+
+### Recommendations
+
+```http
+POST /recommend
+Authorization: Bearer <ML_SERVICE_AUTH_KEY>
+Content-Type: application/json
+
+{
+  "proposal_id": "string",
+  "context": { ... }
+}
+```
+
+> 📝 Detailed API documentation is available at `/docs` (Swagger UI) and `/redoc` (ReDoc) when the service is running
+
+---
+
+## 🔄 Model Management
+
+### Model Files
+
+Trained models are stored as `.pkl` files in `trained_models/`:
+
+```
+trained_models/
+├── proposal_classifier_v1.0.0.pkl
+├── recommendation_engine_v1.0.0.pkl
+└── ...
+```
+
+### Loading Models
+
+Models are loaded on service startup and cached in memory:
+
+```python
+from app.services.model_loader import load_model
+
+model = load_model("proposal_classifier", version="v1.0.0")
+```
+
+### Model Versioning
+
+- Models follow semantic versioning (e.g., `v1.0.0`)
+- Version is specified in environment variables
+- Allows rollback to previous model versions
+
+> ⚠️ Training datasets and model files are not stored in this repository — they are managed externally and coordinated with the backend team
+
+---
+
+## 🧪 Quality Assurance
+
+This repository enforces code quality through CI/CD pipelines:
+
+**QA Pipeline** (runs on every push to any branch):
+
+- Automated linting with ruff
+- Code formatting validation
+- Unit and integration tests
+- Type checking with mypy
+
+**Docker Pipeline** (runs on pull requests to `staged` and `main`):
+
+- Docker image build verification
+- Container startup checks
+
+**Branching Strategy:**
+
+- Feature branches → `staged` (testing and integration)
+- `staged` → `main` (production-ready releases)
+
+All pull requests must pass CI checks before merging.
+
+---
+
+## 🚀 Deployment
+
+Deployment is managed through Docker containers and orchestrated via the infrastructure repository.
+
+**Deployment Checklist:**
+
+- ✅ Update environment variables for production
+- ✅ Ensure ML models are accessible
+- ✅ Configure internal network isolation
+- ✅ Set up monitoring and logging
+- ✅ Configure resource limits (CPU, memory)
+- ✅ Enable health check endpoints
+
+> 📦 This repository is deployment-ready but does not manage infrastructure directly
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read the contributing guidelines before submitting changes:
+
+➡️ **`CONTRIBUTING.md`**
+
+**Development Workflow:**
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with clear commit messages
+4. Run tests and linting
+5. Submit a pull request
+
+---
+
+## 📝 Notes
+
+- This project is under active development
+- Training data and model files are managed externally
+- This service should only be accessed through the backend API
+- For issues or questions, please open a GitHub issue
