@@ -89,7 +89,7 @@ class Preprocess:
                     return 0
         return 0
 
-    def getIfund(self, text: str) -> int:
+    def getIfund(self, text: str) -> float:
         """This should get the amount provided by the lender"""
         splitted_text = text.split()
         ifund = 0
@@ -99,6 +99,7 @@ class Preprocess:
                 if word == token and i + 2 < len(splitted_text):
                     ifund_str = splitted_text[i + 2]
                     ifund_str = ifund_str.replace(",", "")
+                    ifund_str = self._cleanDigits(ifund_str)
                     ifund = int(float(ifund_str))
             except (ValueError, IndexError):
                 logger.error("Connot  get Ifund %s", ifund)
@@ -116,7 +117,7 @@ class Preprocess:
             return 0  # "cost:" not found
 
         for word in words[start_idx + 1 : start_idx + 31]:
-            cleaned = self._cleanDigit(word.replace(",", ""))
+            cleaned = self._cleanDigits(word.replace(",", ""))
             if not cleaned:
                 continue
 
@@ -150,7 +151,7 @@ class Preprocess:
                 out.append(splitted_text[i + 1])
         return out
 
-    def _cleanDigit(self, word) -> str:
+    def _cleanDigits(self, word) -> str:
         """This cleans the number"""
         out = ""
         for letter in word:
@@ -162,6 +163,7 @@ class Preprocess:
 if __name__ == "__main__":
     with open("logging.toml", "rb") as f:
         logging.config.dictConfig(tomllib.load(f))
+    logging.info("Extracting details")
     for filepath in RawFolderFilesPath.iterdir():
         relative_filepath = filepath.relative_to(RawFolderFilesPath)
         if relative_filepath.suffix != ".pdf":
