@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 import logging
 from typing import TypeVar, Generic
-import re
 
 logger = logging.getLogger(__name__)
 
@@ -19,20 +18,3 @@ class BaseExtractor(ABC, Generic[T]):
     def clean_digits(word: str) -> str:
         """Extract only digits from a word"""
         return "".join(c for c in word if c.isdigit())
-
-    @staticmethod
-    def extract_amount(word: str) -> float | None:
-        """Extract numeric value from a word, handling common formats"""
-        # Remove common currency symbols and separators
-        cleaned = re.sub(r"[,\)\(]", "", word.lower())
-        cleaned = re.sub(r"php|₱|\$", "", cleaned).strip()
-
-        # Try to match a valid number (integer or decimal)
-        match = re.match(r"^(\d+\.?\d*)$", cleaned)
-        if match:
-            try:
-                return float(match.group(1))
-            except ValueError:
-                pass
-
-        return None

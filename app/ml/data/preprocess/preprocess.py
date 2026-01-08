@@ -1,183 +1,106 @@
 import pymupdf
-from utils import RawFolderFilesPath
 import logging.config
+from typing import Optional
 import tomllib
-from datetime import datetime
+from utils import RawFolderFilesPath
+from extractors.years_operated_extractor import YearsOperatedExtractor
+from extractors.total_workers_extractor import TotalWorkersExtractor
+from extractors.ifund_extractor import IfundExtractor
+from extractors.project_cost_extractor import ProjectCostExtractor
+from extractors.choices_extractor import ChoicesExtractor
+from schemas.project import ProjectDetails
 
 logger = logging.getLogger(__name__)
 
 
-class Preprocess:
+class PDFPreprocessor:
+    """Main preprocessor for PDF documents"""
+
     def __init__(self, pdf_path: str, filename: str):
         self.pdf_path = pdf_path
-        self.doc = pymupdf.open(pdf_path)
         self.filename = filename
-        self.page = 0
+        self.doc = pymupdf.open(pdf_path)
 
-    def extractProjectDetails(self, page_index=2):
-        """This should get features-> ifund, Proponent Equity, total project cost, type of organization, profit or non profit,
-        micro or small or medium. no of workers, company age."""
-        logger.info("Extracting project details from %s", self.filename)
-        choices = []
-        years_operated = 0
-        proponent_equity = 0
-        ifund = 0
-        total_project_cost = 0
-        total_workers = 0
+        self.years_extractor = YearsOperatedExtractor()
+        self.workers_extractor = TotalWorkersExtractor()
+        self.ifund_extractor = IfundExtractor()
+        self.cost_extractor = ProjectCostExtractor()
+        self.choices_extractor = ChoicesExtractor()
+
+    def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
+        """Extract all project details from PDF"""
+        print("\n")
+        logger.info(f"Extracting project details from {self.filename}")
+
         try:
-            # this parses from the second page
-            self.page = self.doc.load_page(page_index - 1)
-            text = str(self.page.get_text("text")).lower()  # temp fix for type issues
-            choices = self._getWordsAfterToken("x", text)
-            years_operated = self.getYearsOperated(text)
-            total_workers = self.getTotalWorkers(text)
-
-            # this parses initial page
-            self.page = self.doc.load_page(0)
-            text = str(self.page.get_text("text")).lower()  # temp fix for type issues
-            ifund = self.getIfund(text)
-            total_project_cost = self.getProjectCost(text)
+            # Extract from first page
+            page1_text = self._get_page_text(0)
+            ifund = self.ifund_extractor.extract(page1_text)
+            total_project_cost = self.cost_extractor.extract(page1_text)
             proponent_equity = total_project_cost - ifund
-        except FileNotFoundError:
-            logger.error("File not found")
-        except Exception:
-            logger.error("Extraction failed")
-        finally:
-            return (
-                choices,
-                years_operated,
-                total_workers,
-                ifund,
-                total_project_cost,
-                proponent_equity,
+
+            # Extract from second page
+            page2_text = self._get_page_text(page_index - 1)
+            choices = self.choices_extractor.extract(page2_text)
+            years_operated = self.years_extractor.extract(page2_text)
+            total_workers = self.workers_extractor.extract(page2_text)
+
+            return ProjectDetails(
+                choices=choices,
+                years_operated=years_operated,
+                total_workers=total_workers,
+                ifund=ifund,
+                total_project_cost=total_project_cost,
+                proponent_equity=proponent_equity,
             )
 
-    def projectSectionExtraction(self):
-        """This should get Text correlating to each sector [overview, operation, marketing, technological, financial]"""
-        pass
+        except FileNotFoundError:
+            logger.error(f"File not found: {self.pdf_path}")
+            return None
+        except Exception as e:
+            logger.error(f"Extraction failed for {self.filename}: {e}", exc_info=True)
+            return None
 
-    def getYearsOperated(self, text: str) -> int:
-        """This should get and calculate the years established"""
-        splitted_text = text.split()
-        token = "established"
-        for i, year in enumerate(splitted_text):
-            if year == token and i + 1 < len(splitted_text):
-                year_str = splitted_text[i + 1]
-                try:
-                    years_established = int(year_str)
-                    current_year = datetime.now().year
-                    years_operated = current_year - years_established
-                    return years_operated
-                except (ValueError, IndexError):
-                    logger.warning("Could not parse year from: %s", year_str)
-                    return 0
-        return 0
-
-    def getTotalWorkers(self, text: str) -> int:
-        """This should get the total workers from the intersection of Total row and Total column"""
-
-        splitted_text = text.split()
-        token = "indirect/contract"
-        for i, word in enumerate(splitted_text):
-            if word == token and i + 1 < len(splitted_text):
-                no_of_workers_str = splitted_text[i + 4]
-                try:
-                    no_of_workers = int(no_of_workers_str)
-                    return no_of_workers
-                except (ValueError, IndexError):
-                    logger.warning("Could not workers: %s", no_of_workers_str)
-                    return 0
-        return 0
-
-    def getIfund(self, text: str) -> float:
-        """This should get the amount provided by the lender"""
-        splitted_text = text.split()
-        ifund = 0
-        token = "requested:"
-        for i, word in enumerate(splitted_text):
-            try:
-                if word == token and i + 2 < len(splitted_text):
-                    ifund_str = splitted_text[i + 2]
-                    ifund_str = ifund_str.replace(",", "")
-                    ifund_str = self._cleanDigits(ifund_str)
-                    ifund = int(float(ifund_str))
-            except (ValueError, IndexError):
-                logger.error("Connot  get Ifund %s", ifund)
-        return ifund
-
-    def getProjectCost(self, text: str) -> int:
-        """Return the total project cost of the proposal."""
-        words = text.split()
-        token = "cost:"
-        max_cost = 0
-
-        try:
-            start_idx = words.index(token)
-        except ValueError:
-            return 0  # "cost:" not found
-
-        for word in words[start_idx + 1 : start_idx + 31]:
-            cleaned = self._cleanDigits(word.replace(",", ""))
-            if not cleaned:
-                continue
-
-            try:
-                cost = int(float(cleaned))
-                max_cost = max(max_cost, cost)
-            except ValueError:
-                continue
-
-        return max_cost
+    def _get_page_text(self, page_index: int) -> str:
+        """Get text from a specific page"""
+        page = self.doc.load_page(page_index)
+        return str(page.get_text("text")).lower()
 
     def close(self):
+        """Close the PDF document"""
         if not self.doc.is_closed:
             self.doc.close()
 
-    def _cleanText(self):
-        """remove unnecessary words, fillers, should return clean text"""
-        pass
+    def __enter__(self):
+        return self
 
-    def _getWordsAfterToken(self, token: str, text: str) -> list[str]:
-        """This returns the next word after the token"""
-        checkmark_variants = ["x", "X", "✓", "✗", "✘", "√"]
-        out = []
-        if not text:
-            return []
-        splitted_text = text.split()
-        for i, word in enumerate(splitted_text):
-            if (word == token or word in checkmark_variants) and i + 1 < len(
-                splitted_text
-            ):
-                out.append(splitted_text[i + 1])
-        return out
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+        return False
 
-    def _cleanDigits(self, word) -> str:
-        """This cleans the number"""
-        out = ""
-        for letter in word:
-            if letter.isdigit():
-                out += letter
-        return out
+
+def main():
+    with open("logging.toml", "rb") as f:
+        logging.config.dictConfig(tomllib.load(f))
+
+    raw_folder = RawFolderFilesPath
+
+    for filepath in raw_folder.iterdir():
+        if filepath.suffix != ".pdf":
+            continue
+
+        try:
+            with PDFPreprocessor(str(filepath), filepath.name) as preprocessor:
+                details = preprocessor.extract_project_details()
+
+                if details and details.is_valid:
+                    logger.info(f"Successfully extracted: {details.to_dict()}")
+                else:
+                    logger.warning(f"Invalid data extracted from {filepath.name}")
+
+        except Exception as e:
+            logger.error(f"Failed to process {filepath.name}: {e}", exc_info=True)
 
 
 if __name__ == "__main__":
-    with open("logging.toml", "rb") as f:
-        logging.config.dictConfig(tomllib.load(f))
-    logging.info("Extracting details")
-    for filepath in RawFolderFilesPath.iterdir():
-        relative_filepath = filepath.relative_to(RawFolderFilesPath)
-        if relative_filepath.suffix != ".pdf":
-            continue
-        try:
-            preprocessedDoc = Preprocess(
-                pdf_path=f"{RawFolderFilesPath}/{relative_filepath}",
-                filename=relative_filepath.name,
-            )
-            details = preprocessedDoc.extractProjectDetails()
-            print(details)
-            print("\n")
-            preprocessedDoc.close()
-        except Exception:
-            logging.error("parsing doc failed")
-
-    logger.warning("Feature not fully implemented yet")
+    main()
