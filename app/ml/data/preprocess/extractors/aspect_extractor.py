@@ -3,7 +3,7 @@ import re
 
 
 class AspectExtractor(BaseExtractor):
-    """Extract aspects texts"""
+    """Extrct aspects texts"""
 
     MARKETING_ASPECT_REGEX = r"(marketing aspects)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS|\Z)"
     TECHNOLOGICAL_ASPECT_REGEX = (
@@ -19,7 +19,7 @@ class AspectExtractor(BaseExtractor):
     def extract(self, text: str) -> tuple[str, str, str]:
         """Extract all aspects from the text."""
         normalized_text = re.sub(r"\s+", " ", text)
-        normalized_text = re.sub(r"\s*\n\s*", "\n", normalized_text)
+        normalized_text = re.sub(r"\s*\n\s*", "\n", text)
 
         # document parts
         marketing = self._extract_aspect(normalized_text, self.MARKETING_ASPECT_REGEX)
@@ -32,6 +32,7 @@ class AspectExtractor(BaseExtractor):
     def _extract_aspect(self, text: str, regex: str) -> str:
         """Extract text matching the given regex pattern."""
         match = re.search(regex, text)
+        print("recieved", match)
         if match and match.lastindex is not None and match.lastindex >= 2:
             extracted = match.group(2).strip()
             return self._clean_text(extracted)
