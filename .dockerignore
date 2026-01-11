@@ -20,3 +20,6 @@ venv/
 
 # PDF documents
 *.pdf
+
+# CSV documents
+*.csv

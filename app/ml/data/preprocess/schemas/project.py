@@ -1,17 +1,19 @@
 from dataclasses import dataclass
-from typing import List
 
 
 @dataclass
 class ProjectDetails:
     """Schema for extracted project details"""
 
-    choices: List[str]
+    choices: list[str]
     years_operated: int
     total_workers: int
     ifund: float
     total_project_cost: float
     proponent_equity: float
+    marketing_aspect: str
+    technological_aspect: str
+    financial_aspect: str
 
     @property
     def is_valid(self) -> bool:
@@ -31,4 +33,7 @@ class ProjectDetails:
             "ifund": self.ifund,
             "total_project_cost": self.total_project_cost,
             "proponent_equity": self.proponent_equity,
+            "marketing_aspect": self.marketing_aspect,
+            "technological_aspect": self.technological_aspect,
+            "financial_aspect": self.financial_aspect,
         }

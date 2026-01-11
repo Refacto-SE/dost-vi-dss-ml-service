@@ -8,7 +8,10 @@ from extractors.total_workers_extractor import TotalWorkersExtractor
 from extractors.ifund_extractor import IfundExtractor
 from extractors.project_cost_extractor import ProjectCostExtractor
 from extractors.choices_extractor import ChoicesExtractor
+from extractors.aspect_extractor import AspectExtractor
 from schemas.project import ProjectDetails
+import pandas as pd
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +29,7 @@ class PDFPreprocessor:
         self.ifund_extractor = IfundExtractor()
         self.cost_extractor = ProjectCostExtractor()
         self.choices_extractor = ChoicesExtractor()
+        self.aspects_extractor = AspectExtractor()
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
         """Extract all project details from PDF"""
@@ -45,6 +49,12 @@ class PDFPreprocessor:
             years_operated = self.years_extractor.extract(page2_text)
             total_workers = self.workers_extractor.extract(page2_text)
 
+            # Extract text from the remaining pages to get aspects
+            remaining_text = self._get_all_text(page_index)
+
+            marketing_aspect, technological_aspect, financial_aspect = (
+                self.aspects_extractor.extract(remaining_text)
+            )
             return ProjectDetails(
                 choices=choices,
                 years_operated=years_operated,
@@ -52,6 +62,9 @@ class PDFPreprocessor:
                 ifund=ifund,
                 total_project_cost=total_project_cost,
                 proponent_equity=proponent_equity,
+                marketing_aspect=marketing_aspect,
+                technological_aspect=technological_aspect,
+                financial_aspect=financial_aspect,
             )
 
         except FileNotFoundError:
@@ -66,10 +79,27 @@ class PDFPreprocessor:
         page = self.doc.load_page(page_index)
         return str(page.get_text("text")).lower()
 
+    def _get_all_text(self, starting_page_index: int) -> str:
+        """Get the remaining text from starting page to end of document."""
+        all_text = []
+        for page_num in range(starting_page_index, len(self.doc)):
+            page = self.doc.load_page(page_num)
+            all_text.append(page.get_text("text"))
+        return "".join(all_text).lower()
+
     def close(self):
         """Close the PDF document"""
         if not self.doc.is_closed:
             self.doc.close()
+
+    def writeToCsv(self, details: ProjectDetails, filepath: str = "data.csv"):
+        """Write project details to CSV file"""
+        df = pd.DataFrame([details.to_dict()])
+        df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
+
+    def writeToFailedExtractionCsv(self):
+        with open("failed_extraction.csv", "a") as f:
+            f.write(self.filename)
 
     def __enter__(self):
         return self
@@ -94,8 +124,10 @@ def main():
                 details = preprocessor.extract_project_details()
 
                 if details and details.is_valid:
-                    logger.info(f"Successfully extracted: {details.to_dict()}")
+                    preprocessor.writeToCsv(details)
+                    logger.info(f"Successfully extracted: {filepath.name}")
                 else:
+                    preprocessor.writeToFailedExtractionCsv()
                     logger.warning(f"Invalid data extracted from {filepath.name}")
 
         except Exception as e:
