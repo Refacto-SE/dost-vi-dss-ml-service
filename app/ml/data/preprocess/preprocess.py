@@ -33,7 +33,6 @@ class PDFPreprocessor:
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
         """Extract all project details from PDF"""
-        print("\n")
         logger.info(f"Extracting project details from {self.filename}")
 
         try:
@@ -87,17 +86,17 @@ class PDFPreprocessor:
             all_text.append(page.get_text("text"))
         return "".join(all_text).lower()
 
-    def close(self):
+    def close(self) -> None:
         """Close the PDF document"""
         if not self.doc.is_closed:
             self.doc.close()
 
-    def writeToCsv(self, details: ProjectDetails, filepath: str = "data.csv"):
+    def write_to_csv(self, details: ProjectDetails, filepath: str = "data.csv") -> None:
         """Write project details to CSV file"""
         df = pd.DataFrame([details.to_dict()])
         df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
 
-    def writeToFailedExtractionCsv(self):
+    def write_to_failed_extraction_csv(self) -> None:
         with open("failed_extraction.csv", "a") as f:
             f.write(self.filename)
 
@@ -124,10 +123,10 @@ def main():
                 details = preprocessor.extract_project_details()
 
                 if details and details.is_valid:
-                    preprocessor.writeToCsv(details)
+                    preprocessor.write_to_csv(details)
                     logger.info(f"Successfully extracted: {filepath.name}")
                 else:
-                    preprocessor.writeToFailedExtractionCsv()
+                    preprocessor.write_to_failed_extraction_csv()
                     logger.warning(f"Invalid data extracted from {filepath.name}")
 
         except Exception as e:
