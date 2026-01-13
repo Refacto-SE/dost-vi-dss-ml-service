@@ -17,3 +17,9 @@ venv/
 *.pkl
 *.h5
 *.joblib
+
+# PDF documents
+*.pdf
+
+# CSV documents
+*.csv

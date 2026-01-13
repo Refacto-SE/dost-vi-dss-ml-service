@@ -114,6 +114,7 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 .
 ├── app/
 │   ├── core/                # Core configuration and shared logic
+│   ├── ml/                  # ML training
 │   ├── models/              # ML models and model-loading logic
 │   ├── routers/             # FastAPI route definitions
 │   ├── schemas/             # Request/response Pydantic schemas
@@ -145,7 +146,7 @@ Create a `.env` file in the root directory based on `.env.example`:
 ML_SERVICE_AUTH_KEY=your_secure_internal_key
 ```
 
-> ⚠️ Never commit `.env` files to version control  
+> ⚠️ Never commit `.env` files to version control
 > ⚠️ The authentication key must match the backend configuration
 
 ---
