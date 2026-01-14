@@ -1,7 +1,7 @@
 import logging.config
 import tomllib
 from utils import RawFolderFilesPath
-from extractors.pdf_extractor import PDFPreprocessor
+from app.ml.data.preprocess.pdf_preprocessor import PDFPreprocessor
 
 
 logger = logging.getLogger(__name__)
