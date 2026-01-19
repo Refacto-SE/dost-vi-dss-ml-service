@@ -23,10 +23,19 @@ class DataCleaning:
 
         try:
             self._load_data()
+            logger.info("Data loaded successfully")
+
             self._drop_rows_with_empty_choices()
+            logger.info("Empty choices dropped")
+
             self._fill_missing_values()
+            logger.info("Missing values filled")
+
             self._remove_duplicates()
+            logger.info("Duplicates removed")
+
             self._drop_rows_with_any_missing()
+            logger.info("Rows with missing values dropped")
 
             if self.df is not None:
                 logger.info(

@@ -7,6 +7,9 @@ logger = logging.getLogger(__name__)
 
 
 def main():
+    with open("logging.toml", "rb") as f:
+        logging.config.dictConfig(tomllib.load(f))
+
     with DataCleaning(RAWDATACSV) as cleaner:
         cleaned_df = cleaner.clean()
 
@@ -18,6 +21,4 @@ def main():
 
 
 if __name__ == "__main__":
-    with open("logging.toml", "rb") as f:
-        logging.config.dictConfig(tomllib.load(f))
     main()
