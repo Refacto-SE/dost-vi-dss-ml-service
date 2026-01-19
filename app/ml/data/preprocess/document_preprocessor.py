@@ -14,8 +14,8 @@ import os
 logger = logging.getLogger(__name__)
 
 
-class PDFPreprocessor:
-    """Main preprocessor for PDF documents"""
+class DocumentPreprocessor:
+    """Main preprocessor for documents"""
 
     def __init__(self, pdf_path: str, filename: str):
         self.pdf_path = pdf_path
@@ -30,7 +30,7 @@ class PDFPreprocessor:
         self.aspects_extractor = AspectExtractor()
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
-        """Extract all project details from PDF"""
+        """Extract all project details from the document"""
         logger.info(f"Extracting project details from {self.filename}")
 
         try:
@@ -85,7 +85,7 @@ class PDFPreprocessor:
         return "".join(all_text).lower()
 
     def close(self) -> None:
-        """Close the PDF document"""
+        """Close the document"""
         if not self.doc.is_closed:
             self.doc.close()
 
@@ -94,9 +94,9 @@ class PDFPreprocessor:
         df = pd.DataFrame([details.to_dict()])
         df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
 
-    def write_to_failed_extraction_csv(self) -> None:
+    def write_to_failed_extraction_csv(self, errors) -> None:
         with open("failed_extraction.csv", "a") as f:
-            f.write(self.filename)
+            f.write(f"{self.filename} {errors}")
             f.write("\n")
 
     def __enter__(self):

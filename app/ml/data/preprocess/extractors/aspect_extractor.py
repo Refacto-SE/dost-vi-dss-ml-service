@@ -5,11 +5,11 @@ import re
 class AspectExtractor(BaseExtractor):
     """Extract aspects texts"""
 
-    MARKETING_ASPECT_REGEX = r"(marketing aspects)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS|\Z)"
+    MARKETING_ASPECT_REGEX = r"(marketing aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
     TECHNOLOGICAL_ASPECT_REGEX = (
-        r"(technological aspect)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS|\Z)"
+        r"(technological aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
     )
-    FINANCIAL_ASPECT_REGEX = r"(financial aspect)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS|\Z)"
+    FINANCIAL_ASPECT_REGEX = r"(financial aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
     Aspects = [
         MARKETING_ASPECT_REGEX,
         TECHNOLOGICAL_ASPECT_REGEX,

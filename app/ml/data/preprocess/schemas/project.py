@@ -22,7 +22,40 @@ class ProjectDetails:
             self.total_project_cost > 0
             and self.ifund >= 0
             and self.proponent_equity >= 0
+            and len(self.choices) != 0
+            and self.marketing_aspect != ""
+            and self.technological_aspect != ""
+            and self.financial_aspect != ""
         )
+
+    def validate(self) -> list[str]:
+        """
+        Validate the project details and return all validation errors.
+        """
+        errors = []
+
+        if self.total_project_cost <= 0:
+            errors.append("Invalid total_project_cost")
+
+        if self.ifund < 0:
+            errors.append("Invalid ifund")
+
+        if self.proponent_equity < 0:
+            errors.append("Invalid proponent_equit")
+
+        if len(self.choices) == 0:
+            errors.append("Invalid choices")
+
+        if not self.marketing_aspect:
+            errors.append("Invalid marketing_aspect")
+
+        if not self.technological_aspect:
+            errors.append("Invalid technological_aspect")
+
+        if not self.financial_aspect:
+            errors.append("Invalid financial_aspect")
+
+        return errors
 
     def to_dict(self) -> dict:
         """Convert to dictionary for serialization"""
