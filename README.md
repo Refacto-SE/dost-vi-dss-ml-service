@@ -213,6 +213,55 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 | `poetry run ruff check . --fix`            | Auto-fix linting issues          |
 | `poetry run ruff format .`                 | Format code                      |
 
+### Data Processing Scripts
+
+The project includes custom Poetry scripts for data preprocessing and cleaning:
+
+#### Preprocess
+
+Extract project details from raw PDF and DOCX documents:
+
+```bash
+poetry run preprocess
+```
+
+**What it does:**
+
+- Reads documents from `app/ml/data/raw/` directory
+- Extracts project information (costs, workers, aspects, etc.)
+- Validates extracted data
+- Saves valid extractions to CSV
+- Logs failed extractions with detailed error messages
+
+**Supported formats:** `.pdf`, `.docx`
+
+**Output:**
+
+- Successfully extracted data → CSV file
+- Failed extractions → Failed extraction CSV with validation errors
+
+#### Cleaning
+
+Clean and transform preprocessed data:
+
+```bash
+poetry run cleaning
+```
+
+**What it does:**
+
+- Loads preprocessed CSV data
+- Applies data cleaning transformations
+- Handles missing values and outliers
+- Prepares data for model training
+- Exports cleaned dataset
+
+**Configuration:**
+
+- Script location: `app/ml/data/preprocess/preprocess.py`
+- Script location: `app/ml/data/cleaning/cleaning.py`
+- Defined in `pyproject.toml` under `[tool.poetry.scripts]`
+
 ---
 
 ## 🐳 Running with Docker

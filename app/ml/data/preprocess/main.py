@@ -1,7 +1,7 @@
 import logging.config
 import tomllib
-from utils import RawFolderFilesPath
-from document_preprocessor import DocumentPreprocessor
+from .utils import RawFolderFilesPath
+from .document_preprocessor import DocumentPreprocessor
 
 
 logger = logging.getLogger(__name__)
@@ -20,7 +20,7 @@ def main():
             with DocumentPreprocessor(str(filepath), filepath.name) as preprocessor:
                 details = preprocessor.extract_project_details()
 
-                if details and details.is_valid:
+                if details:
                     preprocessor.write_to_csv(details)
                     logger.info(f"Successfully extracted: {filepath.name}")
                 else:

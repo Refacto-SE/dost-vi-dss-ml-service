@@ -4,6 +4,7 @@ version = "0.1.0"
 description = ""
 authors = ["Daniel Mark Wiegand <danielweg123@gmail.com>"]
 readme = "README.md"
+packages = [{include = "app"}]
 
 [tool.mypy]
 ignore_missing_imports = true
@@ -28,6 +29,10 @@ pytest = "9.0.2"
 mypy = "1.19.0"
 ruff = "0.14.8"
 pre-commit = "4.5.0"
+
+[tool.poetry.scripts]
+preprocess = "app.ml.data.preprocess.main:main"
+cleaning = "app.ml.data.cleaning.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

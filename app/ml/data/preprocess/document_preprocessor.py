@@ -1,13 +1,13 @@
 import pymupdf
 import logging.config
 from typing import Optional
-from extractors.years_operated_extractor import YearsOperatedExtractor
-from extractors.total_workers_extractor import TotalWorkersExtractor
-from extractors.ifund_extractor import IfundExtractor
-from extractors.project_cost_extractor import ProjectCostExtractor
-from extractors.choices_extractor import ChoicesExtractor
-from extractors.aspect_extractor import AspectExtractor
-from schemas.project import ProjectDetails
+from .extractors.years_operated_extractor import YearsOperatedExtractor
+from .extractors.total_workers_extractor import TotalWorkersExtractor
+from .extractors.ifund_extractor import IfundExtractor
+from .extractors.project_cost_extractor import ProjectCostExtractor
+from .extractors.choices_extractor import ChoicesExtractor
+from .extractors.aspect_extractor import AspectExtractor
+from .schemas.project import ProjectDetails
 import pandas as pd
 import os
 
