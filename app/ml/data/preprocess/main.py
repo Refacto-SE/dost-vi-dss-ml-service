@@ -20,7 +20,7 @@ def main():
             with DocumentPreprocessor(str(filepath), filepath.name) as preprocessor:
                 details = preprocessor.extract_project_details()
 
-                if details:
+                if details and details.is_valid:
                     preprocessor.write_to_csv(details)
                     logger.info(f"Successfully extracted: {filepath.name}")
                 else:
