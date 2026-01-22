@@ -3,10 +3,12 @@ import logging.config
 from typing import Optional
 from .extractors.years_operated_extractor import YearsOperatedExtractor
 from .extractors.total_workers_extractor import TotalWorkersExtractor
-from .extractors.ifund_extractor import IfundExtractor
+from .extractors.ifund_extractor import IFundExtractor
 from .extractors.project_cost_extractor import ProjectCostExtractor
-from .extractors.choices_extractor import ChoicesExtractor
 from .extractors.aspect_extractor import AspectExtractor
+from .extractors.organization_type_extractor import OrganizationTypeExtractor
+from .extractors.profit_status_extractor import ProfitStatusExtractor
+from .extractors.enterprise_status_extractor import EnterpriseTypeExtractor
 from .schemas.project import ProjectDetails
 import pandas as pd
 import os
@@ -24,9 +26,11 @@ class DocumentPreprocessor:
 
         self.years_extractor = YearsOperatedExtractor()
         self.workers_extractor = TotalWorkersExtractor()
-        self.ifund_extractor = IfundExtractor()
+        self.ifund_extractor = IFundExtractor()
         self.cost_extractor = ProjectCostExtractor()
-        self.choices_extractor = ChoicesExtractor()
+        self.org_type_extractor = OrganizationTypeExtractor()
+        self.profit_status_extractor = ProfitStatusExtractor()
+        self.enterprise_type_extractor = EnterpriseTypeExtractor()
         self.aspects_extractor = AspectExtractor()
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
@@ -38,11 +42,17 @@ class DocumentPreprocessor:
             page1_text = self._get_page_text(0)
             ifund = self.ifund_extractor.extract(page1_text)
             total_project_cost = self.cost_extractor.extract(page1_text)
-            proponent_equity = total_project_cost - ifund
+            proponent_equity = (
+                (total_project_cost - ifund)
+                if total_project_cost is not None and ifund is not None
+                else None
+            )
 
             # Extract from second page
             page2_text = self._get_page_text(page_index - 1)
-            choices = self.choices_extractor.extract(page2_text)
+            profit_status = self.profit_status_extractor.extract(page2_text)
+            organization_type = self.org_type_extractor.extract(page2_text)
+            enterprise_type = self.enterprise_type_extractor.extract(page2_text)
             years_operated = self.years_extractor.extract(page2_text)
             total_workers = self.workers_extractor.extract(page2_text)
 
@@ -53,7 +63,10 @@ class DocumentPreprocessor:
                 self.aspects_extractor.extract(remaining_text)
             )
             return ProjectDetails(
-                choices=choices,
+                filename=self.filename,
+                profit_status=profit_status,
+                enterprise_type=enterprise_type,
+                organization_type=organization_type,
                 years_operated=years_operated,
                 total_workers=total_workers,
                 ifund=ifund,
