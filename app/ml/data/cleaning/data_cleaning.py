@@ -25,9 +25,6 @@ class DataCleaning:
             self._load_data()
             logger.info("Data loaded successfully")
 
-            self._drop_rows_with_empty_choices()
-            logger.info("Empty choices dropped")
-
             self._fill_missing_values()
             logger.info("Missing values filled")
 
@@ -68,22 +65,6 @@ class DataCleaning:
     def _load_data(self) -> None:
         self.df = pd.read_csv(self.csv_path)
         logger.info(f"Loaded CSV with shape {self.df.shape}")
-
-    def _drop_rows_with_empty_choices(self) -> None:
-        if self.df is None:
-            raise ValueError("Dataframe has not been initialized")
-
-        if "choices" not in self.df.columns:
-            return
-
-        initial = len(self.df)
-        self.df = self.df[~self.df["choices"].apply(self._is_empty_list)].reset_index(
-            drop=True
-        )
-
-        dropped = initial - len(self.df)
-        if dropped:
-            logger.info(f"Dropped {dropped} rows with empty choices")
 
     def _fill_missing_values(self) -> None:
         if self.df is None:

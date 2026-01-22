@@ -59,6 +59,11 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy("years_operated", StrategyType.MEDIAN)
     config.add_column_strategy("total_workers", StrategyType.MEDIAN)
 
+    # Categorical columns: use mode
+    config.add_column_strategy("profit_status", StrategyType.MODE)
+    config.add_column_strategy("organization_type", StrategyType.MODE)
+    config.add_column_strategy("enterprise_type", StrategyType.MODE)
+
     # Text/aspect columns: fill with "Not Available"
     config.add_column_strategy(
         "marketing_aspect", StrategyType.CONSTANT, value="Not Available"
@@ -69,7 +74,5 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy(
         "financial_aspect", StrategyType.CONSTANT, value="Not Available"
     )
-
-    # Note: 'choices' column with empty lists will be dropped
 
     return config
