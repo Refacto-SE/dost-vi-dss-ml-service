@@ -74,9 +74,6 @@ class DataCleaning:
             return
 
         for column, cfg in self.config.column_strategies.items():
-            if column not in self.df or column == "choices":
-                continue
-
             if not self.df[column].isna().any():
                 continue
 

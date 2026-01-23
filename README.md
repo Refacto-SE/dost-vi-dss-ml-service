@@ -258,8 +258,8 @@ poetry run cleaning
 
 **Configuration:**
 
-- Script location: `app/ml/data/preprocess/preprocess.py`
-- Script location: `app/ml/data/cleaning/cleaning.py`
+- Script location: `app/ml/data/preprocess/main.py`
+- Script location: `app/ml/data/cleaning/main.py`
 - Defined in `pyproject.toml` under `[tool.poetry.scripts]`
 
 ---

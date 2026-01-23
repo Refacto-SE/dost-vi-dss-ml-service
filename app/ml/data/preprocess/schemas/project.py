@@ -40,7 +40,7 @@ class ProjectDetails:
             o is not None for o in optional
         )
 
-    def validate(self) -> list[str]:
+    def getErrors(self) -> list[str]:
         """
         Validate the project details and return all validation errors.
         """

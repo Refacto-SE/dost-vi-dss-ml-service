@@ -1,5 +1,5 @@
 from .base_extractor import BaseExtractor
-from .utils import checkmarks_regex
+from .utils import CHECKMARK_REGEX
 import re
 import logging
 
@@ -16,10 +16,10 @@ class OrganizationTypeExtractor(BaseExtractor):
 
         # Pattern: checkmark followed by organization type (allowing for OCR errors)
         patterns = [
-            (rf"{checkmarks_regex}\s*singl\w{{0,2}}\b", "single"),
-            (rf"{checkmarks_regex}\s*partnershi\w{{0,2}}\b", "partnership"),
-            (rf"{checkmarks_regex}\s*cooperativ\w{{0,2}}\b", "cooperative"),
-            (rf"{checkmarks_regex}\s*corporatio\w{{0,2}}\b", "corporation"),
+            (rf"{CHECKMARK_REGEX}\s*singl\w{{0,2}}\b", "single"),
+            (rf"{CHECKMARK_REGEX}\s*partnershi\w{{0,2}}\b", "partnership"),
+            (rf"{CHECKMARK_REGEX}\s*cooperativ\w{{0,2}}\b", "cooperative"),
+            (rf"{CHECKMARK_REGEX}\s*corporatio\w{{0,2}}\b", "corporation"),
         ]
 
         for pattern, org_type in patterns:

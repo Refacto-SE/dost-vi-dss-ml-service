@@ -1,5 +1,5 @@
 from .base_extractor import BaseExtractor
-from .utils import checkmarks_regex
+from .utils import CHECKMARK_REGEX
 import re
 import logging
 
@@ -14,12 +14,12 @@ class ProfitStatusExtractor(BaseExtractor):
             return None
 
         # Non-profit (must be checked first)
-        if re.search(rf"{checkmarks_regex}\s*non[\s-]?profit\b", text):
+        if re.search(rf"{CHECKMARK_REGEX}\s*non[\s-]?profit\b", text):
             return "non-profit"
 
         # Profit (explicit word boundary)
         if re.search(
-            rf"{checkmarks_regex}\s*profit\b",
+            rf"{CHECKMARK_REGEX}\s*profit\b",
             text,
         ):
             return "profit"

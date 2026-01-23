@@ -1,5 +1,5 @@
 from .base_extractor import BaseExtractor
-from .utils import checkmarks_regex
+from .utils import CHECKMARK_REGEX
 import re
 import logging
 
@@ -16,9 +16,9 @@ class EnterpriseTypeExtractor(BaseExtractor):
             return None
 
         patterns = [
-            (rf"{checkmarks_regex}\s*micr\w{{0,1}}\b", "micro"),
-            (rf"{checkmarks_regex}\s*smal\w{{0,1}}\b", "small"),
-            (rf"{checkmarks_regex}\s*mediu\w{{0,1}}\b", "medium"),
+            (rf"{CHECKMARK_REGEX}\s*micr\w{{0,1}}\b", "micro"),
+            (rf"{CHECKMARK_REGEX}\s*smal\w{{0,1}}\b", "small"),
+            (rf"{CHECKMARK_REGEX}\s*mediu\w{{0,1}}\b", "medium"),
         ]
 
         for pattern, size in patterns:
