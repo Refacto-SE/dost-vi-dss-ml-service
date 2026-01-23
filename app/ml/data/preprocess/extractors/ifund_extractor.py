@@ -13,13 +13,9 @@ class IFundExtractor(BaseExtractor):
 
         # Patterns to match: "SETUP", "IFUND", etc.
         ifund_patterns = [
-            r"setup\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"i-?fund\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"i\s*fund\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"amount\s+requested\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"\bsetup\b\s*:\s*(?:php|p|₱)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})?)",
-            r"\bi[-\s]?fund\b\s*:\s*(?:php|p|₱)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})?)",
-            r"\bamount\s+requested\b\s*:\s*(?:php|p|₱)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})?)",
+            r"\bsetup\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"\bi[-\s]?fund\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"\bamount\s+requested\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
         ]
 
         max_ifund = None

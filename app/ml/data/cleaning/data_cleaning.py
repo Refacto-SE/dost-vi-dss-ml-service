@@ -108,12 +108,6 @@ class DataCleaning:
 
     # ---------- Helpers ----------
 
-    @staticmethod
-    def _is_empty_list(x) -> bool:
-        if x == "[]":
-            return True
-        return isinstance(x, list) and len(x) == 0
-
     def __enter__(self):
         return self
 

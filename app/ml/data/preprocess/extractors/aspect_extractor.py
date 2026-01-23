@@ -10,11 +10,6 @@ class AspectExtractor(BaseExtractor):
         r"(technological aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
     )
     FINANCIAL_ASPECT_REGEX = r"(financial aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
-    Aspects = [
-        MARKETING_ASPECT_REGEX,
-        TECHNOLOGICAL_ASPECT_REGEX,
-        FINANCIAL_ASPECT_REGEX,
-    ]
 
     def extract(self, text: str) -> tuple[str | None, str | None, str | None]:
         """Extract all aspects from the text."""

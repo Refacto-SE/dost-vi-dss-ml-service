@@ -12,7 +12,6 @@ class StrategyType(Enum):
     CONSTANT = "constant"
     FORWARD_FILL = "ffill"
     BACKWARD_FILL = "bfill"
-    DROP = "drop"
 
 
 class BaseStrategy(ABC):

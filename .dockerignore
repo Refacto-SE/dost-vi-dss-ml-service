@@ -1,8 +1,8 @@
 # Python cache
 
-**pycache**
-_.pyc
-_.pyo
+**__pycache__**
+*.pyc
+*.pyo
 
 # Virtual environment
 
@@ -24,10 +24,10 @@ _.joblib
 
 # documents
 
-\*.pdf
+*.pdf
 
-\*.csv
+*.csv
 
-\*.docx
+*.docx
 
-\*.doc
+*.doc
