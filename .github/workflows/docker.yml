@@ -29,7 +29,9 @@ jobs:
           tags: ml-service:test
           load: true
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=max,ttl=72h
+          provenance: false
+          sbom: false
 
       - name: Start container
         run: |
