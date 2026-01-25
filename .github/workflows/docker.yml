@@ -56,6 +56,7 @@ jobs:
           docker run -d \
             --name ml-service-test \
             -p 8000:8000 \
+            -e ML_SERVICE_AUTH_KEY="test_auth_key_for_ci" \
             ml-service:test
 
           # Wait for container to be ready
