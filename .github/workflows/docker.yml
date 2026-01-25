@@ -4,6 +4,9 @@ on:
   pull_request:
     #testing only on docker-build
     branches: [main, staged, fix/docker-build]
+  # testing only on docker-build
+  push:
+    branches: [fix/docker-build]
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 jobs:
