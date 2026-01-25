@@ -2,7 +2,8 @@ name: Docker Build & Container Checks
 
 on:
   pull_request:
-    branches: [main, staged]
+    #testing only on docker-build
+    branches: [main, staged, fix/docker-build]
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 jobs:
@@ -58,7 +59,7 @@ jobs:
               curl -s http://localhost:8000/ | jq '.' || curl -s http://localhost:8000/
               break
             fi
-            
+
             attempt=$((attempt + 1))
             echo "Attempt $attempt/$max_attempts - waiting for service..."
             sleep 2
