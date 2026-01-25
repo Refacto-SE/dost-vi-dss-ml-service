@@ -1,43 +1,40 @@
-FROM python:3.12.7-slim AS base
-
-ARG DEV=false
-ENV VIRTUAL_ENV=/app/.venv \
-    PATH="/app/.venv/bin:$PATH"
-
-FROM base AS builder
+FROM python:3.12.7-slim AS builder
 
 ENV POETRY_NO_INTERACTION=1 \
     POETRY_VIRTUALENVS_IN_PROJECT=1 \
     POETRY_VIRTUALENVS_CREATE=1 \
-    POETRY_CACHE_DIR=/tmp/poetry_cache
+    POETRY_CACHE_DIR=/tmp/poetry_cache \
+    VIRTUAL_ENV=/app/.venv \
+    PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
 
-# Install Poetry
-RUN pip install poetry==2.2.1
+RUN pip install --no-cache-dir poetry==2.2.1
 
-# Copy only dependency files
 COPY pyproject.toml poetry.lock ./
 
-# Install dependencies with build cache
+ARG DEV=false
 RUN --mount=type=cache,target=/tmp/poetry_cache \
     if [ "$DEV" = "true" ]; then \
-        poetry install --with dev --no-root; \
+        poetry install --with dev --no-root --no-cache; \
     else \
-        poetry install --without dev --no-root; \
-    fi
+        poetry install --without dev --no-root --no-cache; \
+    fi && \
+    pip cache purge
 
-FROM base AS runtime
+FROM python:3.12.7-slim AS runtime
+
+ENV VIRTUAL_ENV=/app/.venv \
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000 \
+    PYTHONPATH=/app \
+    DOCKER_CONTAINER=true
 
 COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 
 WORKDIR /app
 COPY app ./app
-
-ENV PYTHONUNBUFFERED=1 \
-    PORT=8000 \
-    PYTHONPATH=/app \
-    DOCKER_CONTAINER=true
 
 EXPOSE 8000
 
