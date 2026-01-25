@@ -16,31 +16,29 @@ WORKDIR /app
 # Install Poetry
 RUN pip install poetry==2.2.1
 
-# Install the app
+# Copy only dependency files
 COPY pyproject.toml poetry.lock ./
-RUN if [ "$DEV" = "true" ]; then \
-      poetry install --with dev --no-root && rm -rf $POETRY_CACHE_DIR; \
-    else \
-      poetry install --without dev --no-root && rm -rf $POETRY_CACHE_DIR; \
-    fi
 
+# Install dependencies with build cache
+RUN --mount=type=cache,target=/tmp/poetry_cache \
+    if [ "$DEV" = "true" ]; then \
+        poetry install --with dev --no-root; \
+    else \
+        poetry install --without dev --no-root; \
+    fi
 
 FROM base AS runtime
 
 COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 
 WORKDIR /app
-
 COPY app ./app
 
-# Set environment variables
-ENV PYTHONUNBUFFERED=1
-ENV PORT=8000
-ENV PYTHONPATH=/app
-ENV DOCKER_CONTAINER=true
+ENV PYTHONUNBUFFERED=1 \
+    PORT=8000 \
+    PYTHONPATH=/app \
+    DOCKER_CONTAINER=true
 
-# Expose port for the ML service
 EXPOSE 8000
 
-# Command to run the FastAPI app with Uvicorn
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

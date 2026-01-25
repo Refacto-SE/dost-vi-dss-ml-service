@@ -1,33 +1,76 @@
 # Python cache
-
 **__pycache__**
 *.pyc
 *.pyo
+*.pyd
+.Python
 
 # Virtual environment
-
 venv/
+.venv/
+env/
+ENV/
 .env
+.env.*
+
+# Poetry
+poetry.lock.bak
+.poetry/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
 
 # System / IDE files
-
-.vscode
-.idea
+.vscode/
+.idea/
 .DS_Store
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Documentation
+*.md
+README*
+LICENSE
+docs/
+*.rst
 
 # Large data files
-
-_.csv
-_.pkl
-_.h5
-_.joblib
-
-# documents
-
-*.pdf
-
 *.csv
+*.pkl
+*.h5
+*.joblib
+*.parquet
+*.feather
 
+# Documents
+*.pdf
 *.docx
-
 *.doc
+
+# Logs
+*.log
+logs/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Misc
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.ipynb
