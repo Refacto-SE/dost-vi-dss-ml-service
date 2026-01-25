@@ -5,29 +5,82 @@ from dataclasses import dataclass
 class ProjectDetails:
     """Schema for extracted project details"""
 
-    choices: list[str]
-    years_operated: int
-    total_workers: int
-    ifund: float
-    total_project_cost: float
-    proponent_equity: float
-    marketing_aspect: str
-    technological_aspect: str
-    financial_aspect: str
+    profit_status: str | None
+    organization_type: str | None
+    enterprise_type: str | None
+    years_operated: int | None
+    total_workers: int | None
+    ifund: float | None
+    total_project_cost: float | None
+    proponent_equity: float | None
+    marketing_aspect: str | None
+    technological_aspect: str | None
+    financial_aspect: str | None
+    filename: str | None = None
 
     @property
     def is_valid(self) -> bool:
-        """Check if extracted data is valid"""
-        return (
-            self.total_project_cost > 0
-            and self.ifund >= 0
-            and self.proponent_equity >= 0
+        required_fields = [
+            self.total_project_cost,
+            self.ifund,
+            self.proponent_equity,
+            self.marketing_aspect,
+            self.technological_aspect,
+            self.financial_aspect,
+        ]
+        optional_fields = [
+            self.profit_status,
+            self.organization_type,
+            self.enterprise_type,
+        ]
+        return self._validate_fields(required_fields, optional_fields)
+
+    def _validate_fields(self, required: list, optional: list) -> bool:
+        return all(r is not None for r in required) and any(
+            o is not None for o in optional
         )
+
+    def getErrors(self) -> list[str]:
+        """
+        Validate the project details and return all validation errors.
+        """
+        errors = []
+        if self.profit_status is None:
+            errors.append("Invalid profit_status")
+
+        if self.organization_type is None:
+            errors.append("Invalid organization_type")
+
+        if self.enterprise_type is None:
+            errors.append("Invalid enterprise_type")
+
+        if self.total_project_cost is None:
+            errors.append("Invalid total_project_cost")
+
+        if self.ifund is None or self.ifund < 0:
+            errors.append("Invalid ifund")
+
+        if self.proponent_equity is None or self.proponent_equity < 0:
+            errors.append("Invalid proponent_equity")
+
+        if self.marketing_aspect is None:
+            errors.append("Invalid marketing_aspect")
+
+        if self.technological_aspect is None:
+            errors.append("Invalid technological_aspect")
+
+        if self.financial_aspect is None:
+            errors.append("Invalid financial_aspect")
+
+        return errors
 
     def to_dict(self) -> dict:
         """Convert to dictionary for serialization"""
         return {
-            "choices": self.choices,
+            "filename": self.filename,
+            "profit_status": self.profit_status,
+            "organization_type": self.organization_type,
+            "enterprise_type": self.enterprise_type,
             "years_operated": self.years_operated,
             "total_workers": self.total_workers,
             "ifund": self.ifund,

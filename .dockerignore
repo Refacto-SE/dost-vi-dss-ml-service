@@ -1,25 +1,33 @@
 # Python cache
-__pycache__
+
+**__pycache__**
 *.pyc
 *.pyo
 
 # Virtual environment
+
 venv/
 .env
 
 # System / IDE files
+
 .vscode
 .idea
 .DS_Store
 
 # Large data files
-*.csv
-*.pkl
-*.h5
-*.joblib
 
-# PDF documents
+_.csv
+_.pkl
+_.h5
+_.joblib
+
+# documents
+
 *.pdf
 
-# CSV documents
 *.csv
+
+*.docx
+
+*.doc

@@ -21,6 +21,11 @@ class BaseExtractor(ABC, Generic[T]):
         return "".join(c for c in word if c.isdigit())
 
     @staticmethod
+    def clean_currency(word: str) -> str:
+        """Remove common currency symbols and commas from a word"""
+        return word.replace("PHP", "").replace("php", "").replace(",", "").strip()
+
+    @staticmethod
     def extract_amount(word: str) -> float | None:
         """Extract numeric value from a word, handling common formats"""
         # Remove common currency symbols and separators

@@ -1,23 +1,23 @@
 import pymupdf
 import logging.config
 from typing import Optional
-import tomllib
-from utils import RawFolderFilesPath
-from extractors.years_operated_extractor import YearsOperatedExtractor
-from extractors.total_workers_extractor import TotalWorkersExtractor
-from extractors.ifund_extractor import IfundExtractor
-from extractors.project_cost_extractor import ProjectCostExtractor
-from extractors.choices_extractor import ChoicesExtractor
-from extractors.aspect_extractor import AspectExtractor
-from schemas.project import ProjectDetails
+from .extractors.years_operated_extractor import YearsOperatedExtractor
+from .extractors.total_workers_extractor import TotalWorkersExtractor
+from .extractors.ifund_extractor import IFundExtractor
+from .extractors.project_cost_extractor import ProjectCostExtractor
+from .extractors.aspect_extractor import AspectExtractor
+from .extractors.organization_type_extractor import OrganizationTypeExtractor
+from .extractors.profit_status_extractor import ProfitStatusExtractor
+from .extractors.enterprise_status_extractor import EnterpriseTypeExtractor
+from .schemas.project import ProjectDetails
 import pandas as pd
 import os
 
 logger = logging.getLogger(__name__)
 
 
-class PDFPreprocessor:
-    """Main preprocessor for PDF documents"""
+class DocumentPreprocessor:
+    """Main preprocessor for documents"""
 
     def __init__(self, pdf_path: str, filename: str):
         self.pdf_path = pdf_path
@@ -26,13 +26,15 @@ class PDFPreprocessor:
 
         self.years_extractor = YearsOperatedExtractor()
         self.workers_extractor = TotalWorkersExtractor()
-        self.ifund_extractor = IfundExtractor()
+        self.ifund_extractor = IFundExtractor()
         self.cost_extractor = ProjectCostExtractor()
-        self.choices_extractor = ChoicesExtractor()
+        self.org_type_extractor = OrganizationTypeExtractor()
+        self.profit_status_extractor = ProfitStatusExtractor()
+        self.enterprise_type_extractor = EnterpriseTypeExtractor()
         self.aspects_extractor = AspectExtractor()
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
-        """Extract all project details from PDF"""
+        """Extract all project details from the document"""
         logger.info(f"Extracting project details from {self.filename}")
 
         try:
@@ -40,11 +42,17 @@ class PDFPreprocessor:
             page1_text = self._get_page_text(0)
             ifund = self.ifund_extractor.extract(page1_text)
             total_project_cost = self.cost_extractor.extract(page1_text)
-            proponent_equity = total_project_cost - ifund
+            proponent_equity = (
+                (total_project_cost - ifund)
+                if total_project_cost is not None and ifund is not None
+                else None
+            )
 
             # Extract from second page
             page2_text = self._get_page_text(page_index - 1)
-            choices = self.choices_extractor.extract(page2_text)
+            profit_status = self.profit_status_extractor.extract(page2_text)
+            organization_type = self.org_type_extractor.extract(page2_text)
+            enterprise_type = self.enterprise_type_extractor.extract(page2_text)
             years_operated = self.years_extractor.extract(page2_text)
             total_workers = self.workers_extractor.extract(page2_text)
 
@@ -55,7 +63,10 @@ class PDFPreprocessor:
                 self.aspects_extractor.extract(remaining_text)
             )
             return ProjectDetails(
-                choices=choices,
+                filename=self.filename,
+                profit_status=profit_status,
+                enterprise_type=enterprise_type,
+                organization_type=organization_type,
                 years_operated=years_operated,
                 total_workers=total_workers,
                 ifund=ifund,
@@ -87,7 +98,7 @@ class PDFPreprocessor:
         return "".join(all_text).lower()
 
     def close(self) -> None:
-        """Close the PDF document"""
+        """Close the document"""
         if not self.doc.is_closed:
             self.doc.close()
 
@@ -96,9 +107,10 @@ class PDFPreprocessor:
         df = pd.DataFrame([details.to_dict()])
         df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
 
-    def write_to_failed_extraction_csv(self) -> None:
+    def write_to_failed_extraction_csv(self, errors) -> None:
         with open("failed_extraction.csv", "a") as f:
-            f.write(self.filename)
+            f.write(f"{self.filename} {errors}")
+            f.write("\n")
 
     def __enter__(self):
         return self
@@ -106,32 +118,3 @@ class PDFPreprocessor:
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
         return False
-
-
-def main():
-    with open("logging.toml", "rb") as f:
-        logging.config.dictConfig(tomllib.load(f))
-
-    raw_folder = RawFolderFilesPath
-
-    for filepath in raw_folder.iterdir():
-        if filepath.suffix != ".pdf":
-            continue
-
-        try:
-            with PDFPreprocessor(str(filepath), filepath.name) as preprocessor:
-                details = preprocessor.extract_project_details()
-
-                if details and details.is_valid:
-                    preprocessor.write_to_csv(details)
-                    logger.info(f"Successfully extracted: {filepath.name}")
-                else:
-                    preprocessor.write_to_failed_extraction_csv()
-                    logger.warning(f"Invalid data extracted from {filepath.name}")
-
-        except Exception as e:
-            logger.error(f"Failed to process {filepath.name}: {e}", exc_info=True)
-
-
-if __name__ == "__main__":
-    main()

@@ -1,44 +1,55 @@
 from .base_extractor import BaseExtractor
-
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
 
 class ProjectCostExtractor(BaseExtractor):
-    def extract(self, text: str) -> float:
+    def extract(self, text: str) -> float | None:
         """Extract total project cost"""
         if not text:
-            return 0.0
+            return None
 
-        tokens = ["cost:", "costs:", "cost"]
+        # Patterns to match: "Project Cost", "Total Cost", etc.
+        cost_patterns = [
+            r"project\s+cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"total\s+(?:project\s+)?cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+        ]
 
-        # Find the position of the token in the text
-        token_pos = -1
-        for token in tokens:
-            token_pos = text.find(token)
+        max_cost = None
+
+        # Try each pattern
+        for pattern in cost_patterns:
+            matches = re.finditer(pattern, text)
+            for match in matches:
+                amount_str = match.group(1).replace(",", "")
+                try:
+                    amount = float(amount_str)
+                    # Update max_cost if this is higher
+                    if max_cost is None or amount > max_cost:
+                        max_cost = amount
+                except ValueError:
+                    continue
+
+        # Fallback to original logic if no regex matches
+        if max_cost is None:
+            tokens = ["cost:", "costs:", "cost"]
+            token_pos = -1
+            for token in tokens:
+                token_pos = text.find(token)
+                if token_pos != -1:
+                    break
+
             if token_pos != -1:
-                break
-
-        if token_pos == -1:
-            logger.warning(f"None of the tokens {tokens} found in text")
-            return 0.0
-
-        # Extract text after the token
-        text_after_token = text[token_pos:].split()
-        max_cost = 0.0
-
-        # Search for the highest valid number in the next 30 words
-        for i, word in enumerate(text_after_token[1:31], start=1):
-            # Regex to extract numeric value
-            amount = self.extract_amount(word)
-            if amount is not None:
-                max_cost = max(max_cost, amount)
-                logger.debug(
-                    f"Found project cost: {amount} at position {i} after token"
-                )
-
-        if max_cost == 0.0:
-            logger.warning("No valid numeric value found after 'cost' token")
+                text_after_token = text[token_pos:].split()
+                for i, word in enumerate(text_after_token[1:31], start=1):
+                    # Remove common currency symbols and commas
+                    cleaned_word = self.clean_currency(word)
+                    fallback_amount = self.extract_amount(cleaned_word)
+                    if fallback_amount:
+                        if max_cost is None or fallback_amount > max_cost:
+                            max_cost = fallback_amount
 
         return max_cost

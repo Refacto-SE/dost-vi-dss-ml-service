@@ -1,40 +1,55 @@
 from .base_extractor import BaseExtractor
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
 
-class IfundExtractor(BaseExtractor):
-    def extract(self, text: str) -> float:
-        """Extract IFUND amount from requested section"""
+class IFundExtractor(BaseExtractor):
+    def extract(self, text: str) -> float | None:
+        """Extract SETUP/IFUND amount"""
         if not text:
-            return 0.0
+            return None
 
-        tokens = ["requested:", "requested"]
+        # Patterns to match: "SETUP", "IFUND", etc.
+        ifund_patterns = [
+            r"\bsetup\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"\bi[-\s]?fund\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            r"\bamount\s+requested\b\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+        ]
 
-        # Find the position of the token in the text
-        token_pos = -1
-        for token in tokens:
-            token_pos = text.find(token)
+        max_ifund = None
+
+        # Try each pattern
+        for pattern in ifund_patterns:
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+            for match in matches:
+                amount_str = match.group(1).replace(",", "")
+                try:
+                    amount = float(amount_str)
+                    # Update max_ifund if this is higher
+                    if max_ifund is None or amount > max_ifund:
+                        max_ifund = amount
+                except ValueError:
+                    continue
+
+        # Fallback to original logic if no regex matches
+        if max_ifund is None:
+            tokens = ["setup:", "setup", "ifund:", "ifund", "i-fund:", "i-fund", "fund"]
+            token_pos = -1
+            for token in tokens:
+                token_pos = text.lower().find(token)
+                if token_pos != -1:
+                    break
+
             if token_pos != -1:
-                break
+                text_after_token = text[token_pos:].split()
+                for word in text_after_token[1:31]:
+                    # Remove common currency symbols and commas
+                    cleaned_word = self.clean_currency(word)
+                    fallback_amount = self.extract_amount(cleaned_word)
+                    if fallback_amount:
+                        if max_ifund is None or fallback_amount > max_ifund:
+                            max_ifund = fallback_amount
 
-        if token_pos == -1:
-            logger.warning(f"None of the tokens {tokens} found in text")
-            return 0.0
-
-        # Extract text after the token
-        text_after_token = text[token_pos:].split()
-
-        # Search for the first valid number in the next 20 words
-        for i, word in enumerate(text_after_token[1:21], start=1):
-            # Use regex to extract numeric value
-            amount = self.extract_amount(word)
-            if amount is not None:
-                logger.debug(
-                    f"Found IFUND amount: {amount} at position {i} after token"
-                )
-                return amount
-
-        logger.warning("No valid numeric value found after 'requested' token")
-        return 0.0
+        return max_ifund
