@@ -1,0 +1,59 @@
+version = 1
+disable_existing_loggers = false
+
+
+########################
+# FORMATTERS
+########################
+
+[formatters.standard]
+format = "%(levelname)s %(message)s %(funcName)s %(name)s"
+
+
+########################
+# HANDLERS
+########################
+
+[handlers.console]
+class = "logging.StreamHandler"
+level = "INFO"
+formatter = "standard"
+stream = "ext://sys.stdout"
+
+
+########################
+# ROOT LOGGER
+########################
+
+[root]
+level = "INFO"
+handlers = ["console"]
+
+
+########################
+# APPLICATION LOGGERS
+########################
+
+[loggers."app"]
+level = "INFO"
+propagate = true
+
+[loggers."app.ml"]
+level = "DEBUG"
+propagate = true
+
+[loggers."__main__"]
+level = "INFO"
+propagate = true
+
+
+########################
+# THIRD-PARTY NOISE CONTROL
+########################
+
+[loggers."uvicorn"]
+level = "WARNING"
+
+[loggers."uvicorn.access"]
+level = "WARNING"
+propagate = false
