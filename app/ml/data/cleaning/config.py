@@ -74,5 +74,11 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy(
         "financial_aspect", StrategyType.CONSTANT, value="Not Available"
     )
+    config.add_column_strategy(
+        "management_aspect", StrategyType.CONSTANT, value="Not Available"
+    )
+    config.add_column_strategy(
+        "socio_economic_aspect", StrategyType.CONSTANT, value="Not Available"
+    )
 
     return config

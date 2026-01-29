@@ -59,9 +59,13 @@ class DocumentPreprocessor:
             # Extract text from the remaining pages to get aspects
             remaining_text = self._get_all_text(page_index)
 
-            marketing_aspect, technological_aspect, financial_aspect = (
-                self.aspects_extractor.extract(remaining_text)
-            )
+            (
+                marketing_aspect,
+                technological_aspect,
+                financial_aspect,
+                socio_economic_aspect,
+                management_aspect,
+            ) = self.aspects_extractor.extract(remaining_text)
             return ProjectDetails(
                 filename=self.filename,
                 profit_status=profit_status,
@@ -75,6 +79,8 @@ class DocumentPreprocessor:
                 marketing_aspect=marketing_aspect,
                 technological_aspect=technological_aspect,
                 financial_aspect=financial_aspect,
+                socio_economic_aspect=socio_economic_aspect,
+                management_aspect=management_aspect,
             )
 
         except FileNotFoundError:

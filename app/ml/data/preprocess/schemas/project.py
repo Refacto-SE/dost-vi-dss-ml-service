@@ -16,6 +16,8 @@ class ProjectDetails:
     marketing_aspect: str | None
     technological_aspect: str | None
     financial_aspect: str | None
+    socio_economic_aspect: str | None
+    management_aspect: str | None
     filename: str | None = None
 
     @property
@@ -27,6 +29,8 @@ class ProjectDetails:
             self.marketing_aspect,
             self.technological_aspect,
             self.financial_aspect,
+            self.socio_economic_aspect,
+            self.management_aspect,
         ]
         optional_fields = [
             self.profit_status,
@@ -72,6 +76,12 @@ class ProjectDetails:
         if self.financial_aspect is None:
             errors.append("Invalid financial_aspect")
 
+        if self.management_aspect is None:
+            errors.append("Invalid management_aspect")
+
+        if self.socio_economic_aspect is None:
+            errors.append("Invalid socio_economic_aspect")
+
         return errors
 
     def to_dict(self) -> dict:
@@ -89,4 +99,6 @@ class ProjectDetails:
             "marketing_aspect": self.marketing_aspect,
             "technological_aspect": self.technological_aspect,
             "financial_aspect": self.financial_aspect,
+            "management_aspect": self.management_aspect,
+            "socio_economic_aspect": self.socio_economic_aspect,
         }
