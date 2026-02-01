@@ -89,11 +89,6 @@ class MLResponse(BaseModel):
     overall_success_score: float = Field(
         ..., ge=0, le=100, description="Overall score between 0 and 100"
     )
-    analysis_status: str = Field(
-        ...,
-        pattern="^(HIGH|MEDIUM|LOW)$",
-        description="Analysis status: HIGH, MEDIUM, or LOW",
-    )
     section_evaluations: List[SectionEvaluation]
     submitted_at: datetime
     ai_analysis_summary: AIAnalysisSummary

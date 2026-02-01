@@ -80,17 +80,13 @@ class EvaluationService:
             # Step 6: Calculate overall score
             overall_score = self._calculate_overall_score(sections)
 
-            # Step 7: Generate analysis status
-            analysis_status = self._generate_analysis_status(overall_score)
-
-            # Step 8: Generate AI analysis summary
+            # Step 7: Generate AI analysis summary
             ai_summary = self._generate_ai_analysis_summary(sections, overall_score)
 
             return {
                 "extracted_proponent": proponent,
                 "extracted_metadata": metadata,
                 "overall_success_score": overall_score,
-                "analysis_status": analysis_status,
                 "section_evaluations": sections,
                 "submitted_at": datetime.utcnow(),
                 "ai_analysis_summary": ai_summary,
@@ -177,15 +173,6 @@ class EvaluationService:
         if not sections:
             return 0.0
         return sum(s.success_score for s in sections) / len(sections)
-
-    def _generate_analysis_status(self, score: float) -> str:
-        """Generate analysis status based on score"""
-        if score >= 80:
-            return "HIGH"
-        elif score >= 60:
-            return "MEDIUM"
-        else:
-            return "LOW"
 
     def _generate_ai_analysis_summary(
         self, sections: List[SectionEvaluation], overall_score: float
