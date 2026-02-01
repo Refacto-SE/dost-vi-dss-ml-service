@@ -74,9 +74,6 @@ class MockedEvaluationResponse:
             "extracted_proponent": MockedEvaluationResponse._generate_proponent(),
             "extracted_metadata": MockedEvaluationResponse._generate_metadata(),
             "overall_success_score": round(overall_score, 2),
-            "analysis_status": MockedEvaluationResponse._generate_analysis_status(
-                overall_score
-            ),
             "section_evaluations": MockedEvaluationResponse._generate_section_evaluations(
                 section_scores
             ),
@@ -110,16 +107,6 @@ class MockedEvaluationResponse:
             duration_months=random.choice([6, 12, 18, 24, 36]),
             sector=sector,
         )
-
-    @staticmethod
-    def _generate_analysis_status(overall_score: float) -> str:
-        """Generate analysis status based on overall score"""
-        if overall_score >= 85:
-            return "HIGH"
-        elif overall_score >= 70:
-            return "MEDIUM"
-        else:
-            return "LOW"
 
     @staticmethod
     def _generate_section_evaluations(scores: List[float]) -> List[SectionEvaluation]:

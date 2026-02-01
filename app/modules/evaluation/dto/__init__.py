@@ -108,11 +108,6 @@ class EvaluationResponse(BaseModel):
     overall_success_score: float = Field(
         ..., ge=0, le=100, description="Overall success score (0-100)"
     )
-    analysis_status: str = Field(
-        ...,
-        pattern="^(HIGH|MEDIUM|LOW)$",
-        description="Analysis status: HIGH, MEDIUM, or LOW",
-    )
     section_evaluations: List[SectionEvaluation] = Field(default_factory=list)
     submitted_at: datetime = Field(
         ..., description="Timestamp when the evaluation was submitted"
@@ -137,7 +132,6 @@ class EvaluationResponse(BaseModel):
                     "sector": "Agriculture & Technology",
                 },
                 "overall_success_score": 78.5,
-                "analysis_status": "MEDIUM",
                 "section_evaluations": [],
                 "submitted_at": "2026-01-31T10:30:00Z",
                 "ai_analysis_summary": {
