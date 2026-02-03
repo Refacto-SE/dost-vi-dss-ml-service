@@ -1,55 +1,48 @@
 """
 Evaluation Service
 Business logic for project evaluation
+Orchestrates processors to evaluate project proposals
 """
 
-import base64
-from typing import List, Tuple
-from datetime import datetime
-from app.modules.evaluation.dto import (
-    ExtractedProponent,
-    ExtractedMetadata,
-    SectionEvaluation,
-    Explanation,
-    Recommendation,
-    AiAnalysisSummary,
+import logging
+from app.modules.evaluation.services.processors import (
+    FileProcessor,
+    ExtractionProcessor,
+    SectionProcessor,
+    MetaProcessor,
 )
 from app.common.exceptions.http_exceptions import (
     BadRequestException,
     InternalServerException,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class EvaluationService:
     """
     Evaluation service - handles project evaluation logic
+    Orchestrates processors to evaluate project proposals
     """
 
     def __init__(self):
-        """Initialize the evaluation service"""
-        pass
+        """Initialize the evaluation service with all processors"""
+        self.file_processor = FileProcessor()
+        self.extraction_processor = ExtractionProcessor()
+        self.section_processor = SectionProcessor()
+        self.meta_processor = MetaProcessor()
 
     async def evaluate_project(
         self,
-        project_id: str,
         proposal_content: str,
         tna_content: str,
-        proposal_filename: str,
-        tna_filename: str,
-        proposal_filetype: str,
-        tna_filetype: str,
     ) -> dict:
         """
         Evaluate a project based on proposal and TNA documents
 
         Args:
-            project_id: Unique project identifier
             proposal_content: Base64 encoded proposal document
             tna_content: Base64 encoded TNA document
-            proposal_filename: Original proposal filename
-            tna_filename: Original TNA filename
-            proposal_filetype: Proposal file type (PDF/DOCX)
-            tna_filetype: TNA file type (PDF/DOCX)
 
         Returns:
             dict: Evaluation results
@@ -59,142 +52,83 @@ class EvaluationService:
             InternalServerException: If evaluation processing fails
         """
         try:
+            logger.info("Starting project evaluation")
+
             # Step 1: Decode base64 files
-            proposal_bytes, tna_bytes = self._decode_files(
+            proposal_bytes, tna_bytes = self.file_processor.decode_files(
                 proposal_content, tna_content
             )
 
             # Step 2: Extract text from documents
-            proposal_text = await self._extract_text(proposal_bytes, proposal_filetype)
-            tna_text = await self._extract_text(tna_bytes, tna_filetype)
+            proposal_text = self.extraction_processor.extract_text(proposal_bytes)
 
-            # Step 3: Extract proponent information
-            proponent = await self._extract_proponent_info(proposal_text)
+            # Note: To be implemented later
+            # tna_text = self.extraction_processor.extract_text(tna_bytes)
 
-            # Step 4: Extract project metadata
-            metadata = await self._extract_metadata(proposal_text)
+            # Step 3: Extract detailed project information
+            extracted_details = (
+                await self.extraction_processor.extract_detailed_project_info(
+                    proposal_bytes
+                )
+            )
 
-            # Step 5: Evaluate sections
-            sections = await self._evaluate_sections(proposal_text, tna_text)
+            # Step 4: Extract proponent information
+            proponent = self.extraction_processor.extract_proponent(proposal_text)
 
-            # Step 6: Calculate overall score
-            overall_score = self._calculate_overall_score(sections)
+            # Step 5: Extract project metadata
+            metadata = self.extraction_processor.extract_metadata(
+                proposal_text, extracted_details
+            )
 
-            # Step 7: Generate AI analysis summary
-            ai_summary = self._generate_ai_analysis_summary(sections, overall_score)
+            # Step 6: Evaluate sections
+            sections = self.section_processor.evaluate_sections(extracted_details)
+
+            # Step 7: Calculate overall score
+            overall_score = self.meta_processor.calculate_overall_score(sections)
+
+            # Step 8: Generate AI analysis summary
+            ai_summary = self.meta_processor.generate_ai_summary(
+                sections, overall_score
+            )
+
+            # Step 9: Calculate overall confidence
+            overall_confidence = self.meta_processor.calculate_overall_confidence(
+                sections
+            )
+
+            # Step 10: Determine status label
+            status_label = self.meta_processor.determine_status_label(overall_score)
+
+            # Step 11: Generate recommendation summary
+            recommendation_summary = (
+                self.meta_processor.generate_recommendation_summary(
+                    overall_score, sections
+                )
+            )
+
+            # Step 12: Create meta evaluation
+            meta_evaluation = self.meta_processor.create_meta_evaluation(
+                overall_score,
+                overall_confidence,
+                status_label,
+                recommendation_summary,
+            )
+
+            logger.info("Project evaluation completed successfully")
 
             return {
-                "extracted_proponent": proponent,
-                "extracted_metadata": metadata,
-                "overall_success_score": overall_score,
-                "section_evaluations": sections,
-                "submitted_at": datetime.utcnow(),
-                "ai_analysis_summary": ai_summary,
+                "proponent": proponent,
+                "project": metadata,
+                "sections": sections,
+                "meta_evaluation": meta_evaluation,
+                "analysis_summary": ai_summary,
             }
 
         except BadRequestException:
             raise
         except Exception as e:
+            logger.error(f"Evaluation failed: {e}", exc_info=True)
             raise InternalServerException(f"Evaluation failed: {str(e)}")
 
-    def _decode_files(
-        self, proposal_content: str, tna_content: str
-    ) -> Tuple[bytes, bytes]:
-        """Decode base64 encoded files"""
-        try:
-            proposal_bytes = base64.b64decode(proposal_content)
-            tna_bytes = base64.b64decode(tna_content)
-            return proposal_bytes, tna_bytes
-        except Exception as e:
-            raise BadRequestException(f"Failed to decode files: {str(e)}")
 
-    async def _extract_text(self, file_bytes: bytes, file_type: str) -> str:
-        """
-        Extract text from PDF or DOCX
-
-        TODO: Implement using PyPDF2, pdfplumber, or python-docx
-        """
-        # Placeholder implementation
-        return f"Extracted text from {file_type} document"
-
-    async def _extract_proponent_info(self, text: str) -> ExtractedProponent:
-        """
-        Extract proponent information using NLP/LLM
-
-        TODO: Implement using LLM (GPT, Claude) or NER models
-        """
-        return ExtractedProponent(
-            name="Example Company",
-            email="contact@example.com",
-            contact_number="+63-123-456-7890",
-            address="123 Street, City",
-        )
-
-    async def _extract_metadata(self, text: str) -> ExtractedMetadata:
-        """
-        Extract project metadata
-
-        TODO: Implement using or regex patterns
-        """
-        return ExtractedMetadata(
-            project_title="Sample Project",
-            budget=500000.0,
-            duration_months=12,
-            sector="Technology",
-        )
-
-    async def _evaluate_sections(
-        self, proposal_text: str, tna_text: str
-    ) -> List[SectionEvaluation]:
-        """
-        Evaluate each section of the proposal
-
-        TODO: Implement ML evaluation logic
-        """
-        return [
-            SectionEvaluation(
-                section_id="section-1",
-                section_name="Executive Summary",
-                success_score=85.5,
-                explanation=Explanation(
-                    summary="Strong executive summary",
-                    reasoning="Clear objectives and well-defined scope",
-                    factors=["Clear objectives", "Well-structured"],
-                ),
-                recommendation=Recommendation(
-                    summary="Minor improvements needed",
-                    action_items=["Add market analysis", "Include risk assessment"],
-                ),
-            )
-        ]
-
-    def _calculate_overall_score(self, sections: List[SectionEvaluation]) -> float:
-        """Calculate overall success score from section scores"""
-        if not sections:
-            return 0.0
-        return sum(s.success_score for s in sections) / len(sections)
-
-    def _generate_ai_analysis_summary(
-        self, sections: List[SectionEvaluation], overall_score: float
-    ) -> AiAnalysisSummary:
-        """
-        Generate AI analysis summary
-
-        TODO: Implement LLM-based analysis
-        """
-        # Placeholder implementation
-        strengths = (
-            "Strong technical approach with clear objectives and well-defined scope."
-        )
-        areas_for_attention = "Budget justification needs more detail. Risk mitigation strategies should be expanded."
-        market_assessment = "Good market potential with growing demand. Competition analysis could be more comprehensive."
-
-        return AiAnalysisSummary(
-            strengths_identified=strengths,
-            areas_for_attention=areas_for_attention,
-            market_assessment=market_assessment,
-        )
-
-
-# Singleton instance
 evaluation_service = EvaluationService()

@@ -3,67 +3,112 @@ Schemas for ML evaluation endpoints
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional, List
-from datetime import datetime
+from typing import List, Literal
+
+
+# Type alias for section names
+SectionName = Literal[
+    "Technical Viability",
+    "Financial Viability",
+    "Market Potential",
+    "Management Capability",
+    "Socio-Economic Impact",
+    "Environmental and Health Impact & Gender Sensitivity",
+]
 
 
 # ==================== Extracted Data Models ====================
 
 
-class ExtractedProponent(BaseModel):
+class ProponentDto(BaseModel):
     """Proponent information extracted from project proposal"""
 
     name: str
+    address: str
     email: str
     contact_number: str
-    address: str
 
 
-class ExtractedMetadata(BaseModel):
+class ProjectDto(BaseModel):
     """Project metadata extracted from proposal"""
 
     project_title: str
-    budget: Optional[float] = None
-    duration_months: Optional[int] = None
-    sector: Optional[str] = None
+    budget: str
+    duration: str
+    sector: str
 
 
 # ==================== Evaluation Models ====================
 
 
-class Explanation(BaseModel):
-    """Explanation for a section evaluation"""
+class ActionItemDto(BaseModel):
+    """Action item for recommendations"""
 
-    summary: str
-    reasoning: str
-    factors: List[str]
+    description: str
+    display_order: int = Field(..., ge=1, description="Display order (1-based)")
 
 
-class Recommendation(BaseModel):
+class RecommendationDto(BaseModel):
     """Recommendations for improvement"""
 
-    summary: str
-    action_items: List[str]
+    category: Literal["Financial", "Technical", "Team", "Market", "Operations"]
+    impact_level: Literal["High Impact", "Medium Impact", "Low Impact"]
+    title: str
+    description: str
+    display_order: int = Field(..., ge=1, description="Display order (1-based)")
+    action_items: List[ActionItemDto]
 
 
-class AIAnalysisSummary(BaseModel):
+class ModelMetadataDto(BaseModel):
+    """Model version metadata"""
+
+    model_name: str
+    version_tag: str
+    storage_path: str
+
+
+class EvaluationExplanationDto(BaseModel):
+    """Explanation for a section evaluation"""
+
+    reasoning: str
+    key_insights: str
+
+
+class AnalysisSummaryDto(BaseModel):
     """AI-generated analysis summary"""
 
-    strengths_identified: str
+    strengths: str
     areas_for_attention: str
     market_assessment: str
 
 
-class SectionEvaluation(BaseModel):
+class SectionEvaluationDto(BaseModel):
     """Evaluation of a specific section"""
 
+    section_name: SectionName
     section_id: str
-    section_name: str
     success_score: float = Field(
         ..., ge=0, le=100, description="Score between 0 and 100"
     )
-    explanation: Explanation
-    recommendation: Recommendation
+    confidence_score: float = Field(
+        ..., ge=0, le=100, description="Confidence score between 0 and 100"
+    )
+    explanation: EvaluationExplanationDto
+    recommendations: List[RecommendationDto]
+    model_version: ModelMetadataDto
+
+
+class MetaEvaluationDto(BaseModel):
+    """Meta evaluation with overall scores"""
+
+    overall_success_rate: float = Field(
+        ..., ge=0, le=100, description="Overall success rate (0-100)"
+    )
+    overall_confidence: float = Field(
+        ..., ge=0, le=100, description="Overall confidence (0-100)"
+    )
+    status_label: str
+    recommendationSummary: str
 
 
 # ==================== Request/Response Models ====================
@@ -72,23 +117,15 @@ class SectionEvaluation(BaseModel):
 class MLRequest(BaseModel):
     """Request model for ML evaluation"""
 
-    project_id: str
     project_proposal_content: str = Field(..., description="Base64 encoded PDF/DOCX")
     tna_content: str = Field(..., description="Base64 encoded PDF/DOCX")
-    project_proposal_filename: str
-    tna_filename: str
-    project_proposal_filetype: str = Field(..., pattern="^(PDF|DOCX|pdf|docx)$")
-    tna_filetype: str = Field(..., pattern="^(PDF|DOCX|pdf|docx)$")
 
 
 class MLResponse(BaseModel):
     """Response model for ML evaluation"""
 
-    extracted_proponent: ExtractedProponent
-    extracted_metadata: ExtractedMetadata
-    overall_success_score: float = Field(
-        ..., ge=0, le=100, description="Overall score between 0 and 100"
-    )
-    section_evaluations: List[SectionEvaluation]
-    submitted_at: datetime
-    ai_analysis_summary: AIAnalysisSummary
+    proponent: ProponentDto
+    project: ProjectDto
+    sections: List[SectionEvaluationDto]
+    meta_evaluation: MetaEvaluationDto
+    analysis_summary: AnalysisSummaryDto

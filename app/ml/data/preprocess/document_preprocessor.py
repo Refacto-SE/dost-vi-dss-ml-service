@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 class DocumentPreprocessor:
     """Main preprocessor for documents"""
 
-    def __init__(self, pdf_path: str, filename: str):
+    def __init__(self, pdf_path: str, filename: str = "No Filename Provided"):
         self.pdf_path = pdf_path
         self.filename = filename
         self.doc = pymupdf.open(pdf_path)
