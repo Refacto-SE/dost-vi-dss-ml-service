@@ -11,6 +11,8 @@ from app.modules.evaluation.evaluators import (
     OrganizationalEvaluator,
     MarketingEvaluator,
     TechnicalEvaluator,
+    ManagementEvaluator,
+    SocioEconomicEvaluator,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,8 @@ class SectionProcessor:
         self.organizational_evaluator = OrganizationalEvaluator()
         self.marketing_evaluator = MarketingEvaluator()
         self.technical_evaluator = TechnicalEvaluator()
+        self.management_evaluator = ManagementEvaluator()
+        self.socioeconomic_evaluator = SocioEconomicEvaluator()
 
     def evaluate_sections(
         self, extracted_details: Dict[str, Any]
@@ -40,37 +44,24 @@ class SectionProcessor:
         logger.info("Starting section evaluations")
         sections = []
 
-        # Financial evaluation
-        try:
-            financial_eval = self.financial_evaluator.evaluate(extracted_details)
-            sections.append(financial_eval)
-            logger.info("Financial evaluation completed")
-        except Exception as e:
-            logger.error(f"Financial evaluation failed: {e}", exc_info=True)
+        # Define evaluators with their names
+        evaluators = [
+            ("Financial", self.financial_evaluator),
+            ("Organizational", self.organizational_evaluator),
+            ("Marketing", self.marketing_evaluator),
+            ("Technical", self.technical_evaluator),
+            ("Management", self.management_evaluator),
+            ("Socio-economic", self.socioeconomic_evaluator),
+        ]
 
-        # Organizational evaluation
-        try:
-            org_eval = self.organizational_evaluator.evaluate(extracted_details)
-            sections.append(org_eval)
-            logger.info("Organizational evaluation completed")
-        except Exception as e:
-            logger.error(f"Organizational evaluation failed: {e}", exc_info=True)
-
-        # Marketing evaluation
-        try:
-            marketing_eval = self.marketing_evaluator.evaluate(extracted_details)
-            sections.append(marketing_eval)
-            logger.info("Marketing evaluation completed")
-        except Exception as e:
-            logger.error(f"Marketing evaluation failed: {e}", exc_info=True)
-
-        # Technical evaluation
-        try:
-            technical_eval = self.technical_evaluator.evaluate(extracted_details)
-            sections.append(technical_eval)
-            logger.info("Technical evaluation completed")
-        except Exception as e:
-            logger.error(f"Technical evaluation failed: {e}", exc_info=True)
+        # Execute all evaluations
+        for name, evaluator in evaluators:
+            try:
+                evaluation = evaluator.evaluate(extracted_details)
+                sections.append(evaluation)
+                logger.info(f"{name} evaluation completed")
+            except Exception as e:
+                logger.error(f"{name} evaluation failed: {e}", exc_info=True)
 
         logger.info(f"Completed {len(sections)} section evaluations")
         return sections
