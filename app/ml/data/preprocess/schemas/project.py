@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class ProjectDetails:
     """Schema for extracted project details"""
 
+    # Financial details
     profit_status: str | None
     organization_type: str | None
     enterprise_type: str | None
@@ -13,11 +14,24 @@ class ProjectDetails:
     ifund: float | None
     total_project_cost: float | None
     proponent_equity: float | None
+
+    # Aspects
     marketing_aspect: str | None
     technological_aspect: str | None
     financial_aspect: str | None
     socio_economic_aspect: str | None
     management_aspect: str | None
+
+    # Proponent information
+    proponent_name: str | None = None
+    proponent_address: str | None = None
+    proponent_email: str | None = None
+    proponent_contact_number: str | None = None
+
+    # Project metadata
+    project_title: str | None = None
+
+    # System fields
     filename: str | None = None
 
     @property
@@ -88,6 +102,11 @@ class ProjectDetails:
         """Convert to dictionary for serialization"""
         return {
             "filename": self.filename,
+            "proponent_name": self.proponent_name,
+            "proponent_address": self.proponent_address,
+            "proponent_email": self.proponent_email,
+            "proponent_contact_number": self.proponent_contact_number,
+            "project_title": self.project_title,
             "profit_status": self.profit_status,
             "organization_type": self.organization_type,
             "enterprise_type": self.enterprise_type,

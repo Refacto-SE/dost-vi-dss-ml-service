@@ -59,44 +59,40 @@ class EvaluationService:
                 proposal_content, tna_content
             )
 
-            # Step 2: Extract text from documents
-            proposal_text = self.extraction_processor.extract_text(proposal_bytes)
+            # Step 2: Extract ALL details using DocumentPreprocessor
+            # This handles: financial, organizational, aspects, proponent, and metadata
+            extracted_details = await self.extraction_processor.extract_all_details(
+                proposal_bytes
+            )
 
-            # Note: To be implemented later
-            # tna_text = self.extraction_processor.extract_text(tna_bytes)
-
-            # Step 3: Extract detailed project information
-            extracted_details = (
-                await self.extraction_processor.extract_detailed_project_info(
-                    proposal_bytes
+            if not extracted_details:
+                raise BadRequestException(
+                    "Failed to extract project details from proposal document"
                 )
-            )
 
-            # Step 4: Extract proponent information
-            proponent = self.extraction_processor.extract_proponent(proposal_text)
+            # Step 3: Extract proponent information from extracted details
+            proponent = self.extraction_processor.extract_proponent(extracted_details)
 
-            # Step 5: Extract project metadata
-            metadata = self.extraction_processor.extract_metadata(
-                proposal_text, extracted_details
-            )
+            # Step 4: Extract project metadata from extracted details
+            metadata = self.extraction_processor.extract_metadata(extracted_details)
 
-            # Step 6: Evaluate sections
+            # Step 5: Evaluate sections
             sections = self.section_processor.evaluate_sections(extracted_details)
 
-            # Step 7: Calculate overall score
+            # Step 6: Calculate overall score
             overall_score = self.meta_processor.calculate_overall_score(sections)
 
-            # Step 8: Generate AI analysis summary
+            # Step 7: Generate AI analysis summary
             ai_summary = self.meta_processor.generate_ai_summary(
                 sections, overall_score
             )
 
-            # Step 9: Calculate overall confidence
+            # Step 8: Calculate overall confidence
             overall_confidence = self.meta_processor.calculate_overall_confidence(
                 sections
             )
 
-            # Step 10: Determine status label
+            # Step 9: Determine status label
             status_label = self.meta_processor.determine_status_label(overall_score)
 
             # Step 11: Generate recommendation summary

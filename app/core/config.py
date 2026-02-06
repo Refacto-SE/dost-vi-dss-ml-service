@@ -11,7 +11,7 @@ from functools import lru_cache
 class Settings(BaseSettings):
     """
     Application settings
-    Loads from environment variables with optional .env file) using field names
+    Loads from environment variables with optional .env file using field names
     """
 
     # API Configuration
