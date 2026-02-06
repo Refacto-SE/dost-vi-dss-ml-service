@@ -40,7 +40,7 @@ Create a `.env` file in the project root with:
 ```env
 APP_NAME="DOST VI DSS ML Service"
 DEBUG=False
-API_KEY=your-api-key-here
+ML_AUTH_KEY=your key
 SECRET_KEY=your-secret-key-change-in-production
 LOG_LEVEL=INFO
 ```

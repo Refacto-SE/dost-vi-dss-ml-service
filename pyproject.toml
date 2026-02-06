@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "dost-vi-dss-ml-service"
-version = "0.2.0"
+version = "0.2.1"
 description = ""
 authors = ["Daniel Mark Wiegand <danielweg123@gmail.com>"]
 readme = "README.md"

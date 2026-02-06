@@ -4,7 +4,7 @@
 
 ML-powered project proposal evaluation service.
 
-**Version:** 0.2.0
+**Version:** 0.2.1
 
 ---
 
@@ -30,7 +30,7 @@ Check if service is running.
 {
   "status": "healthy",
   "timestamp": "2026-02-04T12:00:00",
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
 ```
 
@@ -136,7 +136,7 @@ Submit feedback on an evaluation.
 **Headers:**
 
 ```
-Authorization: Bearer you key
+Authorization: Bearer your key
 Content-Type: application/json
 ```
 
@@ -177,7 +177,7 @@ Content-Type: application/json
 All endpoints (except `/health`, `/`) require API key authentication:
 
 ```
-Authorization: Bearer you key
+Authorization: Bearer your key
 ```
 
 ---

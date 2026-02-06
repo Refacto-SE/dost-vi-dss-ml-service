@@ -212,7 +212,7 @@ app.include_router(new_router, prefix="/api/v1", tags=["New"])
 All API endpoints (except `/health`, `/`) require API key:
 
 ```
-Authorization: Bearer you key
+Authorization: Bearer your key
 ```
 
 Implemented via `verify_auth_key` guard in `app/common/guards/auth_guard.py`.

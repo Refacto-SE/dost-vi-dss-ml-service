@@ -11,12 +11,12 @@ from functools import lru_cache
 class Settings(BaseSettings):
     """
     Application settings
-    Loads from environment variables with prefix APP_
+    Loads from environment variables with optional .env file) using field names
     """
 
     # API Configuration
     app_name: str = "DOST VI DSS ML Service"
-    app_version: str = "1.0.0"
+    app_version: str = "0.2.1"
     debug: bool = False
 
     # API Keys and Security

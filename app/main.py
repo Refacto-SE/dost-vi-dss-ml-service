@@ -7,10 +7,11 @@ from app.modules import (
     feedback_router,
 )
 from app.common.interceptors.logging_interceptor import LoggingInterceptor
+from app.core.config import settings
 
 app = FastAPI(
-    title="DOST VI DSS ML Service",
-    version="0.2.0",
+    title=settings.app_name,
+    version=settings.app_version,
     description="ML Service for Decision Support System - Project Evaluation & Recommendations",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -38,8 +39,8 @@ app.include_router(feedback_router, prefix="/api/v1", tags=["Feedback"])
 def root():
     """Root endpoint"""
     return {
-        "message": "DOST VI DSS ML Service is running",
-        "version": "0.2.1",
+        "message": f"{settings.app_name} is running",
+        "version": settings.app_version,
         "docs": "/docs",
         "redoc": "/redoc",
     }
