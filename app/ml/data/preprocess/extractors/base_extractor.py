@@ -41,3 +41,25 @@ class BaseExtractor(ABC, Generic[T]):
                 pass
 
         return None
+
+    @staticmethod
+    def is_phone_number(text: str) -> bool:
+        """Check if text looks like a phone number.
+
+        Args:
+            text: The text to check
+
+        Returns:
+            True if text matches phone number patterns, False otherwise
+        """
+        # Remove common separators
+        cleaned = re.sub(r"[\s\-\(\)]", "", text)
+
+        # Philippine phone number patterns
+        phone_patterns = [
+            r"^(?:\+?63|0)9\d{9}$",  # Mobile: +639... or 09...
+            r"^(?:\+?63|0)\d{10}$",  # Landline with area code
+            r"^\d{11,12}$",  # 11-12 consecutive digits (likely phone)
+        ]
+
+        return any(re.match(pattern, cleaned) for pattern in phone_patterns)
