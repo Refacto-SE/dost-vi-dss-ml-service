@@ -1,14 +1,21 @@
 import pymupdf
 import logging.config
 from typing import Optional
-from .extractors.years_operated_extractor import YearsOperatedExtractor
-from .extractors.total_workers_extractor import TotalWorkersExtractor
-from .extractors.ifund_extractor import IFundExtractor
-from .extractors.project_cost_extractor import ProjectCostExtractor
-from .extractors.aspect_extractor import AspectExtractor
-from .extractors.organization_type_extractor import OrganizationTypeExtractor
-from .extractors.profit_status_extractor import ProfitStatusExtractor
-from .extractors.enterprise_status_extractor import EnterpriseTypeExtractor
+from .extractors import (
+    YearsOperatedExtractor,
+    TotalWorkersExtractor,
+    IFundExtractor,
+    ProjectCostExtractor,
+    AspectExtractor,
+    OrganizationTypeExtractor,
+    ProfitStatusExtractor,
+    EnterpriseTypeExtractor,
+    ProponentNameExtractor,
+    EmailExtractor,
+    PhoneNumberExtractor,
+    AddressExtractor,
+    ProjectTitleExtractor,
+)
 from .schemas.project import ProjectDetails
 import pandas as pd
 import os
@@ -17,13 +24,14 @@ logger = logging.getLogger(__name__)
 
 
 class DocumentPreprocessor:
-    """Main preprocessor for documents"""
+    """Main preprocessor for documents - handles all extraction logic"""
 
-    def __init__(self, pdf_path: str, filename: str):
+    def __init__(self, pdf_path: str, filename: str = "No Filename Provided"):
         self.pdf_path = pdf_path
         self.filename = filename
         self.doc = pymupdf.open(pdf_path)
 
+        # Financial and organizational extractors
         self.years_extractor = YearsOperatedExtractor()
         self.workers_extractor = TotalWorkersExtractor()
         self.ifund_extractor = IFundExtractor()
@@ -33,12 +41,34 @@ class DocumentPreprocessor:
         self.enterprise_type_extractor = EnterpriseTypeExtractor()
         self.aspects_extractor = AspectExtractor()
 
+        # Proponent and project metadata extractors
+        self.proponent_name_extractor = ProponentNameExtractor()
+        self.email_extractor = EmailExtractor()
+        self.phone_extractor = PhoneNumberExtractor()
+        self.address_extractor = AddressExtractor()
+        self.title_extractor = ProjectTitleExtractor()
+
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
-        """Extract all project details from the document"""
-        logger.info(f"Extracting project details from {self.filename}")
+        """
+        Extract all project details from the document
+
+        This method handles ALL extraction logic including:
+        - Financial details (costs, funding)
+        - Organizational details (type, status, workers)
+        - Project aspects (marketing, technical, etc.)
+        - Proponent information (name, email, phone, address)
+        - Project metadata (title)
+
+        Args:
+            page_index: Page to start extracting aspects from (default: 2)
+
+        Returns:
+            ProjectDetails object with all extracted information or None on failure
+        """
+        logger.info(f"Extracting all project details from {self.filename}")
 
         try:
-            # Extract from first page
+            # Extract from first page - financial and cost data
             page1_text = self._get_page_text(0)
             ifund = self.ifund_extractor.extract(page1_text)
             total_project_cost = self.cost_extractor.extract(page1_text)
@@ -48,7 +78,7 @@ class DocumentPreprocessor:
                 else None
             )
 
-            # Extract from second page
+            # Extract from second page - organizational details
             page2_text = self._get_page_text(page_index - 1)
             profit_status = self.profit_status_extractor.extract(page2_text)
             organization_type = self.org_type_extractor.extract(page2_text)
@@ -56,9 +86,20 @@ class DocumentPreprocessor:
             years_operated = self.years_extractor.extract(page2_text)
             total_workers = self.workers_extractor.extract(page2_text)
 
+            # Extract from all text - for comprehensive extraction
+            all_text = self._get_all_text(0)
+
+            # Extract proponent information
+            proponent_name = self.proponent_name_extractor.extract(all_text)
+            proponent_email = self.email_extractor.extract(all_text)
+            proponent_phone = self.phone_extractor.extract(all_text)
+            proponent_address = self.address_extractor.extract(all_text)
+
+            # Extract project metadata
+            project_title = self.title_extractor.extract(all_text)
+
             # Extract text from the remaining pages to get aspects
             remaining_text = self._get_all_text(page_index)
-
             (
                 marketing_aspect,
                 technological_aspect,
@@ -66,8 +107,17 @@ class DocumentPreprocessor:
                 socio_economic_aspect,
                 management_aspect,
             ) = self.aspects_extractor.extract(remaining_text)
+
             return ProjectDetails(
                 filename=self.filename,
+                # Proponent information
+                proponent_name=proponent_name,
+                proponent_address=proponent_address,
+                proponent_email=proponent_email,
+                proponent_contact_number=proponent_phone,
+                # Project metadata
+                project_title=project_title,
+                # Financial and organizational
                 profit_status=profit_status,
                 enterprise_type=enterprise_type,
                 organization_type=organization_type,
@@ -76,6 +126,7 @@ class DocumentPreprocessor:
                 ifund=ifund,
                 total_project_cost=total_project_cost,
                 proponent_equity=proponent_equity,
+                # Aspects
                 marketing_aspect=marketing_aspect,
                 technological_aspect=technological_aspect,
                 financial_aspect=financial_aspect,
