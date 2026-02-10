@@ -36,7 +36,7 @@ async def evaluate_project(request: EvaluationRequest) -> MLResponseDto:
         MLResponseDto: Complete evaluation results
     """
     result = await evaluation_service.evaluate_project(
-        proposal_content=request.project_proposal_content,
+        proposal_content=request.proposal_content,
         tna_content=request.tna_content,
     )
 

@@ -53,13 +53,8 @@ Content-Type: application/json
 
 ```json
 {
-  "project_id": "PROJ-2026-001",
-  "project_proposal_content": "base64_encoded_pdf_content",
-  "tna_content": "base64_encoded_tna_content",
-  "project_proposal_filename": "proposal.pdf",
-  "tna_filename": "tna.pdf",
-  "project_proposal_filetype": "PDF",
-  "tna_filetype": "PDF"
+  "proposal_content": "base64_encoded_proposal_content",
+  "tna_content": "base64_encoded_tna_content"
 }
 ```
 

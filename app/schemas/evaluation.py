@@ -117,7 +117,7 @@ class MetaEvaluationDto(BaseModel):
 class MLRequest(BaseModel):
     """Request model for ML evaluation"""
 
-    project_proposal_content: str = Field(..., description="Base64 encoded PDF/DOCX")
+    proposal_content: str = Field(..., description="Base64 encoded PDF/DOCX")
     tna_content: str = Field(..., description="Base64 encoded PDF/DOCX")
 
 

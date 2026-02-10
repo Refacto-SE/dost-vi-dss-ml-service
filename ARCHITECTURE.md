@@ -90,8 +90,7 @@ Define request/response structure using Pydantic.
 
 ```python
 class EvaluationRequest(BaseModel):
-    project_id: str
-    project_proposal_content: str
+    proposal_content: str
     tna_content: str
 ```
 
@@ -188,22 +187,23 @@ new_service = NewService()
 
 4. Create Controller (`controllers/new_controller.py`):
 
-```python
+```python`
 from fastapi import APIRouter
 
 router = APIRouter()
 
 @router.post("/endpoint")
 async def endpoint(request: NewRequest):
-    return await new_service.process(request)
-```
+return await new_service.process(request)
+
+````
 
 5. Register in `main.py`:
 
 ```python
 from app.modules.new_module import router as new_router
 app.include_router(new_router, prefix="/api/v1", tags=["New"])
-```
+````
 
 ---
 
