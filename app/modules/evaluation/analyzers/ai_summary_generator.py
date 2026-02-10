@@ -135,43 +135,31 @@ class AiSummaryGenerator:
         Returns:
             Market assessment summary
         """
-        marketing_section = next(
-            (s for s in sections if s.section_id == "SEC-MARKETING"), None
-        )
+        # Note: Market assessment is now based on Financial Capacity and overall evaluation
         financial_section = next(
-            (s for s in sections if s.section_id == "SEC-FINANCIAL"), None
+            (
+                s
+                for s in sections
+                if s.section_id == "550e8400-e29b-41d4-a716-446655440002"
+            ),
+            None,
         )
 
         assessment_parts = []
-
-        # Marketing analysis
-        if marketing_section:
-            if marketing_section.success_score >= 75:
-                assessment_parts.append(
-                    "Market analysis demonstrates strong understanding of target segments and competitive landscape"
-                )
-            elif marketing_section.success_score >= 60:
-                assessment_parts.append(
-                    "Market strategy is outlined but requires more comprehensive competitive analysis and customer segmentation"
-                )
-            else:
-                assessment_parts.append(
-                    "Market analysis needs substantial development to demonstrate clear understanding of target market and competition"
-                )
 
         # Financial market readiness
         if financial_section:
             if financial_section.success_score >= 75:
                 assessment_parts.append(
-                    "Financial structure indicates strong market readiness with appropriate funding balance"
+                    "Financial structure indicates strong market readiness with appropriate funding balance and sound economic viability"
                 )
             elif financial_section.success_score >= 60:
                 assessment_parts.append(
-                    "Financial planning is acceptable but could be optimized for better market positioning"
+                    "Financial planning is acceptable but could be optimized for better market positioning and economic sustainability"
                 )
             else:
                 assessment_parts.append(
-                    "Financial structure requires adjustments to ensure market competitiveness"
+                    "Financial structure requires adjustments to ensure market competitiveness and economic viability"
                 )
 
         # Overall market outlook

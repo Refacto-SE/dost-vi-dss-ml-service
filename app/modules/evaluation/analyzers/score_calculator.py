@@ -65,10 +65,12 @@ class ScoreCalculator:
             Dictionary of default weights
         """
         return {
-            "SEC-FINANCIAL": 1.2,  # Slightly higher weight for financial
-            "SEC-ORGANIZATIONAL": 1.0,
-            "SEC-MARKETING": 1.1,  # Slightly higher weight for marketing
-            "SEC-TECHNOLOGY": 1.0,
+            "550e8400-e29b-41d4-a716-446655440001": 1.0,  # Technical Readiness
+            "550e8400-e29b-41d4-a716-446655440002": 1.2,  # Financial Capacity (higher weight)
+            "550e8400-e29b-41d4-a716-446655440003": 1.0,  # Organizational Readiness
+            "550e8400-e29b-41d4-a716-446655440004": 1.1,  # Management Capability (higher weight)
+            "550e8400-e29b-41d4-a716-446655440005": 1.0,  # Socio-Economic Impact
+            "550e8400-e29b-41d4-a716-446655440006": 0.9,  # Environmental and Health Impact
         }
 
     def calculate_with_default_weights(

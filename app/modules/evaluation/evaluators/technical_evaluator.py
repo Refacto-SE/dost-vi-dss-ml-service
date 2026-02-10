@@ -19,7 +19,7 @@ class TechnicalEvaluator(BaseEvaluator):
     """Evaluate technical approach section"""
 
     def __init__(self):
-        super().__init__("SEC-TECHNOLOGY", "Technical Viability")
+        super().__init__("550e8400-e29b-41d4-a716-446655440001", "Technical Readiness")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """

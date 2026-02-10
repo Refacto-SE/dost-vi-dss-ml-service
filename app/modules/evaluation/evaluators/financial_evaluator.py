@@ -19,7 +19,7 @@ class FinancialEvaluator(BaseEvaluator):
     """Evaluate financial analysis section"""
 
     def __init__(self):
-        super().__init__("SEC-FINANCIAL", "Financial Viability")
+        super().__init__("550e8400-e29b-41d4-a716-446655440002", "Financial Capacity")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """

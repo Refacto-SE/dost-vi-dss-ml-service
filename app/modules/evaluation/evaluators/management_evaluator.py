@@ -19,7 +19,9 @@ class ManagementEvaluator(BaseEvaluator):
     """Evaluate management and administrative section"""
 
     def __init__(self):
-        super().__init__("SEC-MANAGEMENT", "Management Capability")
+        super().__init__(
+            "550e8400-e29b-41d4-a716-446655440004", "Management Capability"
+        )
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """

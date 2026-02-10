@@ -8,9 +8,9 @@ from typing import List, Literal
 
 # Type alias for section names
 SectionName = Literal[
-    "Technical Viability",
-    "Financial Viability",
-    "Market Potential",
+    "Technical Readiness",
+    "Financial Capacity",
+    "Organizational Readiness",
     "Management Capability",
     "Socio-Economic Impact",
     "Environmental and Health Impact & Gender Sensitivity",
