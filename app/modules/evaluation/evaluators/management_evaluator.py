@@ -196,7 +196,7 @@ class ManagementEvaluator(BaseEvaluator):
         )
 
         key_insights = (
-            " | ".join(key_points)
+            ".\n".join(key_points)
             if key_points
             else "Limited management information available"
         )

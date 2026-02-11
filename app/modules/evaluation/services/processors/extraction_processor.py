@@ -110,12 +110,12 @@ class ExtractionProcessor:
 
         # Format budget
         budget = extracted_details.get("total_project_cost")
-        budget_str = "Not specified"
+        budget_str = "0"
         if budget is not None and budget > 0:
-            budget_str = f"₱{budget:,.2f}"
+            budget_str = f"₱{budget}"
 
-        # Duration - default to 36 months (3 years) as per original logic
-        duration_str = "3 years"
+        # Duration - default to 36 months
+        duration_str = "36"
 
         # Sector from enterprise type
         sector = extracted_details.get("enterprise_type") or "Unknown"
