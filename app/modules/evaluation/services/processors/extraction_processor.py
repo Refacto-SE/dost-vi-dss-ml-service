@@ -112,7 +112,7 @@ class ExtractionProcessor:
         budget = extracted_details.get("total_project_cost")
         budget_str = "0"
         if budget is not None and budget > 0:
-            budget_str = f"₱{budget}"
+            budget_str = f"{budget}"
 
         # Duration - default to 36 months
         duration_str = "36"
