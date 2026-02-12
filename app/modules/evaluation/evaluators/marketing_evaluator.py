@@ -19,7 +19,8 @@ class MarketingEvaluator(BaseEvaluator):
     """Evaluate marketing strategy section"""
 
     def __init__(self):
-        super().__init__("SEC-MARKETING", "Market Potential")
+        # super().__init__("SEC-MARKETING", "Market Potential")
+        pass
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """

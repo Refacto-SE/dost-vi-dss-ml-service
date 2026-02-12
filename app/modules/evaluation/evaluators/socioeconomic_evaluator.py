@@ -19,7 +19,9 @@ class SocioEconomicEvaluator(BaseEvaluator):
     """Evaluate socio-economic impact section"""
 
     def __init__(self):
-        super().__init__("SEC-SOCIOECONOMIC", "Socio-Economic Impact")
+        super().__init__(
+            "550e8400-e29b-41d4-a716-446655440005", "Socio-Economic Impact"
+        )
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -238,7 +240,7 @@ class SocioEconomicEvaluator(BaseEvaluator):
         )
 
         key_insights = (
-            " | ".join(key_points)
+            ".\n".join(key_points)
             if key_points
             else "Limited socio-economic information available"
         )

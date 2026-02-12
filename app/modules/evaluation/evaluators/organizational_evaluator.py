@@ -19,7 +19,9 @@ class OrganizationalEvaluator(BaseEvaluator):
     """Evaluate organizational capacity section"""
 
     def __init__(self):
-        super().__init__("SEC-ORGANIZATIONAL", "Management Capability")
+        super().__init__(
+            "550e8400-e29b-41d4-a716-446655440003", "Organizational Readiness"
+        )
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """

@@ -7,9 +7,9 @@ from pydantic import BaseModel, Field
 from typing import List, Literal
 
 SectionName = Literal[
-    "Technical Viability",
-    "Financial Viability",
-    "Market Potential",
+    "Technical Readiness",
+    "Financial Capacity",
+    "Organizational Readiness",
     "Management Capability",
     "Socio-Economic Impact",
     "Environmental and Health Impact & Gender Sensitivity",
@@ -119,28 +119,16 @@ class AnalysisSummaryDto(BaseModel):
 class EvaluationRequest(BaseModel):
     """Request model for project evaluation"""
 
-    project_id: str = Field(..., description="Unique project identifier")
-    project_proposal_content: str = Field(
+    proposal_content: str = Field(
         ..., description="Base64 encoded project proposal (PDF/DOCX)"
     )
     tna_content: str = Field(..., description="Base64 encoded TNA document (PDF/DOCX)")
-    project_proposal_filename: str = Field(
-        ..., description="Original filename of project proposal"
-    )
-    tna_filename: str = Field(..., description="Original filename of TNA document")
-    project_proposal_filetype: str = Field(..., description="File type: PDF or DOCX")
-    tna_filetype: str = Field(..., description="File type: PDF or DOCX")
 
     class Config:
         json_schema_extra = {
             "example": {
-                "project_id": "PROJ-2026-001",
-                "project_proposal_content": "JVBERi0xLjQKJeLjz9...",
+                "proposal_content": "JVBERi0xLjQKJeLjz9...",
                 "tna_content": "JVBERi0xLjQKJeLjz9...",
-                "project_proposal_filename": "proposal.pdf",
-                "tna_filename": "tna.pdf",
-                "project_proposal_filetype": "PDF",
-                "tna_filetype": "PDF",
             }
         }
 
