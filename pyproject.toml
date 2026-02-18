@@ -16,6 +16,7 @@ uvicorn = "0.38.0"
 pydantic = "2.12.5"
 pydantic-settings = "^2.0.0"
 dotenv = "^0.9.9"
+spacy = "^3.8.11"
 
 [tool.poetry.group.ml.dependencies]
 pandas = "2.3.3"
@@ -35,6 +36,7 @@ pre-commit = "4.5.0"
 [tool.poetry.scripts]
 preprocess = "app.ml.data.preprocess.main:main"
 cleaning = "app.ml.data.cleaning.main:main"
+nlp-pipeline = "app.ml.nlp.pipeline.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
