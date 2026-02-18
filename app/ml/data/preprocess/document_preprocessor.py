@@ -78,16 +78,14 @@ class DocumentPreprocessor:
                 else None
             )
 
-            # Extract from second page - organizational details
-            page2_text = self._get_page_text(page_index - 1)
-            profit_status = self.profit_status_extractor.extract(page2_text)
-            organization_type = self.org_type_extractor.extract(page2_text)
-            enterprise_type = self.enterprise_type_extractor.extract(page2_text)
-            years_operated = self.years_extractor.extract(page2_text)
-            total_workers = self.workers_extractor.extract(page2_text)
-
             # Extract from all text - for comprehensive extraction
             all_text = self._get_all_text(0)
+
+            profit_status = self.profit_status_extractor.extract(all_text)
+            organization_type = self.org_type_extractor.extract(all_text)
+            enterprise_type = self.enterprise_type_extractor.extract(all_text)
+            years_operated = self.years_extractor.extract(all_text)
+            total_workers = self.workers_extractor.extract(all_text)
 
             # Extract proponent information
             proponent_name = self.proponent_name_extractor.extract(all_text)
