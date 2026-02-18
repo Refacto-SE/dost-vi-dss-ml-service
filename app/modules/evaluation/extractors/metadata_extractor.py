@@ -23,7 +23,7 @@ class MetadataExtractor(BaseExtractor):
 
         Args:
             text: The proposal text
-            extracted_details: Optional dictionary with pre-extracted details from DocumentPreprocessor
+            extracted_details: Optional dictionary with pre-extracted details from DocumentExtractor
 
         Returns:
             ProjectDto object with extracted information

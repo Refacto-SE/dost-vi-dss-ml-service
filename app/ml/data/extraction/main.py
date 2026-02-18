@@ -1,7 +1,7 @@
 import logging.config
 import tomllib
 from .utils import RawFolderFilesPath
-from .document_preprocessor import DocumentPreprocessor
+from .document_extractor import DocumentExtractor
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -21,17 +21,17 @@ def main():
         if filepath.suffix not in {".pdf", ".docx", ".doc"}:
             continue
         try:
-            with DocumentPreprocessor(str(filepath), filepath.name) as preprocessor:
-                details = preprocessor.extract_project_details()
+            with DocumentExtractor(str(filepath), filepath.name) as extractor:
+                details = extractor.extract_project_details()
 
                 if details and details.is_valid:
-                    preprocessor.write_to_csv(details)
+                    extractor.write_to_csv(details)
                     logger.info(f"Successfully extracted: {filepath.name}")
                 else:
                     validation_errors = (
                         details.getErrors() if details else ["No data extracted"]
                     )
-                    preprocessor.write_to_failed_extraction_csv(validation_errors)
+                    extractor.write_to_failed_extraction_csv(validation_errors)
                     logger.warning(
                         f"Invalid data extracted from {filepath.name}. "
                         f"Errors: {', '.join(validation_errors)}"

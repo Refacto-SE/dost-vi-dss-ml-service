@@ -1,12 +1,12 @@
 """Configuration for NLP Pipeline."""
 
-from pathlib import Path
 from typing import List
+from app.core.config import settings
 
 # Paths
-BASE_DIR = Path(__file__).resolve().parent
-INPUT_CSV_PATH = BASE_DIR / "labeled_data_v1.csv"
-OUTPUT_CSV_PATH = BASE_DIR / "processed_nlp_data.csv"
+CSV_DIR = settings.csv_dir
+INPUT_CSV_PATH = CSV_DIR / "labeled_data_v1.csv"
+OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
 
 # spaCy Configuration
 SPACY_MODEL = "en_core_web_sm"  # Default English model
@@ -22,4 +22,4 @@ TEXT_COLUMNS: List[str] = [
     "marketing_aspect",
     "management_aspect",
     "socio_economic_aspect",
-]  # Columns to process
+]

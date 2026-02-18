@@ -49,13 +49,16 @@ class DataCleaning:
 
     def save(self, output_path: Path | None = None) -> None:
         """Save cleaned data to CSV."""
+        from app.core.config import settings
+
         if self.df is None:
             logger.warning("No cleaned data to save")
             return
 
-        output_path = (
-            output_path or self.csv_path.parent / f"{self.csv_path.stem}_cleaned.csv"
-        )
+        if output_path is None:
+            csv_dir = settings.csv_dir
+            csv_dir.mkdir(parents=True, exist_ok=True)
+            output_path = csv_dir / f"{self.csv_path.stem}_cleaned.csv"
 
         self.df.to_csv(output_path, index=False)
         logger.info(f"Cleaned data saved to {output_path}")

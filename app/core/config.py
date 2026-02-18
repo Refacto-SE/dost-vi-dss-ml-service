@@ -6,6 +6,7 @@ Handles application settings using Pydantic BaseSettings
 from pydantic_settings import BaseSettings
 from typing import Optional
 from functools import lru_cache
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -31,6 +32,17 @@ class Settings(BaseSettings):
 
     # File Processing
     allowed_file_types: list = ["pdf", "docx"]
+
+    # Data Paths
+    @property
+    def csv_dir(self) -> Path:
+        """Directory for all CSV outputs"""
+        return Path(__file__).resolve().parents[2] / "app" / "ml" / "data" / "csvs"
+
+    @property
+    def raw_data_dir(self) -> Path:
+        """Directory for raw data files"""
+        return Path(__file__).resolve().parents[2] / "app" / "ml" / "data" / "raw"
 
     # Logging
     log_level: str = "INFO"
