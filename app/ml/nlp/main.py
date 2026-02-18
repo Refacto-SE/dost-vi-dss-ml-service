@@ -4,9 +4,9 @@ import logging.config
 import tomllib
 from pathlib import Path
 
-from nlp_pipeline import NLPPipeline
-from utils import load_csv, save_csv
-from config import INPUT_CSV_PATH, OUTPUT_CSV_PATH, TEXT_COLUMNS, SPACY_MODEL
+from .nlp_pipeline import NLPPipeline
+from .utils import load_csv, save_csv
+from .config import INPUT_CSV_PATH, OUTPUT_CSV_PATH, TEXT_COLUMNS, SPACY_MODEL
 
 logger = logging.getLogger(__name__)
 

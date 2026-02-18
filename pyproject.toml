@@ -34,9 +34,9 @@ ruff = "0.14.8"
 pre-commit = "4.5.0"
 
 [tool.poetry.scripts]
-preprocess = "app.ml.data.preprocess.main:main"
+extraction = "app.ml.data.extraction.main:main"
 cleaning = "app.ml.data.cleaning.main:main"
-nlp-pipeline = "app.ml.nlp.pipeline.main:main"
+nlp = "app.ml.nlp.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

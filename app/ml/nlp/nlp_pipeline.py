@@ -5,9 +5,9 @@ import pandas as pd
 from typing import Optional, List, Dict, Any
 import logging
 
-from processors import SentenceTokenizer, WordTokenizer, POSTagger
-from utils import format_tokens, format_pos_tags, validate_spacy_model
-from config import SPACY_MODEL, BATCH_SIZE
+from .processors import SentenceTokenizer, WordTokenizer, POSTagger
+from .utils import format_tokens, format_pos_tags, validate_spacy_model
+from .config import SPACY_MODEL, BATCH_SIZE
 
 logger = logging.getLogger(__name__)
 

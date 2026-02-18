@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 from .config import CleaningConfig, get_default_config
 from .strategies.strategies import create_strategy
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +50,6 @@ class DataCleaning:
 
     def save(self, output_path: Path | None = None) -> None:
         """Save cleaned data to CSV."""
-        from app.core.config import settings
 
         if self.df is None:
             logger.warning("No cleaned data to save")
