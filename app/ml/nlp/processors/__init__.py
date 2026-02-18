@@ -1,7 +1,8 @@
 """NLP Processors for text analysis."""
 
 from .base_processor import BaseProcessor
-from .tokenizer import SentenceTokenizer, WordTokenizer
+from .sentence_tokenizer import SentenceTokenizer
+from .word_tokenizer import WordTokenizer
 from .pos_tagger import POSTagger
 
 __all__ = [
