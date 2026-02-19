@@ -2,7 +2,7 @@ name: Docker Build & Container Checks
 
 on:
   pull_request:
-    branches: [main, staged]
+    branches: [main, staging]
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 jobs:

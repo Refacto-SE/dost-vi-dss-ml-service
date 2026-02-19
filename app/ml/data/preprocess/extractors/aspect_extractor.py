@@ -9,9 +9,15 @@ class AspectExtractor(BaseExtractor):
     TECHNOLOGICAL_ASPECT_REGEX = (
         r"(technological aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
     )
+    MANAGEMENT_ASPECT_REGEX = r"(management(?:/administrative)? aspects?|administrative aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
+    SOCIOECONOMIC_ASPECT_REGEX = (
+        r"(socio-?economic aspects?|expected output)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
+    )
     FINANCIAL_ASPECT_REGEX = r"(financial aspects?)([\s\S]*?)(?=\n[A-Z ]+ ASPECTS?|\Z)"
 
-    def extract(self, text: str) -> tuple[str | None, str | None, str | None]:
+    def extract(
+        self, text: str
+    ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
         """Extract all aspects from the text."""
         normalized_text = re.sub(r"\s+", " ", text)
         normalized_text = re.sub(r"\s*\n\s*", "\n", normalized_text)
@@ -21,8 +27,12 @@ class AspectExtractor(BaseExtractor):
         technological = self._extract_aspect(
             normalized_text, self.TECHNOLOGICAL_ASPECT_REGEX
         )
+        management = self._extract_aspect(normalized_text, self.MANAGEMENT_ASPECT_REGEX)
+        socioeconomic = self._extract_aspect(
+            normalized_text, self.SOCIOECONOMIC_ASPECT_REGEX
+        )
         financial = self._extract_aspect(normalized_text, self.FINANCIAL_ASPECT_REGEX)
-        return marketing, technological, financial
+        return marketing, technological, management, socioeconomic, financial
 
     def _extract_aspect(self, text: str, regex: str) -> str | None:
         """Extract text matching the given regex pattern."""

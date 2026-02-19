@@ -64,15 +64,37 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy("organization_type", StrategyType.MODE)
     config.add_column_strategy("enterprise_type", StrategyType.MODE)
 
-    # Text/aspect columns: fill with "Not Available"
+    # Text/aspect columns: fill with "not available"
     config.add_column_strategy(
-        "marketing_aspect", StrategyType.CONSTANT, value="Not Available"
+        "marketing_aspect", StrategyType.CONSTANT, value="not available"
     )
     config.add_column_strategy(
-        "technological_aspect", StrategyType.CONSTANT, value="Not Available"
+        "technological_aspect", StrategyType.CONSTANT, value="not available"
     )
     config.add_column_strategy(
-        "financial_aspect", StrategyType.CONSTANT, value="Not Available"
+        "financial_aspect", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "management_aspect", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "socio_economic_aspect", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "proponent_name", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "proponent_email", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "proponent_address", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy(
+        "proponent_contact_number", StrategyType.CONSTANT, value="not available"
+    )
+    config.add_column_strategy("filename", StrategyType.CONSTANT, value="not available")
+    config.add_column_strategy(
+        "project_title", StrategyType.CONSTANT, value="not available"
     )
 
     return config
