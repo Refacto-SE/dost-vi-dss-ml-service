@@ -17,6 +17,7 @@ pydantic = "2.12.5"
 pydantic-settings = "^2.0.0"
 dotenv = "^0.9.9"
 spacy = "^3.8.11"
+semantic-text-splitter = "^0.29.0"
 
 [tool.poetry.group.ml.dependencies]
 pandas = "2.3.3"

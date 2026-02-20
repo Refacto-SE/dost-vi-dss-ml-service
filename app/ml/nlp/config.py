@@ -5,15 +5,19 @@ from app.core.config import settings
 
 # Paths
 CSV_DIR = settings.csv_dir
-INPUT_CSV_PATH = CSV_DIR / "labeled_data_v1.csv"
+INPUT_CSV_PATH = CSV_DIR / "data_cleaned.csv"
 OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
 
 # spaCy Configuration
-SPACY_MODEL = "en_core_web_sm"  # Default English model
+SPACY_MODEL = "en_core_web_trf"  # Default English model
 
 # Processing Configuration
-BATCH_SIZE = 100
+BATCH_SIZE = 25
 DISABLE_COMPONENTS: List[str] = []  # List of pipeline components to disable if needed
+
+# BERT Configuration
+ENABLE_BERT = True
+INCLUDE_BERT_EMBEDDINGS = True  # Whether to include BERT embeddings in output
 
 # Column Configuration
 TEXT_COLUMNS: List[str] = [

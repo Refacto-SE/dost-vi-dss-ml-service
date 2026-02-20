@@ -42,7 +42,9 @@ class Settings(BaseSettings):
     @property
     def raw_data_dir(self) -> Path:
         """Directory for raw data files"""
-        return Path(__file__).resolve().parents[2] / "app" / "ml" / "data" / "raw"
+        return (
+            Path(__file__).resolve().parents[2] / "app" / "ml" / "data" / "raw" / "test"
+        )
 
     # Logging
     log_level: str = "INFO"
