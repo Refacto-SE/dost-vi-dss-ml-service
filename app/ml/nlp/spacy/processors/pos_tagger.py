@@ -19,7 +19,7 @@ class POSTagger(BaseProcessor):
         Args:
             nlp: spaCy language model instance
             use_fine_grained: If True, use fine-grained POS tags (tag_),
-                            otherwise use coarse-grained (pos_)
+                              otherwise use coarse-grained (pos_)
         """
         super().__init__(nlp)
         self.use_fine_grained = use_fine_grained
@@ -51,21 +51,18 @@ class POSTagger(BaseProcessor):
         pos_data: List[Dict[str, str]] = []
 
         for token in doc:
-            # Skip whitespace tokens
             if token.is_space:
                 continue
 
             token_data: Dict[str, str] = {
                 "token": token.text,
-                "pos": token.pos_,  # Coarse-grained POS tag
+                "pos": token.pos_,
             }
 
             if self.use_fine_grained:
-                token_data["tag"] = token.tag_  # Fine-grained POS tag
+                token_data["tag"] = token.tag_
 
-            # Add lemma for reference
             token_data["lemma"] = token.lemma_
-
             pos_data.append(token_data)
 
         logger.debug(f"Extracted POS tags for {len(pos_data)} tokens")

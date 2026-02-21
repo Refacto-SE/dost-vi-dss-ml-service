@@ -1,4 +1,4 @@
-"""Base processor class for NLP operations."""
+"""Base processor class for spaCy NLP operations."""
 
 from abc import ABC, abstractmethod
 from typing import Any

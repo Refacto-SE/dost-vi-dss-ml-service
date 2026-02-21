@@ -1,29 +1,17 @@
-"""Configuration for NLP Pipeline."""
+"""Top-level configuration for the NLP module.
 
-from typing import List
-from app.core.config import settings
+This module contains only pipeline-level orchestration flags.
 
-# Paths
-CSV_DIR = settings.csv_dir
-INPUT_CSV_PATH = CSV_DIR / "data_cleaned.csv"
-OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
+Sub-module configs (import directly from these modules):
+  - spaCy-specific: app.ml.nlp.spacy.config
+  - BERT-specific:  app.ml.nlp.bert.config
+"""
 
-# spaCy Configuration
-SPACY_MODEL = "en_core_web_trf"  # Default English model
+# Pipeline-level flags for orchestration
+ENABLE_SPACY: bool = True
+ENABLE_BERT: bool = True
 
-# Processing Configuration
-BATCH_SIZE = 25
-DISABLE_COMPONENTS: List[str] = []  # List of pipeline components to disable if needed
-
-# BERT Configuration
-ENABLE_BERT = True
-INCLUDE_BERT_EMBEDDINGS = True  # Whether to include BERT embeddings in output
-
-# Column Configuration
-TEXT_COLUMNS: List[str] = [
-    "technological_aspect",
-    "financial_aspect",
-    "marketing_aspect",
-    "management_aspect",
-    "socio_economic_aspect",
+__all__ = [
+    "ENABLE_SPACY",
+    "ENABLE_BERT",
 ]

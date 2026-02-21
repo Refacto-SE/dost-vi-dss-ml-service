@@ -1,4 +1,4 @@
-"""Utility functions for NLP Pipeline."""
+"""Utility functions for spaCy NLP Pipeline."""
 
 from pathlib import Path
 from typing import List, Dict

@@ -50,13 +50,10 @@ class WordTokenizer(BaseProcessor):
         tokens = []
 
         for token in doc:
-            # Skip whitespace tokens if configured
             if self.remove_spaces and token.is_space:
                 continue
-            # Skip punctuation tokens if configured
             if self.remove_punctuation and token.is_punct:
                 continue
-
             tokens.append(token.text)
 
         logger.debug(f"Extracted {len(tokens)} tokens")

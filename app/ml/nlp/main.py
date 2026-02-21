@@ -5,15 +5,9 @@ import tomllib
 from pathlib import Path
 
 from .nlp_pipeline import NLPPipeline
-from .utils import load_csv, save_csv
-from .config import (
-    INPUT_CSV_PATH,
-    OUTPUT_CSV_PATH,
-    TEXT_COLUMNS,
-    SPACY_MODEL,
-    ENABLE_BERT,
-    INCLUDE_BERT_EMBEDDINGS,
-)
+from .spacy.utils import load_csv, save_csv
+from .spacy.config import INPUT_CSV_PATH, OUTPUT_CSV_PATH, TEXT_COLUMNS
+from .config import ENABLE_BERT
 
 logger = logging.getLogger(__name__)
 
@@ -50,13 +44,10 @@ def main():
             f"Processing {len(available_columns)} text columns: {available_columns}"
         )
 
-        # Initialize NLP pipeline
-        with NLPPipeline(
-            model_name=SPACY_MODEL, enable_bert=ENABLE_BERT, enable_chunking=True
-        ) as pipeline:
-            # Process all text columns at once
+        # Initialize modular pipeline components
+        with NLPPipeline(enable_bert=ENABLE_BERT) as pipeline:
             df = pipeline.process_dataframe(
-                df, available_columns, include_bert_embeddings=INCLUDE_BERT_EMBEDDINGS
+                df=df, text_columns=available_columns, include_bert_embeddings=True
             )
 
             # Save processed data
@@ -66,8 +57,7 @@ def main():
             # Log column summary
             new_columns = [col for col in df.columns if col not in TEXT_COLUMNS]
             logger.info(f"Added {len(new_columns)} new columns: {new_columns[:10]}...")
-            if INCLUDE_BERT_EMBEDDINGS:
-                logger.info("BERT embeddings included in output")
+            logger.info("BERT embeddings included in output")
 
     except FileNotFoundError as e:
         logger.error(f"Input file not found: {e}")

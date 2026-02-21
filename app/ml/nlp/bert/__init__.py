@@ -2,6 +2,7 @@
 
 from .embeddings import BERTEmbeddingService
 from .chunker import SemanticChunker
+from .integration import BERTIntegration
 from .config import (
     BERT_MODEL_NAME,
     BERT_BATCH_SIZE,
@@ -13,6 +14,7 @@ from .config import (
 __all__ = [
     "BERTEmbeddingService",
     "SemanticChunker",
+    "BERTIntegration",
     "BERT_MODEL_NAME",
     "BERT_BATCH_SIZE",
     "CHUNK_CAPACITY",

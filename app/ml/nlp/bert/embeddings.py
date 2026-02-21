@@ -1,10 +1,15 @@
-"""BERT embedding generation service using sentence-transformers."""
+"""BERT embedding generation service using sentence-transformers.
+
+This module provides a facade for BERT embedding operations, delegating to:
+- EmbeddingGenerator: Core embedding generation
+- SimilarityCalculator: Similarity computations
+- DeviceManager: Device detection and management
+"""
 
 import logging
 from typing import List, Optional, Union
 import numpy as np
 from sentence_transformers import SentenceTransformer
-import torch
 
 from .config import (
     BERT_MODEL_NAME,
@@ -13,12 +18,15 @@ from .config import (
     NORMALIZE_EMBEDDINGS,
     DEVICE,
 )
+from .embedding_generator import EmbeddingGenerator
+from .similarity_calculator import SimilarityCalculator
+from .device_manager import DeviceManager
 
 logger = logging.getLogger(__name__)
 
 
 class BERTEmbeddingService:
-    """Service for generating BERT embeddings using sentence-transformers.
+    """Unified service for BERT embeddings and similarity computations.
 
     This service provides contextual embeddings for text data,
     useful for:
@@ -26,6 +34,12 @@ class BERTEmbeddingService:
     - Text clustering and classification
     - Document comparison
     - Feature extraction for ML models
+
+    Architecture:
+        This is a facade that delegates to specialized components:
+        - EmbeddingGenerator: Generates embeddings
+        - SimilarityCalculator: Computes similarities
+        - DeviceManager: Manages device selection
     """
 
     def __init__(
@@ -45,7 +59,7 @@ class BERTEmbeddingService:
             RuntimeError: If model loading fails
         """
         self.model_name = model_name
-        self.device = device or self._get_device()
+        self.device = device or DeviceManager.get_device()
         self.cache_dir = str(cache_dir or BERT_CACHE_DIR)
 
         logger.info("Initializing BERT Embedding Service")
@@ -53,9 +67,15 @@ class BERTEmbeddingService:
         logger.info(f"Device: {self.device}")
 
         try:
+            # Load sentence transformer model
             self.model = SentenceTransformer(
                 model_name, device=self.device, cache_folder=self.cache_dir
             )
+
+            # Initialize components
+            self.generator = EmbeddingGenerator(self.model)
+            self.similarity = SimilarityCalculator()
+
             logger.info(
                 f"BERT model loaded successfully (embedding_dim={self.embedding_dimension})"
             )
@@ -70,8 +90,7 @@ class BERTEmbeddingService:
         Returns:
             Dimension of the embedding vectors
         """
-        dim = self.model.get_sentence_embedding_dimension()
-        return dim if dim is not None else 0
+        return self.generator.embedding_dimension
 
     def generate_embeddings(
         self,
@@ -81,6 +100,8 @@ class BERTEmbeddingService:
         show_progress: bool = False,
     ) -> np.ndarray:
         """Generate BERT embeddings for text(s).
+
+        Delegates to EmbeddingGenerator.
 
         Args:
             texts: Single text string or list of text strings
@@ -96,46 +117,19 @@ class BERTEmbeddingService:
         Raises:
             ValueError: If texts is empty or invalid
         """
-        # Handle single string input
-        if isinstance(texts, str):
-            texts = [texts]
-            return_single = True
-        else:
-            return_single = False
-
-        if not texts:
-            raise ValueError("Empty text list provided")
-
-        # Filter out None/empty strings
-        valid_texts = [str(text) if text else "" for text in texts]
-
-        logger.debug(f"Generating embeddings for {len(valid_texts)} texts")
-
-        try:
-            embeddings = self.model.encode(
-                valid_texts,
-                batch_size=batch_size,
-                normalize_embeddings=normalize,
-                show_progress_bar=show_progress,
-                convert_to_numpy=True,
-            )
-
-            logger.debug(f"Generated embeddings shape: {embeddings.shape}")
-
-            # Return single embedding if single text was provided
-            if return_single:
-                return embeddings[0]
-
-            return embeddings
-
-        except Exception as e:
-            logger.error(f"Error generating embeddings: {e}", exc_info=True)
-            raise
+        return self.generator.generate(
+            texts=texts,
+            batch_size=batch_size,
+            normalize=normalize,
+            show_progress=show_progress,
+        )
 
     def compute_similarity(
         self, text1: str, text2: str, normalize: bool = True
     ) -> float:
         """Compute cosine similarity between two texts.
+
+        Delegates to SimilarityCalculator.
 
         Args:
             text1: First text
@@ -146,22 +140,16 @@ class BERTEmbeddingService:
             Cosine similarity score between -1 and 1 (typically 0 to 1 when normalized)
         """
         embeddings = self.generate_embeddings([text1, text2], normalize=normalize)
-
-        # Compute cosine similarity
-        similarity = np.dot(embeddings[0], embeddings[1])
-
-        if not normalize:
-            # Normalize manually if embeddings weren't normalized
-            norm1 = np.linalg.norm(embeddings[0])
-            norm2 = np.linalg.norm(embeddings[1])
-            similarity = similarity / (norm1 * norm2)
-
-        return float(similarity)
+        return self.similarity.cosine_similarity(
+            embeddings[0], embeddings[1], normalize=normalize
+        )
 
     def compute_similarity_matrix(
         self, texts: List[str], normalize: bool = True
     ) -> np.ndarray:
         """Compute pairwise similarity matrix for a list of texts.
+
+        Delegates to SimilarityCalculator.
 
         Args:
             texts: List of text strings
@@ -171,16 +159,14 @@ class BERTEmbeddingService:
             numpy array of shape (n_texts, n_texts) with similarity scores
         """
         embeddings = self.generate_embeddings(texts, normalize=normalize)
-
-        # Compute cosine similarity matrix
-        similarity_matrix = np.dot(embeddings, embeddings.T)
-
-        return similarity_matrix
+        return self.similarity.similarity_matrix(embeddings)
 
     def find_most_similar(
         self, query_text: str, candidate_texts: List[str], top_k: int = 5
     ) -> List[tuple[int, float]]:
         """Find the most similar texts to a query.
+
+        Delegates to SimilarityCalculator.
 
         Args:
             query_text: Query text to compare against
@@ -194,35 +180,11 @@ class BERTEmbeddingService:
         query_embedding = self.generate_embeddings(query_text, normalize=True)
         candidate_embeddings = self.generate_embeddings(candidate_texts, normalize=True)
 
-        # Compute similarities
-        similarities = np.dot(candidate_embeddings, query_embedding)
-
-        # Get top-k indices
-        top_indices = np.argsort(similarities)[::-1][:top_k]
-
-        # Return (index, score) tuples
-        results = [(int(idx), float(similarities[idx])) for idx in top_indices]
-
-        return results
-
-    @staticmethod
-    def _get_device() -> str:
-        """Auto-detect best available device.
-
-        Returns:
-            Device string ('cuda', 'mps', or 'cpu')
-        """
-        if torch.cuda.is_available():
-            device = "cuda"
-            logger.info(f"CUDA available: {torch.cuda.get_device_name(0)}")
-        elif torch.backends.mps.is_available():
-            device = "mps"
-            logger.info("Apple MPS (Metal Performance Shaders) available")
-        else:
-            device = "cpu"
-            logger.info("Using CPU (no GPU acceleration available)")
-
-        return device
+        return self.similarity.find_top_k(
+            query_embedding=query_embedding,
+            candidate_embeddings=candidate_embeddings,
+            top_k=top_k,
+        )
 
     def __repr__(self) -> str:
         """String representation."""

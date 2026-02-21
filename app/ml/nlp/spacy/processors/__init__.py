@@ -1,4 +1,4 @@
-"""NLP Processors for text analysis."""
+"""NLP Processors for spaCy text analysis."""
 
 from .base_processor import BaseProcessor
 from .sentence_tokenizer import SentenceTokenizer
