@@ -47,7 +47,9 @@ def main():
         # Initialize modular pipeline components
         with NLPPipeline(enable_bert=ENABLE_BERT) as pipeline:
             df = pipeline.process_dataframe(
-                df=df, text_columns=available_columns, include_bert_embeddings=True
+                df=df,
+                text_columns=available_columns,
+                include_bert_embeddings=ENABLE_BERT,
             )
 
             # Save processed data

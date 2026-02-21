@@ -17,9 +17,9 @@ from .extractors import (
     ProjectTitleExtractor,
 )
 from .schemas.project import ProjectDetails
+from app.ml.config import ml_settings
 import pandas as pd
 import os
-from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -164,7 +164,7 @@ class DocumentExtractor:
         """Write project details to CSV file"""
 
         if filepath is None:
-            csv_dir = settings.csv_dir
+            csv_dir = ml_settings.csv_dir
             csv_dir.mkdir(parents=True, exist_ok=True)
             filepath = str(csv_dir / "data.csv")
 
@@ -172,7 +172,7 @@ class DocumentExtractor:
         df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
 
     def write_to_failed_extraction_csv(self, errors) -> None:
-        csv_dir = settings.csv_dir
+        csv_dir = ml_settings.csv_dir
         csv_dir.mkdir(parents=True, exist_ok=True)
         failed_csv = csv_dir / "failed_extraction.csv"
 

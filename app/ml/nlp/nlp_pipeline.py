@@ -103,7 +103,7 @@ class NLPPipeline:
         self,
         df: pd.DataFrame,
         text_columns: List[str],
-        include_bert_embeddings: bool = True,
+        include_bert_embeddings: bool = ENABLE_BERT,
     ) -> pd.DataFrame:
         """Process DataFrame text columns through the enabled pipeline components.
 
@@ -166,6 +166,15 @@ class NLPPipeline:
         Returns:
             DataFrame with added {column}_bert_embeddings columns
         """
+        # Short-circuit on empty DataFrame
+        if df.empty:
+            logger.warning("Empty DataFrame provided, skipping BERT embeddings")
+            for text_column in text_columns:
+                base_name = text_column.replace("_aspect", "")
+                embeddings_col = f"{base_name}_bert_embeddings"
+                df[embeddings_col] = None
+            return df
+
         bert_service = self.bert_integration.embedding_service
 
         for text_column in text_columns:
@@ -178,9 +187,16 @@ class NLPPipeline:
                 texts, batch_size=BERT_BATCH_SIZE, show_progress=False
             )
 
-            df[embeddings_col] = [e.tolist() for e in embeddings]
+            # Initialize the column with None first
+            df[embeddings_col] = None
+
+            # Map embeddings back to original DataFrame indices
+            for df_idx, embedding in zip(df.index, embeddings):
+                df.at[df_idx, embeddings_col] = embedding.tolist()
+
+            embedding_dim = len(embeddings[0]) if len(embeddings) > 0 else 0
             logger.info(
-                f"Completed BERT embeddings for '{text_column}' (dim={len(embeddings[0])})"
+                f"Completed BERT embeddings for '{text_column}' (dim={embedding_dim})"
             )
 
         return df

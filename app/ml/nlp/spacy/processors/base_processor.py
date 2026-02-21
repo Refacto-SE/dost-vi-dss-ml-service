@@ -38,4 +38,5 @@ class BaseProcessor(ABC):
 
     def __repr__(self) -> str:
         """String representation of the processor."""
-        return f"{self.__class__.__name__}(model={self.nlp.meta['name']})"
+        model_name = self.nlp.meta.get("name", "<unknown>")
+        return f"{self.__class__.__name__}(model={model_name})"

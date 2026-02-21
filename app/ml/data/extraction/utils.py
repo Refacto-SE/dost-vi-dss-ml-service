@@ -1,4 +1,4 @@
 from pathlib import Path
-from app.core.config import settings
+from app.ml.config import ml_settings
 
-RawFolderFilesPath: Path = settings.raw_data_dir
+RawFolderFilesPath: Path = ml_settings.raw_data_dir

@@ -1,15 +1,15 @@
 """Configuration for spaCy NLP Pipeline."""
 
 from typing import List
-from app.core.config import settings
+from app.ml.config import ml_settings
 
 # Paths
-CSV_DIR = settings.csv_dir
-INPUT_CSV_PATH = CSV_DIR / "data_cleaned.csv"
+CSV_DIR = ml_settings.csv_dir
+INPUT_CSV_PATH = CSV_DIR / "labeled_data_v1.csv"
 OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
 
 # spaCy Model
-SPACY_MODEL = "en_core_web_trf"
+SPACY_MODEL = "en_core_web_sm"
 
 # Processing
 BATCH_SIZE = 25
