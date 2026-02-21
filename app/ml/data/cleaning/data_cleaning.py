@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Optional
 from .config import CleaningConfig, get_default_config
 from .strategies.strategies import create_strategy
-from app.core.config import settings
+from app.ml.config import ml_settings
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ class DataCleaning:
             return
 
         if output_path is None:
-            csv_dir = settings.csv_dir
+            csv_dir = ml_settings.csv_dir
             csv_dir.mkdir(parents=True, exist_ok=True)
             output_path = csv_dir / f"{self.csv_path.stem}_cleaned.csv"
 
