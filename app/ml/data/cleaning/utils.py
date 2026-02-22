@@ -1,5 +1,5 @@
 from pathlib import Path
+from app.ml.config import ml_settings
 
-PROJECT_ROOT = Path(__file__).resolve().parents[4]
-
-RAWDATACSV: Path = PROJECT_ROOT / "data.csv"
+CSV_DIR = ml_settings.csv_dir
+RAWDATACSV: Path = CSV_DIR / "data.csv"

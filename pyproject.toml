@@ -17,6 +17,7 @@ pydantic = "2.12.5"
 pydantic-settings = "^2.0.0"
 dotenv = "^0.9.9"
 
+
 [tool.poetry.group.ml.dependencies]
 pandas = "2.3.3"
 numpy = "2.3.5"
@@ -25,6 +26,9 @@ scipy = "1.16.3"
 torch = "^2.9.1"
 sentence-transformers = "^5.2.0"
 pymupdf-layout = "^1.26.6"
+spacy = "^3.8.11"
+semantic-text-splitter = "^0.29.0"
+en-core-web-sm = {url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"}
 
 [tool.poetry.group.dev.dependencies]
 pytest = "9.0.2"
@@ -33,8 +37,9 @@ ruff = "0.14.8"
 pre-commit = "4.5.0"
 
 [tool.poetry.scripts]
-preprocess = "app.ml.data.preprocess.main:main"
+extraction = "app.ml.data.extraction.main:main"
 cleaning = "app.ml.data.cleaning.main:main"
+nlp = "app.ml.nlp.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

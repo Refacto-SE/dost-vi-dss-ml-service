@@ -93,18 +93,20 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ## 🛠️ Tech Stack
 
-| Technology       | Purpose                        |
-| ---------------- | ------------------------------ |
-| **Python**       | Programming language           |
-| **FastAPI**      | High-performance API framework |
-| **scikit-learn** | Machine learning algorithms    |
-| **XGBoost**      | Gradient boosting models       |
-| **pandas**       | Data manipulation and analysis |
-| **NumPy**        | Numerical computing            |
-| **Poetry**       | Dependency management          |
-| **pytest**       | Testing framework              |
-| **ruff**         | Linting and formatting         |
-| **Docker**       | Containerization               |
+| Technology                | Purpose                          |
+| ------------------------- | -------------------------------- |
+| **Python**                | Programming language (3.12-3.14) |
+| **FastAPI**               | High-performance API framework   |
+| **scikit-learn**          | Machine learning algorithms      |
+| **PyTorch**               | Deep learning framework          |
+| **Sentence Transformers** | Text embeddings (BERT)           |
+| **spaCy**                 | NLP processing pipeline          |
+| **pandas**                | Data manipulation and analysis   |
+| **NumPy**                 | Numerical computing              |
+| **Poetry**                | Dependency management            |
+| **pytest**                | Testing framework                |
+| **ruff**                  | Linting and formatting           |
+| **Docker**                | Containerization                 |
 
 ---
 
@@ -131,7 +133,7 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 Before running this service, ensure you have:
 
-- **Python**: 3.12 or higher
+- **Python**: 3.12 to 3.14
 - **Poetry**: Latest version for dependency management
 - **Docker**: Optional, for containerized deployment
 
@@ -215,14 +217,14 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ### Data Processing Scripts
 
-The project includes custom Poetry scripts for data preprocessing and cleaning:
+The project includes custom Poetry scripts for data preprocessing, cleaning, and NLP processing:
 
-#### Preprocess
+#### Extraction
 
 Extract project details from raw PDF and DOCX documents:
 
 ```bash
-poetry run preprocess
+poetry run extraction
 ```
 
 **What it does:**
@@ -256,10 +258,26 @@ poetry run cleaning
 - Prepares data for model training
 - Exports cleaned dataset
 
+#### NLP Processing
+
+Run NLP pipeline for text processing and embedding generation:
+
+```bash
+poetry run nlp
+```
+
+**What it does:**
+
+- Processes text data through spaCy pipeline
+- Generates BERT embeddings using Sentence Transformers
+- Performs sentence tokenization, word tokenization, and POS tagging
+- Saves processed data with NLP features to CSV
+
 **Configuration:**
 
-- Script location: `app/ml/data/preprocess/main.py`
-- Script location: `app/ml/data/cleaning/main.py`
+- Extraction script: `app/ml/data/extraction/main.py`
+- Cleaning script: `app/ml/data/cleaning/main.py`
+- NLP script: `app/ml/nlp/main.py`
 - Defined in `pyproject.toml` under `[tool.poetry.scripts]`
 
 ---

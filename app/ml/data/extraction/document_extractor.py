@@ -17,14 +17,15 @@ from .extractors import (
     ProjectTitleExtractor,
 )
 from .schemas.project import ProjectDetails
+from app.ml.config import ml_settings
 import pandas as pd
 import os
 
 logger = logging.getLogger(__name__)
 
 
-class DocumentPreprocessor:
-    """Main preprocessor for documents - handles all extraction logic"""
+class DocumentExtractor:
+    """Main extractor for documents - handles all extraction logic"""
 
     def __init__(self, pdf_path: str, filename: str = "No Filename Provided"):
         self.pdf_path = pdf_path
@@ -78,16 +79,14 @@ class DocumentPreprocessor:
                 else None
             )
 
-            # Extract from second page - organizational details
-            page2_text = self._get_page_text(page_index - 1)
-            profit_status = self.profit_status_extractor.extract(page2_text)
-            organization_type = self.org_type_extractor.extract(page2_text)
-            enterprise_type = self.enterprise_type_extractor.extract(page2_text)
-            years_operated = self.years_extractor.extract(page2_text)
-            total_workers = self.workers_extractor.extract(page2_text)
-
             # Extract from all text - for comprehensive extraction
             all_text = self._get_all_text(0)
+
+            profit_status = self.profit_status_extractor.extract(all_text)
+            organization_type = self.org_type_extractor.extract(all_text)
+            enterprise_type = self.enterprise_type_extractor.extract(all_text)
+            years_operated = self.years_extractor.extract(all_text)
+            total_workers = self.workers_extractor.extract(all_text)
 
             # Extract proponent information
             proponent_name = self.proponent_name_extractor.extract(all_text)
@@ -159,13 +158,25 @@ class DocumentPreprocessor:
         if not self.doc.is_closed:
             self.doc.close()
 
-    def write_to_csv(self, details: ProjectDetails, filepath: str = "data.csv") -> None:
+    def write_to_csv(
+        self, details: ProjectDetails, filepath: str | None = None
+    ) -> None:
         """Write project details to CSV file"""
+
+        if filepath is None:
+            csv_dir = ml_settings.csv_dir
+            csv_dir.mkdir(parents=True, exist_ok=True)
+            filepath = str(csv_dir / "data.csv")
+
         df = pd.DataFrame([details.to_dict()])
         df.to_csv(filepath, mode="a", header=not os.path.exists(filepath), index=False)
 
     def write_to_failed_extraction_csv(self, errors) -> None:
-        with open("failed_extraction.csv", "a") as f:
+        csv_dir = ml_settings.csv_dir
+        csv_dir.mkdir(parents=True, exist_ok=True)
+        failed_csv = csv_dir / "failed_extraction.csv"
+
+        with open(failed_csv, "a") as f:
             f.write(f"{self.filename} {errors}")
             f.write("\n")
 

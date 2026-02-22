@@ -1,6 +1,6 @@
 """
 Extraction Processor
-Simplified processor that delegates all extraction to DocumentPreprocessor
+Simplified processor that delegates all extraction to DocumentExtractor
 """
 
 import tempfile
@@ -8,7 +8,7 @@ import os
 import logging
 from typing import Dict, Any, Optional
 from app.modules.evaluation.dto import ProponentDto, ProjectDto
-from app.ml.data.preprocess.document_preprocessor import DocumentPreprocessor
+from app.ml.data.extraction.document_extractor import DocumentExtractor
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class ExtractionProcessor:
     """
     Processor for extracting information from documents
 
-    This class now serves as a thin wrapper around DocumentPreprocessor,
+    This class now serves as a thin wrapper around DocumentExtractor,
     which handles all the actual extraction logic.
     """
 
@@ -25,7 +25,7 @@ class ExtractionProcessor:
         self, proposal_bytes: bytes, filename: str = "No filename provided"
     ) -> Optional[Dict[str, Any]]:
         """
-        Extract all project details using DocumentPreprocessor
+        Extract all project details using DocumentExtractor
 
         This is the main extraction method that handles everything:
         - Financial details
@@ -43,16 +43,16 @@ class ExtractionProcessor:
         """
         temp_file = None
         try:
-            # Create temporary file for DocumentPreprocessor
+            # Create temporary file for DocumentExtractor
             with tempfile.NamedTemporaryFile(
                 delete=False, suffix=".pdf", mode="wb"
             ) as temp_file:
                 temp_file.write(proposal_bytes)
                 temp_path = temp_file.name
 
-            # Extract using DocumentPreprocessor
-            with DocumentPreprocessor(temp_path, filename) as preprocessor:
-                details = preprocessor.extract_project_details()
+            # Extract using DocumentExtractor
+            with DocumentExtractor(temp_path, filename) as extractor:
+                details = extractor.extract_project_details()
 
                 if details and details.is_valid:
                     logger.info(
