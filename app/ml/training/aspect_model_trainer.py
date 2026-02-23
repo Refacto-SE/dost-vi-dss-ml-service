@@ -1,6 +1,5 @@
 """
 Aspect-specific model trainer.
-
 Trains individual classifiers for each aspect using BERT embeddings.
 """
 
