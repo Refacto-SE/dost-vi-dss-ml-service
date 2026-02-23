@@ -1,0 +1,15 @@
+{
+  "input_type": "organizational_features",
+  "feature_dimension": 9,
+  "feature_names": [
+    "profit_status",
+    "organization_type",
+    "enterprise_type",
+    "years_operated",
+    "total_workers",
+    "ifund",
+    "total_project_cost",
+    "proponent_equity",
+    "repayment_rate"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "input_type": "bert_embeddings",
+  "aspect": "marketing",
+  "embedding_dimension": 384
+}

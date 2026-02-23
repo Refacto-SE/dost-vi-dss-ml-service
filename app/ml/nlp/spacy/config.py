@@ -9,7 +9,7 @@ INPUT_CSV_PATH = CSV_DIR / "labeled_data_v1.csv"
 OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
 
 # spaCy Model
-SPACY_MODEL = "en_core_web_sm"
+SPACY_MODEL = "en_core_web_trf"
 
 # Processing
 BATCH_SIZE = 25

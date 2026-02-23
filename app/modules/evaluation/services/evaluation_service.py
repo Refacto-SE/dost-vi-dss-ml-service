@@ -111,6 +111,7 @@ class EvaluationService:
             )
 
             logger.info("Project evaluation completed successfully")
+            print(f"Evaluation results - Proponent: {proponent}, Project: {metadata}")
 
             return {
                 "proponent": proponent,

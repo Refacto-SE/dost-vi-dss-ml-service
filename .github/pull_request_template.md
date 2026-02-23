@@ -18,7 +18,7 @@ Please attach any relevant screenshots or a short video demonstrating the functi
 ## ⚠️ Concerns / Known Issues
 List any limitations, areas that need special attention during review, or dependencies on other PRs or systems.
 
-## ✅ Checklist 
+## ✅ Checklist
 Please ensure all necessary steps have been completed before requesting a review.
 
 - [ ] I have performed a self-review of my code.

@@ -40,6 +40,7 @@ pre-commit = "4.5.0"
 extraction = "app.ml.data.extraction.main:main"
 cleaning = "app.ml.data.cleaning.main:main"
 nlp = "app.ml.nlp.main:main"
+features = "app.ml.features.main:main"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

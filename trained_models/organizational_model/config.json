@@ -1,0 +1,5 @@
+{
+  "model_type": "organizational",
+  "classifier": "LogisticRegression",
+  "random_state": 42
+}
