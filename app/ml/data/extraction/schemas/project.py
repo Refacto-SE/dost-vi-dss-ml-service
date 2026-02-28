@@ -9,6 +9,7 @@ class ProjectDetails:
     profit_status: str | None
     organization_type: str | None
     enterprise_type: str | None
+    sector: str | None
     years_operated: int | None
     total_workers: int | None
     ifund: float | None
@@ -110,6 +111,7 @@ class ProjectDetails:
             "profit_status": self.profit_status,
             "organization_type": self.organization_type,
             "enterprise_type": self.enterprise_type,
+            "sector": self.sector,
             "years_operated": self.years_operated,
             "total_workers": self.total_workers,
             "ifund": self.ifund,

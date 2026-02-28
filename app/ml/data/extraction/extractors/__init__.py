@@ -14,6 +14,7 @@ from .project_cost_extractor import ProjectCostExtractor
 from .organization_type_extractor import OrganizationTypeExtractor
 from .profit_status_extractor import ProfitStatusExtractor
 from .enterprise_status_extractor import EnterpriseTypeExtractor
+from .sector_extractor import SectorExtractor
 
 # Aspect extractor
 from .aspect_extractor import AspectExtractor
@@ -38,6 +39,7 @@ __all__ = [
     "OrganizationTypeExtractor",
     "ProfitStatusExtractor",
     "EnterpriseTypeExtractor",
+    "SectorExtractor",
     # Aspects
     "AspectExtractor",
     # Proponent information

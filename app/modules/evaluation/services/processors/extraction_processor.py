@@ -119,7 +119,7 @@ class ExtractionProcessor:
         duration_str = "36"
 
         # Sector from enterprise type
-        sector = extracted_details.get("enterprise_type") or "Unknown"
+        sector = extracted_details.get("sector") or "Unknown"
 
         # Project title
         title = extracted_details.get("project_title") or "Untitled Project"

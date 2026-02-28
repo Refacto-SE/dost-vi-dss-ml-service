@@ -10,6 +10,7 @@ from .extractors import (
     OrganizationTypeExtractor,
     ProfitStatusExtractor,
     EnterpriseTypeExtractor,
+    SectorExtractor,
     ProponentNameExtractor,
     EmailExtractor,
     PhoneNumberExtractor,
@@ -40,6 +41,7 @@ class DocumentExtractor:
         self.org_type_extractor = OrganizationTypeExtractor()
         self.profit_status_extractor = ProfitStatusExtractor()
         self.enterprise_type_extractor = EnterpriseTypeExtractor()
+        self.sector_extractor = SectorExtractor()
         self.aspects_extractor = AspectExtractor()
 
         # Proponent and project metadata extractors
@@ -85,6 +87,7 @@ class DocumentExtractor:
             profit_status = self.profit_status_extractor.extract(all_text)
             organization_type = self.org_type_extractor.extract(all_text)
             enterprise_type = self.enterprise_type_extractor.extract(all_text)
+            sector = self.sector_extractor.extract(all_text)
             years_operated = self.years_extractor.extract(all_text)
             total_workers = self.workers_extractor.extract(all_text)
 
@@ -119,6 +122,7 @@ class DocumentExtractor:
                 # Financial and organizational
                 profit_status=profit_status,
                 enterprise_type=enterprise_type,
+                sector=sector,
                 organization_type=organization_type,
                 years_operated=years_operated,
                 total_workers=total_workers,
