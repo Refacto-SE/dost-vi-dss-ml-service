@@ -6,7 +6,7 @@ Extracts proponent/organization name from proposal documents
 import re
 import logging
 from typing import Optional
-from .base_extractor import BaseExtractor
+from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
 

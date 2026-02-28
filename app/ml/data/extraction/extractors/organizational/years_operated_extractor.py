@@ -1,4 +1,4 @@
-from .base_extractor import BaseExtractor
+from ..base_extractor import BaseExtractor
 from datetime import datetime
 import logging
 

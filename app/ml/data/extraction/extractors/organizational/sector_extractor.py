@@ -5,8 +5,8 @@ Extracts business activity/sector from proposal documents
 
 import re
 import logging
-from .base_extractor import BaseExtractor
-from .utils import CHECKMARK_REGEX
+from ..base_extractor import BaseExtractor
+from ..utils import CHECKMARK_REGEX
 
 logger = logging.getLogger(__name__)
 

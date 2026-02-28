@@ -6,7 +6,7 @@ Extracts project title from proposal documents
 import re
 import logging
 from typing import Optional
-from .base_extractor import BaseExtractor
+from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
 
@@ -24,17 +24,26 @@ class ProjectTitleExtractor(BaseExtractor[Optional[str]]):
         Returns:
             Project title if found, None otherwise
         """
+        # Known section headers that signal the end of the title
+        stop_headers = (
+            r"proponent|address|contact|email|phone|date|"
+            r"business\s*activity|enterprise|organization|"
+            r"total\s*project|funding|budget"
+        )
+
+        # Capture everything after the label until a known section header
         patterns = [
-            r"project\s*title[:\s]+([^\n]+)",
-            r"title[:\s]+([^\n]+)",
-            r"project\s*name[:\s]+([^\n]+)",
-            r"proposal\s*title[:\s]+([^\n]+)",
+            rf"project\s*title\s*[:\s]+(.+?)(?=\n\s*(?:{stop_headers}))",
+            rf"title\s*[:\s]+(.+?)(?=\n\s*(?:{stop_headers}))",
+            rf"project\s*name\s*[:\s]+(.+?)(?=\n\s*(?:{stop_headers}))",
+            rf"proposal\s*title\s*[:\s]+(.+?)(?=\n\s*(?:{stop_headers}))",
         ]
 
         for pattern in patterns:
-            match = re.search(pattern, text, re.IGNORECASE)
+            match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
             if match:
-                title = match.group(1).strip()
+                # Collapse newlines and extra whitespace into single spaces
+                title = re.sub(r"\s+", " ", match.group(1)).strip()
                 # Basic validation - should be reasonable length
                 if 3 < len(title) < 500:
                     logger.info(f"Extracted project title: {title}")

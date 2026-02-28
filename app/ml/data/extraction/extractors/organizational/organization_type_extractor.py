@@ -1,5 +1,5 @@
-from .base_extractor import BaseExtractor
-from .utils import CHECKMARK_REGEX
+from ..base_extractor import BaseExtractor
+from ..utils import CHECKMARK_REGEX
 import re
 import logging
 
