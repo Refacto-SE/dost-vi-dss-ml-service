@@ -26,6 +26,9 @@ class DataCleaning:
             self._load_data()
             logger.info("Data loaded successfully")
 
+            self._drop_columns()
+            logger.info("Non-feature columns dropped")
+
             self._fill_missing_values()
             logger.info("Missing values filled")
 
@@ -68,6 +71,14 @@ class DataCleaning:
     def _load_data(self) -> None:
         self.df = pd.read_csv(self.csv_path)
         logger.info(f"Loaded CSV with shape {self.df.shape}")
+
+    def _drop_columns(self) -> None:
+        if self.df is None:
+            raise ValueError("Dataframe has not been initialized")
+        cols_to_drop = [c for c in self.config.columns_to_drop if c in self.df.columns]
+        if cols_to_drop:
+            self.df = self.df.drop(columns=cols_to_drop)
+            logger.info(f"Dropped columns: {cols_to_drop}")
 
     def _fill_missing_values(self) -> None:
         if self.df is None:

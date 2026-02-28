@@ -27,6 +27,6 @@
       "type": "probabilities"
     }
   ],
-  "total_dimension": 42,
-  "num_classes_per_model": 7
+  "total_dimension": 18,
+  "num_classes_per_model": 3
 }

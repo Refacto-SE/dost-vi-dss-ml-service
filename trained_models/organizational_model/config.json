@@ -1,5 +1,5 @@
 {
   "model_type": "organizational",
-  "classifier": "LogisticRegression",
+  "classifier": "RandomForest",
   "random_state": 42
 }

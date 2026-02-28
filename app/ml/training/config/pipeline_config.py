@@ -13,6 +13,7 @@ from app.ml.training.config.final_decision_config import FinalDecisionConfig
 from app.ml.training.config.grid_search_config import GridSearchConfig
 from app.ml.training.config.model_config import ModelConfig
 from app.ml.training.config.organizational_config import OrganizationalConfig
+from app.ml.training.config.target_config import TargetConfig
 
 
 @dataclass
@@ -20,8 +21,11 @@ class TrainingPipelineConfig:
     """Master configuration for the entire training pipeline."""
 
     # Data paths
-    data_path: str = "app/ml/data/csvs/processed_nlp_data.csv"
+    data_path: str = "app/ml/data/csvs/engineered_features.csv"
     models_output_dir: str = "trained_models"
+
+    # Target variable configuration
+    target_config: TargetConfig = field(default_factory=TargetConfig)
 
     # General settings
     model_config: ModelConfig = field(default_factory=ModelConfig)
@@ -40,8 +44,7 @@ class TrainingPipelineConfig:
     max_workers: Optional[int] = None  # None = use all cores
 
     def get_aspect_config(self, aspect_name: str) -> AspectConfig:
-        """
-        Create aspect configuration with global settings.
+        """Create aspect configuration with global settings.
 
         Args:
             aspect_name: Name of the aspect
@@ -54,8 +57,7 @@ class TrainingPipelineConfig:
         )
 
     def get_organizational_config(self) -> OrganizationalConfig:
-        """
-        Create organizational configuration with global settings.
+        """Create organizational configuration with global settings.
 
         Returns:
             OrganizationalConfig instance
@@ -63,8 +65,7 @@ class TrainingPipelineConfig:
         return OrganizationalConfig(use_grid_search=self.enable_grid_search)
 
     def get_final_decision_config(self) -> FinalDecisionConfig:
-        """
-        Create final decision configuration with global settings.
+        """Create final decision configuration with global settings.
 
         Returns:
             FinalDecisionConfig instance

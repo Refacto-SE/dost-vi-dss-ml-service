@@ -23,7 +23,6 @@ class OrganizationalConfig:
             "ifund",
             "total_project_cost",
             "proponent_equity",
-            "repayment_rate",
         ]
     )
 

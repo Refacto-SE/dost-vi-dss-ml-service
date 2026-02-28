@@ -2,26 +2,29 @@
 Main training pipeline for hierarchical ML model.
 
 This script orchestrates the complete training process:
-1. Load and prepare data
+1. Load and prepare data (target variable driven by config)
 2. Train 5 aspect-specific models
 3. Train 1 organizational model
-4. Train final decision model (meta-model)
+4. Train final decision model / meta-model
+
+Target variable is configured via TargetConfig:
+- TargetVariable.STATUS: predict project status (default)
+- TargetVariable.REPAYMENT: predict repayment performance class
 """
 
 import logging
 import sys
 from pathlib import Path
+
 from app.ml.training.aspect_model_trainer import AspectModelTrainer
+from app.ml.training.config import TrainingPipelineConfig
 from app.ml.training.data_loader import DataLoader
 from app.ml.training.final_decision_model_trainer import FinalDecisionModelTrainer
 from app.ml.training.organizational_model_trainer import OrganizationalModelTrainer
 
 # Add project root to path
-project_root = (
-    Path(__file__).resolve().parents[3]
-)  # Go up 3 levels: training -> ml -> app -> root
+project_root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(project_root))
-
 
 # Configure logging
 logging.basicConfig(
@@ -33,23 +36,26 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def main():
-    """Execute the complete hierarchical training pipeline."""
+def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
+    """Execute the complete hierarchical training pipeline.
+
+    Args:
+        pipeline_config: Pipeline configuration. Uses defaults if None.
+    """
+    config = pipeline_config or TrainingPipelineConfig()
 
     logger.info("=" * 80)
     logger.info("HIERARCHICAL ML TRAINING PIPELINE")
     logger.info("=" * 80)
 
-    # Configuration
-    # TODO: Update to use engineered features after running feature engineering:
-    # DATA_PATH = project_root / "app/ml/data/csvs/engineered_features.csv"
-    DATA_PATH = project_root / "app/ml/data/csvs/processed_nlp_data.csv"
-    MODELS_DIR = project_root / "trained_models"
-    RANDOM_STATE = 42
-    TEST_SIZE = 0.2
+    DATA_PATH = project_root / config.data_path
+    MODELS_DIR = project_root / config.models_output_dir
+    RANDOM_STATE = config.model_config.random_state
+    TEST_SIZE = config.model_config.test_size
 
     logger.info(f"Data path: {DATA_PATH}")
     logger.info(f"Models directory: {MODELS_DIR}")
+    logger.info(f"Target variable: {config.target_config.target.value}")
     logger.info(f"Random state: {RANDOM_STATE}")
     logger.info(f"Test size: {TEST_SIZE}")
 
@@ -61,13 +67,13 @@ def main():
     logger.info("=" * 80)
 
     data_loader = DataLoader(
-        data_path=str(DATA_PATH), test_size=TEST_SIZE, random_state=RANDOM_STATE
+        data_path=str(DATA_PATH),
+        target_config=config.target_config,
+        test_size=TEST_SIZE,
+        random_state=RANDOM_STATE,
     )
 
     data_loader.prepare_all()
-
-    # Note: Artifacts (encoders, scalers) are now saved during feature engineering
-    # See: poetry run features --help
 
     # =========================================================================
     # STEP 2: Train Aspect-Specific Models
@@ -83,22 +89,15 @@ def main():
         logger.info(f"Training {aspect.upper()} aspect model")
         logger.info(f"{'─' * 80}")
 
-        # Get data split for this aspect
         X_train, X_test, y_train, y_test = data_loader.get_split(f"{aspect}_aspect")
 
-        # Initialize trainer
         trainer = AspectModelTrainer(aspect_name=aspect, random_state=RANDOM_STATE)
-
-        # Train models
         trainer.train(X_train, y_train, X_test, y_test)
 
-        # Save model
         output_dir = MODELS_DIR / "aspect_models" / aspect
         trainer.save_model(output_dir)
 
-        # Store trainer for later use
         aspect_trainers[aspect] = trainer
-
         logger.info(f"✓ {aspect.capitalize()} model training complete")
 
     # =========================================================================
@@ -108,21 +107,15 @@ def main():
     logger.info("STEP 3: TRAINING ORGANIZATIONAL MODEL")
     logger.info("=" * 80)
 
-    # Get organizational data split
     X_train_org, X_test_org, y_train_org, y_test_org = data_loader.get_split(
         "organizational"
     )
 
-    # Initialize trainer
     org_trainer = OrganizationalModelTrainer(random_state=RANDOM_STATE)
-
-    # Train model
     org_trainer.train(X_train_org, y_train_org, X_test_org, y_test_org)
 
-    # Save model
     org_output_dir = MODELS_DIR / "organizational_model"
     org_trainer.save_model(org_output_dir)
-
     logger.info("✓ Organizational model training complete")
 
     # =========================================================================
@@ -132,7 +125,6 @@ def main():
     logger.info("STEP 4: GENERATING META-FEATURES FOR FINAL MODEL")
     logger.info("=" * 80)
 
-    # Collect probability predictions from all aspect models
     train_aspect_probas = {}
     test_aspect_probas = {}
 
@@ -140,8 +132,6 @@ def main():
         X_train, X_test, _, _ = data_loader.get_split(f"{aspect}_aspect")
 
         trainer = aspect_trainers[aspect]
-
-        # Get probability predictions
         train_proba = trainer.predict_proba(X_train)
         test_proba = trainer.predict_proba(X_test)
 
@@ -149,15 +139,16 @@ def main():
         test_aspect_probas[aspect] = test_proba
 
         logger.info(
-            f"  {aspect}: train_proba={train_proba.shape}, test_proba={test_proba.shape}"
+            f"  {aspect}: train_proba={train_proba.shape}, "
+            f"test_proba={test_proba.shape}"
         )
 
-    # Get probability predictions from organizational model
     train_org_proba = org_trainer.predict_proba(X_train_org)
     test_org_proba = org_trainer.predict_proba(X_test_org)
 
     logger.info(
-        f"  organizational: train_proba={train_org_proba.shape}, test_proba={test_org_proba.shape}"
+        f"  organizational: train_proba={train_org_proba.shape}, "
+        f"test_proba={test_org_proba.shape}"
     )
 
     # =========================================================================
@@ -167,10 +158,8 @@ def main():
     logger.info("STEP 5: TRAINING FINAL DECISION MODEL (META-MODEL)")
     logger.info("=" * 80)
 
-    # Initialize final model trainer
     final_trainer = FinalDecisionModelTrainer(random_state=RANDOM_STATE)
 
-    # Prepare meta-features
     X_train_meta = final_trainer.prepare_meta_features(
         train_aspect_probas, train_org_proba
     )
@@ -178,18 +167,14 @@ def main():
         test_aspect_probas, test_org_proba
     )
 
-    # Use the same labels (they're aligned from the original split)
     _, _, y_train_final, y_test_final = data_loader.get_split(
         f"{DataLoader.ASPECTS[0]}_aspect"
     )
 
-    # Train meta-model
     final_trainer.train(X_train_meta, y_train_final, X_test_meta, y_test_final)
 
-    # Save model
     final_output_dir = MODELS_DIR / "final_decision_model"
     final_trainer.save_model(final_output_dir)
-
     logger.info("✓ Final decision model training complete")
 
     # =========================================================================
@@ -199,6 +184,8 @@ def main():
     logger.info("🎉 TRAINING PIPELINE COMPLETE")
     logger.info("=" * 80)
 
+    target_name = config.target_config.target.value
+    logger.info(f"\nTarget variable: {target_name}")
     logger.info("\nModel Summary:")
     logger.info(f"  📁 Models directory: {MODELS_DIR}")
     logger.info(f"\n  ✓ Aspect Models ({len(aspect_trainers)}):")
@@ -212,7 +199,7 @@ def main():
         f"    - {org_trainer.best_model_name} (F1: {org_trainer.best_score:.4f})"
     )
 
-    logger.info("\n  ✓ Final Decision Model:")
+    logger.info(f"\n  ✓ Final Decision Model (target: {target_name}):")
     logger.info(
         f"    - {final_trainer.best_model_name} (F1: {final_trainer.best_score:.4f})"
     )

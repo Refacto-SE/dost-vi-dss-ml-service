@@ -1,5 +1,6 @@
 """
 Aspect-specific model trainer.
+
 Trains individual classifiers for each aspect using BERT embeddings.
 """
 
@@ -9,29 +10,14 @@ from typing import Optional
 
 import numpy as np
 
-from app.ml.training.base_model_trainer import BaseModelTrainer, ModelConfig
+from app.ml.training.base_model_trainer import BaseModelTrainer
+from app.ml.training.config import AspectConfig, ModelConfig
 
 logger = logging.getLogger(__name__)
 
 
-class AspectConfig:
-    """Configuration for aspect-specific model training."""
-
-    def __init__(self, aspect_name: str, embedding_dimension: Optional[int] = None):
-        """
-        Initialize aspect configuration.
-
-        Args:
-            aspect_name: Name of the aspect (e.g., 'marketing', 'technological')
-            embedding_dimension: Expected BERT embedding dimension
-        """
-        self.aspect_name = aspect_name
-        self.embedding_dimension = embedding_dimension
-
-
 class AspectModelTrainer:
-    """
-    Trains and evaluates aspect-specific classification models.
+    """Trains and evaluates aspect-specific classification models.
 
     Each aspect model is trained independently using its BERT embeddings.
     Uses dependency injection for base trainer and configuration.
@@ -44,8 +30,7 @@ class AspectModelTrainer:
         config: Optional[AspectConfig] = None,
         random_state: int = 42,
     ):
-        """
-        Initialize the aspect model trainer.
+        """Initialize the aspect model trainer.
 
         Args:
             aspect_name: Name of the aspect (e.g., 'marketing', 'technological')
@@ -55,11 +40,8 @@ class AspectModelTrainer:
         """
         self.aspect_name = aspect_name
         self.random_state = random_state
-
-        # Dependency injection - create defaults if not provided
         self.config = config or AspectConfig(aspect_name=aspect_name)
 
-        # Initialize base trainer with model config
         model_config = ModelConfig(random_state=random_state)
         self.base_trainer = base_trainer or BaseModelTrainer(config=model_config)
 
@@ -76,8 +58,7 @@ class AspectModelTrainer:
         X_test: np.ndarray,
         y_test: np.ndarray,
     ) -> None:
-        """
-        Train all candidate classifiers and select the best one.
+        """Train all candidate classifiers and select the best one.
 
         Args:
             X_train: Training features (BERT embeddings)
@@ -85,18 +66,13 @@ class AspectModelTrainer:
             X_test: Test features
             y_test: Test labels
         """
-        # Update config with actual embedding dimension
         self.config.embedding_dimension = X_train.shape[1]
 
-        # Delegate to base trainer
         self.base_trainer.train_all_models(
             X_train, y_train, X_test, y_test, model_type=f"{self.aspect_name}_aspect"
         )
 
-        # Sync state from base trainer
         self._sync_from_base_trainer()
-
-        # Update evaluation results with aspect-specific info
         self.evaluation_results["aspect"] = self.aspect_name
 
         logger.info(
@@ -111,19 +87,16 @@ class AspectModelTrainer:
         self.evaluation_results = self.base_trainer.evaluation_results.copy()
 
     def save_model(self, output_dir: Path) -> None:
-        """
-        Save the best model and evaluation results.
+        """Save the best model and evaluation results.
 
         Args:
             output_dir: Directory to save model artifacts
         """
-        # Prepare aspect-specific config
         model_config = {
             "aspect": self.aspect_name,
             "model_type": "aspect_classifier",
         }
 
-        # Prepare feature schema
         feature_schema = {
             "input_type": "bert_embeddings",
             "aspect": self.aspect_name,
@@ -131,7 +104,6 @@ class AspectModelTrainer:
             or self.evaluation_results.get("feature_dimension"),
         }
 
-        # Delegate to base trainer
         self.base_trainer.save_model(
             output_dir=Path(output_dir),
             model_config=model_config,
@@ -139,8 +111,7 @@ class AspectModelTrainer:
         )
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """
-        Get probability predictions from the best model.
+        """Get probability predictions from the best model.
 
         Args:
             X: Input features (BERT embeddings)
@@ -151,8 +122,7 @@ class AspectModelTrainer:
         return self.base_trainer.predict_proba(X)
 
     def predict(self, X: np.ndarray) -> np.ndarray:
-        """
-        Get class predictions from the best model.
+        """Get class predictions from the best model.
 
         Args:
             X: Input features (BERT embeddings)
