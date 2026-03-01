@@ -12,6 +12,7 @@ from .config import (
     BERT_CACHE_DIR,
     DEVICE,
 )
+from .device_manager import DeviceManager
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ class SemanticChunker:
         self.model_name = model_name
         self.capacity = capacity
         self.overlap = overlap
-        self.device = device or self._get_device()
+        self.device = device or DeviceManager.get_device()
         self.cache_dir = str(cache_dir or BERT_CACHE_DIR)
 
         logger.info("Initializing Semantic Chunker")
@@ -246,31 +247,6 @@ class SemanticChunker:
         }
 
         return stats
-
-    @staticmethod
-    def _get_device() -> str:
-        """Auto-detect best available device.
-
-        Returns:
-            Device string ('cuda', 'mps', or 'cpu')
-        """
-        try:
-            import torch
-
-            if torch.cuda.is_available():
-                device = "cuda"
-                logger.info(f"CUDA available: {torch.cuda.get_device_name(0)}")
-            elif torch.backends.mps.is_available():
-                device = "mps"
-                logger.info("Apple MPS (Metal Performance Shaders) available")
-            else:
-                device = "cpu"
-                logger.info("Using CPU (no GPU acceleration available)")
-        except ImportError:
-            device = "cpu"
-            logger.info("PyTorch not available, using CPU")
-
-        return device
 
     def __repr__(self) -> str:
         """String representation."""

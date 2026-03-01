@@ -27,20 +27,22 @@ class OrganizationalModelTrainer:
         self,
         base_trainer: Optional[BaseModelTrainer] = None,
         config: Optional[OrganizationalConfig] = None,
-        random_state: int = 42,
+        model_config: Optional[ModelConfig] = None,
     ):
         """Initialize the organizational model trainer.
 
         Args:
             base_trainer: Base trainer instance (creates new if None)
             config: Organizational configuration (creates new if None)
-            random_state: Random seed for reproducibility
+            model_config: Model configuration for training settings
         """
-        self.random_state = random_state
+        self.model_config = model_config or ModelConfig()
         self.config = config or OrganizationalConfig()
 
-        model_config = ModelConfig(random_state=random_state)
-        self.base_trainer = base_trainer or BaseModelTrainer(config=model_config)
+        self.base_trainer = base_trainer or BaseModelTrainer(
+            config=self.model_config,
+            use_grid_search=self.config.use_grid_search,
+        )
 
         # Expose commonly used attributes from base trainer
         self.best_model = None
@@ -88,6 +90,10 @@ class OrganizationalModelTrainer:
         """
         model_config = {
             "model_type": "organizational",
+            "use_grid_search": self.config.use_grid_search,
+            "enable_feature_scaling": self.config.enable_feature_scaling,
+            "handle_missing_values": self.config.handle_missing_values,
+            "missing_value_strategy": self.config.missing_value_strategy,
         }
 
         feature_schema = {

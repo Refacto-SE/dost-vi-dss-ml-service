@@ -1,38 +1,15 @@
 """
-ML module configuration
-Handles ML-specific settings including data paths
+ML module configuration — backward-compatibility shim.
+
+All settings are now consolidated in ``app.core.config.Settings``.
+Import ``ml_settings`` from here if you only need ML data-path helpers;
+it points to the single global ``settings`` instance.
 """
 
-from pathlib import Path
-from pydantic_settings import BaseSettings
+from app.core.config import settings
 
+# Backward-compatible alias so existing ``from app.ml.config import ml_settings``
+# calls continue to work without changes.
+ml_settings = settings
 
-class MLSettings(BaseSettings):
-    """
-    ML-specific settings
-    Handles data paths and ML configurations
-    """
-
-    # Data Paths
-    data_root_dir: Path = Path(__file__).resolve().parents[0] / "data"
-    test_data_subdir: str = "test"
-
-    @property
-    def csv_dir(self) -> Path:
-        """Directory for all CSV outputs"""
-        return self.data_root_dir / "csvs"
-
-    @property
-    def raw_data_dir(self) -> Path:
-        """Directory for raw data files"""
-        return self.data_root_dir / "raw" / "test"
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
-        extra = "ignore"
-
-
-# Global ML settings instance
-ml_settings = MLSettings()
+__all__ = ["ml_settings"]

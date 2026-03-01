@@ -13,7 +13,7 @@ Target variable is configured via TargetConfig:
 """
 
 import logging
-import sys
+
 from pathlib import Path
 
 from app.ml.training.aspect_model_trainer import AspectModelTrainer
@@ -24,7 +24,7 @@ from app.ml.training.organizational_model_trainer import OrganizationalModelTrai
 
 # Add project root to path
 project_root = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(project_root))
+
 
 # Configure logging
 logging.basicConfig(
@@ -50,13 +50,13 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
 
     DATA_PATH = project_root / config.data_path
     MODELS_DIR = project_root / config.models_output_dir
-    RANDOM_STATE = config.model_config.random_state
-    TEST_SIZE = config.model_config.test_size
+    MODEL_CFG = config.model_config
+    TEST_SIZE = MODEL_CFG.test_size
 
     logger.info(f"Data path: {DATA_PATH}")
     logger.info(f"Models directory: {MODELS_DIR}")
     logger.info(f"Target variable: {config.target_config.target.value}")
-    logger.info(f"Random state: {RANDOM_STATE}")
+    logger.info(f"Random state: {MODEL_CFG.random_state}")
     logger.info(f"Test size: {TEST_SIZE}")
 
     # =========================================================================
@@ -70,7 +70,7 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
         data_path=str(DATA_PATH),
         target_config=config.target_config,
         test_size=TEST_SIZE,
-        random_state=RANDOM_STATE,
+        random_state=MODEL_CFG.random_state,
     )
 
     data_loader.prepare_all()
@@ -91,7 +91,7 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
 
         X_train, X_test, y_train, y_test = data_loader.get_split(f"{aspect}_aspect")
 
-        trainer = AspectModelTrainer(aspect_name=aspect, random_state=RANDOM_STATE)
+        trainer = AspectModelTrainer(aspect_name=aspect, model_config=MODEL_CFG)
         trainer.train(X_train, y_train, X_test, y_test)
 
         output_dir = MODELS_DIR / "aspect_models" / aspect
@@ -111,7 +111,7 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
         "organizational"
     )
 
-    org_trainer = OrganizationalModelTrainer(random_state=RANDOM_STATE)
+    org_trainer = OrganizationalModelTrainer(model_config=MODEL_CFG)
     org_trainer.train(X_train_org, y_train_org, X_test_org, y_test_org)
 
     org_output_dir = MODELS_DIR / "organizational_model"
@@ -158,7 +158,7 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
     logger.info("STEP 5: TRAINING FINAL DECISION MODEL (META-MODEL)")
     logger.info("=" * 80)
 
-    final_trainer = FinalDecisionModelTrainer(random_state=RANDOM_STATE)
+    final_trainer = FinalDecisionModelTrainer(model_config=MODEL_CFG)
 
     X_train_meta = final_trainer.prepare_meta_features(
         train_aspect_probas, train_org_proba
@@ -214,4 +214,3 @@ if __name__ == "__main__":
         main()
     except Exception as e:
         logger.error(f"Training pipeline failed: {e}", exc_info=True)
-        sys.exit(1)

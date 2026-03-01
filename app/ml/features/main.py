@@ -5,14 +5,12 @@ CLI for running the feature engineering pipeline.
 
 import argparse
 import logging
-import sys
 from pathlib import Path
 from app.ml.config import ml_settings
 from app.ml.features.pipeline import FeaturePipeline
 
 # Add project root to path
 project_root = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(project_root))
 
 
 # Configure logging
@@ -91,7 +89,6 @@ def main():
     input_path = Path(args.input)
     if not input_path.exists():
         logger.error(f"Input file not found: {input_path}")
-        sys.exit(1)
 
     logger.info(f"Loading data from {input_path}")
     import pandas as pd

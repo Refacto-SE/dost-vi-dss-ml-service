@@ -45,6 +45,8 @@ class DataFrameProcessor:
     ) -> pd.DataFrame:
         """Process DataFrame columns through NLP pipeline.
 
+        Note: Returns a new DataFrame; the original is not modified.
+
         Args:
             df: Input DataFrame
             text_columns: List of column names containing text
@@ -53,7 +55,7 @@ class DataFrameProcessor:
             bert_service: BERTEmbeddingService instance (required if include_bert_embeddings=True)
 
         Returns:
-            DataFrame with added NLP feature columns:
+            New DataFrame with added NLP feature columns:
                 - {column}_sentences: Formatted sentence strings
                 - {column}_word_tokens: Formatted word tokens
                 - {column}_pos_tags: Formatted POS tags
@@ -72,15 +74,17 @@ class DataFrameProcessor:
                 "Pass a BERTEmbeddingService instance."
             )
 
+        result = df.copy()
+
         logger.info(
-            f"Processing {len(df)} rows from {len(text_columns)} columns: {text_columns}"
+            f"Processing {len(result)} rows from {len(text_columns)} columns: {text_columns}"
         )
         if include_bert_embeddings:
             logger.info("BERT embeddings will be generated")
 
         for text_column in text_columns:
             self._process_column(
-                df=df,
+                df=result,
                 text_column=text_column,
                 batch_size=batch_size,
                 include_bert_embeddings=include_bert_embeddings,
@@ -88,9 +92,9 @@ class DataFrameProcessor:
             )
 
         logger.info(
-            f"Completed processing all {len(text_columns)} columns for {len(df)} rows"
+            f"Completed processing all {len(text_columns)} columns for {len(result)} rows"
         )
-        return df
+        return result
 
     def _process_column(
         self,
@@ -100,10 +104,10 @@ class DataFrameProcessor:
         include_bert_embeddings: bool,
         bert_service: Optional[BERTServiceProtocol],
     ) -> None:
-        """Process a single text column.
+        """Process a single text column in-place on the working copy.
 
         Args:
-            df: DataFrame to modify in-place
+            df: Working DataFrame copy to modify in-place
             text_column: Name of column to process
             batch_size: Batch size for progress logging
             include_bert_embeddings: Whether to generate embeddings
@@ -125,18 +129,18 @@ class DataFrameProcessor:
 
         logger.info(f"Processing column '{text_column}'")
 
-        for idx, text in enumerate(df[text_column]):
+        for count, (df_idx, text) in enumerate(df[text_column].items(), start=1):
             if pd.isna(text):
                 continue
 
             result = self.pipeline.process_text(str(text))
 
-            df.at[idx, sentences_col] = format_tokens(result["sentences"])
-            df.at[idx, tokens_col] = format_tokens(result["word_tokens"])
-            df.at[idx, pos_col] = format_pos_tags(result["pos_tags"])
+            df.at[df_idx, sentences_col] = format_tokens(result["sentences"])  # type: ignore[index]
+            df.at[df_idx, tokens_col] = format_tokens(result["word_tokens"])  # type: ignore[index]
+            df.at[df_idx, pos_col] = format_pos_tags(result["pos_tags"])  # type: ignore[index]
 
-            if (idx + 1) % batch_size == 0:
-                logger.info(f"Processed {idx + 1}/{len(df)} rows for '{text_column}'")
+            if count % batch_size == 0:
+                logger.info(f"Processed {count}/{len(df)} rows for '{text_column}'")
 
         logger.info(f"Completed spaCy processing for '{text_column}'")
 
@@ -157,10 +161,10 @@ class DataFrameProcessor:
         batch_size: int,
         bert_service: BERTServiceProtocol,
     ) -> None:
-        """Generate BERT embeddings for a column.
+        """Generate BERT embeddings for a column on the working copy.
 
         Args:
-            df: DataFrame to modify in-place
+            df: Working DataFrame copy to modify in-place
             text_column: Source text column
             embeddings_col: Target embeddings column
             batch_size: Batch size for processing
@@ -174,8 +178,8 @@ class DataFrameProcessor:
             texts, batch_size=batch_size, show_progress=False
         )
 
-        for idx, embedding in enumerate(embeddings):
-            df.at[idx, embeddings_col] = embedding.tolist()
+        for df_idx, embedding in zip(df.index, embeddings):
+            df.at[df_idx, embeddings_col] = embedding.tolist()  # type: ignore[index]
 
         logger.info(
             f"Completed BERT embeddings for '{text_column}' (dim={len(embeddings[0])})"

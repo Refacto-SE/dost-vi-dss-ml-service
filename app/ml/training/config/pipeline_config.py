@@ -8,6 +8,7 @@ complete hierarchical training pipeline.
 from dataclasses import dataclass, field
 from typing import Optional
 
+from app.core.config import settings
 from app.ml.training.config.aspect_config import AspectConfig
 from app.ml.training.config.final_decision_config import FinalDecisionConfig
 from app.ml.training.config.grid_search_config import GridSearchConfig
@@ -22,7 +23,7 @@ class TrainingPipelineConfig:
 
     # Data paths
     data_path: str = "app/ml/data/csvs/engineered_features.csv"
-    models_output_dir: str = "trained_models"
+    models_output_dir: str = field(default_factory=lambda: settings.model_path)
 
     # Target variable configuration
     target_config: TargetConfig = field(default_factory=TargetConfig)
@@ -35,7 +36,6 @@ class TrainingPipelineConfig:
     enable_grid_search: bool = True
 
     # Logging
-    log_level: str = "INFO"
     save_training_logs: bool = True
     log_file: str = "training.log"
 

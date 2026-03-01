@@ -1,15 +1,18 @@
-"""Top-level configuration for the NLP module.
+"""Top-level configuration for the NLP module — backward-compatibility shim.
 
-This module contains only pipeline-level orchestration flags.
+All NLP settings are now consolidated in ``app.core.config.Settings``.
+Import flags from here if needed; they delegate to the global settings instance.
 
 Sub-module configs (import directly from these modules):
   - spaCy-specific: app.ml.nlp.spacy.config
   - BERT-specific:  app.ml.nlp.bert.config
 """
 
-# Pipeline-level flags for orchestration
-ENABLE_SPACY: bool = True
-ENABLE_BERT: bool = True
+from app.core.config import settings
+
+# Backward-compatible aliases
+ENABLE_SPACY: bool = settings.enable_spacy
+ENABLE_BERT: bool = settings.enable_bert
 
 __all__ = [
     "ENABLE_SPACY",

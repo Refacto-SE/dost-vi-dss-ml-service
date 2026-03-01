@@ -28,7 +28,7 @@ class AspectModelTrainer:
         aspect_name: str,
         base_trainer: Optional[BaseModelTrainer] = None,
         config: Optional[AspectConfig] = None,
-        random_state: int = 42,
+        model_config: Optional[ModelConfig] = None,
     ):
         """Initialize the aspect model trainer.
 
@@ -36,14 +36,13 @@ class AspectModelTrainer:
             aspect_name: Name of the aspect (e.g., 'marketing', 'technological')
             base_trainer: Base trainer instance (creates new if None)
             config: Aspect configuration (creates new if None)
-            random_state: Random seed for reproducibility
+            model_config: Model configuration for training settings
         """
         self.aspect_name = aspect_name
-        self.random_state = random_state
+        self.model_config = model_config or ModelConfig()
         self.config = config or AspectConfig(aspect_name=aspect_name)
 
-        model_config = ModelConfig(random_state=random_state)
-        self.base_trainer = base_trainer or BaseModelTrainer(config=model_config)
+        self.base_trainer = base_trainer or BaseModelTrainer(config=self.model_config)
 
         # Expose commonly used attributes from base trainer
         self.best_model = None

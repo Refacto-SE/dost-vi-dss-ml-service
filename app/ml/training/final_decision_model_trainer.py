@@ -33,20 +33,19 @@ class FinalDecisionModelTrainer:
     def __init__(
         self,
         config: Optional[FinalDecisionConfig] = None,
-        random_state: int = 42,
+        model_config: Optional[ModelConfig] = None,
     ):
         """Initialize the final decision model trainer.
 
         Args:
             config: Final decision model configuration (creates new if None)
-            random_state: Random seed for reproducibility
+            model_config: Model configuration for training settings
         """
-        self.random_state = random_state
+        self.model_config = model_config or ModelConfig()
         self.config = config or FinalDecisionConfig()
 
         # Initialize base trainer with meta-model specific classifiers
-        model_config = ModelConfig(random_state=random_state)
-        self.base_trainer = BaseModelTrainer(config=model_config)
+        self.base_trainer = BaseModelTrainer(config=self.model_config)
         self.base_trainer.classifiers = self._initialize_meta_classifiers()
 
         # Expose commonly used attributes from base trainer
@@ -69,24 +68,24 @@ class FinalDecisionModelTrainer:
         return {
             "LogisticRegression": LogisticRegression(
                 max_iter=1000,
-                random_state=self.random_state,
+                random_state=self.model_config.random_state,
                 class_weight="balanced",
             ),
             "RandomForest": RandomForestClassifier(
                 n_estimators=50,
                 max_depth=5,
-                random_state=self.random_state,
+                random_state=self.model_config.random_state,
                 class_weight="balanced",
             ),
             "GradientBoosting": GradientBoostingClassifier(
                 n_estimators=50,
                 max_depth=3,
-                random_state=self.random_state,
+                random_state=self.model_config.random_state,
             ),
             "MLP": MLPClassifier(
                 hidden_layer_sizes=(32, 16),
                 max_iter=500,
-                random_state=self.random_state,
+                random_state=self.model_config.random_state,
                 early_stopping=True,
                 validation_fraction=0.1,
             ),

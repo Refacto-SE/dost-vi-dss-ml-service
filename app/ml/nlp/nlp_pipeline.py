@@ -112,13 +112,15 @@ class NLPPipeline:
 
         When spaCy is disabled, runs BERT-only embedding generation directly.
 
+        Note: Returns a new DataFrame
+
         Args:
             df: Input DataFrame
             text_columns: Column names containing text to process
             include_bert_embeddings: Whether to generate BERT embeddings
 
         Returns:
-            DataFrame with added NLP feature columns per text column:
+            New DataFrame with added NLP feature columns per text column:
                 - {column}_sentences, {column}_word_tokens, {column}_pos_tags (spaCy only)
                 - {column}_bert_embeddings (if include_bert_embeddings=True)
 
@@ -129,6 +131,8 @@ class NLPPipeline:
         if missing_columns:
             raise ValueError(f"Columns not found in DataFrame: {missing_columns}")
 
+        result = df.copy()
+
         if self.df_processor is not None:
             # Full spaCy path — also handles BERT embeddings internally
             bert_service = (
@@ -137,7 +141,7 @@ class NLPPipeline:
                 else None
             )
             return self.df_processor.process(
-                df=df,
+                df=result,
                 text_columns=text_columns,
                 include_bert_embeddings=include_bert_embeddings,
                 bert_service=bert_service,
@@ -145,12 +149,12 @@ class NLPPipeline:
 
         # BERT-only path — spaCy is disabled
         if include_bert_embeddings:
-            return self._generate_bert_embeddings(df, text_columns)
+            return self._generate_bert_embeddings(result, text_columns)
 
         logger.warning(
             "process_dataframe called but both spaCy and BERT embeddings are inactive."
         )
-        return df
+        return result
 
     def _generate_bert_embeddings(
         self,
