@@ -176,6 +176,9 @@ class BaseModelTrainer:
         # Calculate metrics
         metrics = self._calculate_metrics(model_name, y_test, y_pred, y_pred_proba)
 
+        # Carry the fitted estimator so the caller can store it
+        metrics["fitted_model"] = model
+
         # Add best params to metrics
         if best_params:
             metrics["best_params"] = best_params
@@ -268,9 +271,10 @@ class BaseModelTrainer:
                 results.append(metrics)
 
                 # Track best model based on F1-weighted score
+                # Use the fitted estimator stored in metrics, not the original instance
                 if metrics["f1_weighted"] > self.best_score:
                     self.best_score = metrics["f1_weighted"]
-                    self.best_model = model
+                    self.best_model = metrics["fitted_model"]
                     self.best_model_name = model_name
                     self.best_params = metrics.get("best_params")
 
@@ -279,13 +283,19 @@ class BaseModelTrainer:
                 continue
 
         # Store evaluation results
+        # Strip non-serialisable fitted_model entries before saving
+        serialisable_results = []
+        for r in results:
+            entry = {k: v for k, v in r.items() if k != "fitted_model"}
+            serialisable_results.append(entry)
+
         self.evaluation_results = {
             "model_type": model_type,
             "best_model": self.best_model_name,
             "best_f1_weighted": self.best_score,
             "best_params": self.best_params,
             "grid_search_enabled": self.use_grid_search,
-            "all_models": results,
+            "all_models": serialisable_results,
             "train_samples": int(X_train.shape[0]),
             "test_samples": int(X_test.shape[0]),
             "feature_dimension": int(X_train.shape[1]),

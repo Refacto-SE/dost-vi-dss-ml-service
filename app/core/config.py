@@ -52,6 +52,16 @@ class Settings(BaseSettings):
     test_data_subdir: str = "test"
 
     @property
+    def project_root(self) -> Path:
+        """Absolute path to the project root directory."""
+        return Path(__file__).resolve().parents[2]
+
+    @property
+    def trained_models_dir(self) -> Path:
+        """Absolute path to the trained_models directory."""
+        return self.project_root / "trained_models"
+
+    @property
     def csv_dir(self) -> Path:
         """Directory for all CSV outputs."""
         return self.data_root_dir / "csvs"
@@ -81,7 +91,9 @@ class Settings(BaseSettings):
     bert_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     bert_batch_size: int = 32
     bert_max_seq_length: int = 512
-    bert_cache_dir: Path = Path("trained_models/bert_cache")
+    bert_cache_dir: Path = (
+        Path(__file__).resolve().parents[2] / "trained_models" / "bert_cache"
+    )
     bert_normalize_embeddings: bool = True
     bert_convert_to_numpy: bool = True
     bert_device: Optional[str] = None  # 'cpu', 'cuda', 'mps', or None (auto-detect)
@@ -90,6 +102,11 @@ class Settings(BaseSettings):
     chunk_capacity: int = 512
     chunk_overlap: int = 50
     semantic_threshold: float = 0.5
+
+    # ── Ollama / LLM ────────────────────────────────────────────────────
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "granite3.3"  # llama3.2
+    ollama_timeout: float = 120.0
 
 
 @lru_cache()

@@ -1,16 +1,21 @@
 """
-Mock Marketing Evaluator
-Evaluates the marketing strategy and market analysis
+Marketing Evaluator
+Orchestrates prediction, SHAP explanation, and action item generation
+for the Market Potential section.
 """
 
 import logging
-from typing import Dict, Any, List
+from typing import Any, Dict
+
+import numpy as np
+
 from .base_evaluator import BaseEvaluator
-from app.modules.evaluation.dto import (
-    SectionEvaluationDto,
-    RecommendationDto,
-    ActionItemDto,
+from .marketing import (
+    MarketingPredictor,
+    MarketingShapExplainer,
+    MarketingActionItemGenerator,
 )
+from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
@@ -19,188 +24,58 @@ class MarketingEvaluator(BaseEvaluator):
     """Evaluate marketing strategy section"""
 
     def __init__(self):
-        # super().__init__("SEC-MARKETING", "Market Potential")
-        pass
+        # super().__init__("550e8400-e29b-41d4-a716-446655440007", "Market Potential")
+        self._predictor = MarketingPredictor()
+        self._explainer = MarketingShapExplainer()
+        self._generator = MarketingActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate marketing strategy and market analysis
+        Evaluate marketing strategy and market analysis.
 
         Args:
-            data: Dictionary containing:
-                - marketing_aspect: Description of marketing strategy
+            data: Extracted project data dictionary containing marketing fields
+                  and a ``bert_embeddings`` key with a numpy array (dim=384).
 
         Returns:
-            SectionEvaluationDto with marketing analysis results
+            SectionEvaluationDto with marketing analysis results.
         """
-        marketing_aspect = data.get("marketing_aspect", "")
+        logger.info("Evaluating Market Potential section")
 
-        score = 0.0
-        key_points = []
-        action_items_list: List[ActionItemDto] = []
-        action_order = 1
+        # Use marketing-specific BERT embeddings, fall back to combined
+        feature_vector: np.ndarray = data.get(
+            "marketing_bert_embeddings",
+            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+        )
 
-        # Evaluate based on marketing documentation depth
-        if marketing_aspect:
-            aspect_length = len(marketing_aspect)
+        # 1. Predict
+        success_score, confidence_score = self._predictor.predict(feature_vector)
 
-            if aspect_length > 500:
-                score = 90
-                key_points.append("Comprehensive marketing strategy")
-                key_points.append("Detailed market analysis provided")
-                key_points.append("Clear target market identification")
-            elif aspect_length > 200:
-                score = 75
-                key_points.append("Adequate marketing documentation")
-                key_points.append("Market analysis present but could be expanded")
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Provide more detailed competitive analysis",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Expand on customer acquisition strategies",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
-            elif aspect_length > 0:
-                score = 50
-                key_points.append("Basic marketing information")
-                action_items_list.extend(
-                    [
-                        ActionItemDto(
-                            description="Develop comprehensive marketing strategy",
-                            display_order=action_order,
-                        ),
-                        ActionItemDto(
-                            description="Include detailed market research and analysis",
-                            display_order=action_order + 1,
-                        ),
-                        ActionItemDto(
-                            description="Define clear target market segments",
-                            display_order=action_order + 2,
-                        ),
-                        ActionItemDto(
-                            description="Outline competitive positioning",
-                            display_order=action_order + 3,
-                        ),
-                    ]
-                )
-                action_order += 4
-            else:
-                score = 30
-                key_points.append("Missing marketing strategy")
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Provide complete marketing strategy and market analysis",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
-        else:
-            score = 30
-            key_points.append("No marketing documentation found")
-            action_items_list.extend(
-                [
-                    ActionItemDto(
-                        description="Develop and document comprehensive marketing strategy",
-                        display_order=action_order,
-                    ),
-                    ActionItemDto(
-                        description="Conduct thorough market research",
-                        display_order=action_order + 1,
-                    ),
-                    ActionItemDto(
-                        description="Identify target customers and market size",
-                        display_order=action_order + 2,
-                    ),
-                ]
-            )
-            action_order += 3
+        # 2. Explain
+        explanation = self._explainer.explain(
+            feature_vector=feature_vector,
+            success_score=success_score,
+        )
 
-        # Check for key marketing elements (if we had more structured data)
-        marketing_lower = marketing_aspect.lower()
+        # 3. Generate action items / recommendations
+        recommendations = self._generator.generate(data, success_score)
 
-        if "target market" in marketing_lower or "customer segment" in marketing_lower:
-            key_points.append("Target market identified")
-        else:
-            if score > 50:
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Clearly define target market segments",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
+        logger.info(
+            "Marketing evaluation completed: score=%.1f, confidence=%.1f",
+            success_score,
+            confidence_score,
+        )
 
-        if "competition" in marketing_lower or "competitor" in marketing_lower:
-            key_points.append("Competitive analysis included")
-        else:
-            if score > 50:
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Add competitive landscape analysis",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
-
-        if "pricing" in marketing_lower or "price" in marketing_lower:
-            key_points.append("Pricing strategy mentioned")
-        else:
-            if score > 50:
-                action_items_list.append(
-                    ActionItemDto(
-                        description="Include pricing strategy",
-                        display_order=action_order,
-                    )
-                )
-                action_order += 1
-
-        # Generate summary and reasoning
-        if score >= 80:
-            reasoning = "The proposal demonstrates thorough market research, clear target market identification, and well-defined marketing strategies."
-            key_insights = (
-                "Strong marketing strategy with comprehensive market analysis"
-            )
-        elif score >= 60:
-            reasoning = "The proposal includes basic marketing elements but could benefit from more detailed analysis and strategic planning."
-            key_insights = (
-                "Adequate marketing approach with opportunities for enhancement"
-            )
-        else:
-            reasoning = "The proposal lacks comprehensive marketing analysis and strategic planning necessary for market success."
-            key_insights = "Marketing strategy needs significant development"
-
-        # Create recommendations
-        recommendations = []
-        if action_items_list:
-            recommendations.append(
-                RecommendationDto(
-                    category="Market",
-                    impact_level="High Impact" if score < 60 else "Medium Impact",
-                    title="Marketing Strategy Enhancement",
-                    description="Strengthen marketing strategy and market analysis for better market positioning",
-                    display_order=1,
-                    action_items=action_items_list,
-                )
-            )
-
-        # Calculate confidence score
-        confidence = 80.0
-        if not marketing_aspect:
-            confidence = 40.0
-        elif len(marketing_aspect) < 200:
-            confidence = 60.0
-
-        return self._create_evaluation(
-            score=score,
-            confidence_score=confidence,
-            reasoning=reasoning,
-            key_insights=key_insights,
+        return SectionEvaluationDto(
+            section_id=self.section_id,
+            section_name=self.section_name,
+            success_score=success_score,
+            confidence_score=confidence_score,
+            explanation=explanation,
             recommendations=recommendations,
+            model_version=ModelMetadataDto(
+                model_name="marketing-aspect-classifier",
+                version_tag="v1.0.0",
+                storage_path="trained_models/aspect_models/marketing/model.pkl",
+            ),
         )

@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional, Tuple
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 from app.ml.training.config.target_config import TargetConfig
 
@@ -79,6 +80,10 @@ class DataLoader:
         self.labels: Optional[np.ndarray] = None
         self.label_classes: Optional[np.ndarray] = None
 
+        # Fitted transformers for organizational features (saved after training)
+        self.org_scaler: Optional[StandardScaler] = None
+        self.org_label_encoders: Dict[str, LabelEncoder] = {}
+
         # Train-test splits
         self.splits: Dict[str, Tuple[Any, ...]] = {}
 
@@ -131,15 +136,17 @@ class DataLoader:
             logger.info(f"  {aspect}: {embeddings.shape}")
 
     def prepare_organizational_features(self) -> None:
-        """Extract organizational features from engineered data.
+        """Encode, scale, and extract organizational features from raw data.
 
-        Note: Features should already be encoded and scaled by the
-        feature engineering pipeline. This method just extracts them.
+        Fits a LabelEncoder per categorical column and a StandardScaler on all
+        columns so that the same transformers can be persisted and reused at
+        inference time.  The fitted transformers are stored in
+        ``self.org_scaler`` and ``self.org_label_encoders``.
         """
         if self.df is None:
             raise ValueError("Data must be loaded first. Call load_data().")
 
-        logger.info("Extracting organizational features")
+        logger.info("Extracting and scaling organizational features")
 
         available_features = [
             f for f in self.ORGANIZATIONAL_FEATURES if f in self.df.columns
@@ -151,12 +158,44 @@ class DataLoader:
                 "Ensure features are engineered before loading."
             )
 
+        categorical_cols = ["profit_status", "organization_type", "enterprise_type"]
+        categorical_cols = [c for c in categorical_cols if c in available_features]
+
         logger.info(f"  Using {len(available_features)} organizational features")
 
-        self.organizational_features = self.df[available_features].values
+        df_org = self.df[available_features].copy()
 
-        if self.organizational_features is not None:
-            logger.info(f"  Final shape: {self.organizational_features.shape}")
+        # Fit and apply label encoders for categorical columns
+        self.org_label_encoders = {}
+        for col in categorical_cols:
+            le = LabelEncoder()
+            le.fit(df_org[col].astype(str).dropna())
+            self.org_label_encoders[col] = le
+
+            def _encode(v: Any, _le: LabelEncoder = le) -> int:
+                s = str(v)
+                if s in _le.classes_:
+                    return int(np.asarray(_le.transform([s])).item())
+                return 0
+
+            df_org[col] = df_org[col].apply(_encode)
+            logger.info(
+                f"  Fitted LabelEncoder for '{col}' ({len(le.classes_)} classes)"
+            )
+
+        df_org = df_org.astype(np.float64)
+
+        # Fit scaler on the encoded features only (no target columns)
+        self.org_scaler = StandardScaler()
+        self.org_scaler.fit(df_org)
+        # Attach label encoders so inference can reuse them from the same object
+        self.org_scaler.label_encoders = self.org_label_encoders  # type: ignore[attr-defined]
+        logger.info("  Fitted StandardScaler on organizational features")
+
+        self.organizational_features = self.org_scaler.transform(df_org)
+
+        assert self.organizational_features is not None
+        logger.info(f"  Final shape: {self.organizational_features.shape}")
 
     def prepare_labels(self) -> None:
         """Prepare target labels based on the active TargetConfig."""
@@ -273,8 +312,14 @@ class DataLoader:
         """Run complete data preparation pipeline."""
         self.load_data()
         self.prepare_aspect_embeddings()
-        self.prepare_organizational_features()
         self.prepare_labels()
+
+        # Drop repayment_rate after labels are prepared — it must not become a feature
+        if self.df is not None and "repayment_rate" in self.df.columns:
+            self.df.drop(columns=["repayment_rate"], inplace=True)
+            logger.info("Dropped column: repayment_rate (used only for target labels)")
+
+        self.prepare_organizational_features()
         self.create_splits()
 
         logger.info("Data preparation complete!")

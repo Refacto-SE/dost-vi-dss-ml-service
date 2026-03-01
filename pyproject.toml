@@ -16,6 +16,8 @@ uvicorn = "0.38.0"
 pydantic = "2.12.5"
 pydantic-settings = "^2.0.0"
 dotenv = "^0.9.9"
+httpx = "^0.28.0"
+
 
 
 [tool.poetry.group.ml.dependencies]
@@ -28,6 +30,7 @@ sentence-transformers = "^5.2.0"
 pymupdf-layout = "^1.26.6"
 spacy = "^3.8.11"
 semantic-text-splitter = "^0.29.0"
+shap = "^0.50.0"
 en-core-web-sm = {url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"}
 
 [tool.poetry.group.dev.dependencies]
