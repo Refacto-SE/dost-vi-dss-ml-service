@@ -14,6 +14,7 @@ Target variable is configured via TargetConfig:
 
 import logging
 
+import pickle
 from pathlib import Path
 
 from app.ml.training.aspect_model_trainer import AspectModelTrainer
@@ -74,6 +75,15 @@ def main(pipeline_config: TrainingPipelineConfig | None = None) -> None:
     )
 
     data_loader.prepare_all()
+
+    # Persist the organizational scaler so inference (organizational_feature_extractor)
+    # always uses the same transformers that were used during training.
+    if data_loader.org_scaler is not None:
+        scaler_path = MODELS_DIR / "organizational_scaler.pkl"
+        scaler_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(scaler_path, "wb") as f:
+            pickle.dump(data_loader.org_scaler, f)
+        logger.info(f"✓ Organizational scaler saved to {scaler_path}")
 
     # =========================================================================
     # STEP 2: Train Aspect-Specific Models
