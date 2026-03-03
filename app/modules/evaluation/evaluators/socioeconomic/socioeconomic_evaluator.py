@@ -1,7 +1,7 @@
 """
-Technical Evaluator
+Socio-Economic Evaluator
 Orchestrates prediction, SHAP explanation, and action item generation
-for the Technical Readiness section.
+for the Socio-Economic Impact section.
 """
 
 import logging
@@ -9,42 +9,44 @@ from typing import Any, Dict
 
 import numpy as np
 
-from .base_evaluator import BaseEvaluator
-from .technical import (
-    TechnicalPredictor,
-    TechnicalShapExplainer,
-    TechnicalActionItemGenerator,
+from ..base_evaluator import BaseEvaluator
+from . import (
+    SocioEconomicPredictor,
+    SocioEconomicShapExplainer,
+    SocioEconomicActionItemGenerator,
 )
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 
-class TechnicalEvaluator(BaseEvaluator):
-    """Evaluate technical approach section"""
+class SocioEconomicEvaluator(BaseEvaluator):
+    """Evaluate socio-economic impact section"""
 
     def __init__(self):
-        super().__init__("550e8400-e29b-41d4-a716-446655440001", "Technical Readiness")
-        self._predictor = TechnicalPredictor()
-        self._explainer = TechnicalShapExplainer()
-        self._generator = TechnicalActionItemGenerator()
+        super().__init__(
+            "550e8400-e29b-41d4-a716-446655440005", "Socio-Economic Impact"
+        )
+        self._predictor = SocioEconomicPredictor()
+        self._explainer = SocioEconomicShapExplainer()
+        self._generator = SocioEconomicActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate technical approach and feasibility.
+        Evaluate socio-economic aspects of the project.
 
         Args:
-            data: Extracted project data dictionary containing technical fields
+            data: Extracted project data dictionary containing socio-economic fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
 
         Returns:
-            SectionEvaluationDto with technical analysis results.
+            SectionEvaluationDto with socio-economic analysis results.
         """
-        logger.info("Evaluating Technical Readiness section")
+        logger.info("Evaluating Socio-Economic Impact section")
 
-        # Use technological-specific BERT embeddings, fall back to combined
+        # Use socio_economic-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
-            "technological_bert_embeddings",
+            "socio_economic_bert_embeddings",
             data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
         )
 
@@ -61,7 +63,7 @@ class TechnicalEvaluator(BaseEvaluator):
         recommendations = self._generator.generate(data, success_score)
 
         logger.info(
-            "Technical evaluation completed: score=%.1f, confidence=%.1f",
+            "Socio-economic evaluation completed: score=%.1f, confidence=%.1f",
             success_score,
             confidence_score,
         )
@@ -74,8 +76,8 @@ class TechnicalEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="technical-aspect-classifier",
+                model_name="socioeconomic-aspect-classifier",
                 version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/technological/model.pkl",
+                storage_path="trained_models/aspect_models/socio_economic/model.pkl",
             ),
         )

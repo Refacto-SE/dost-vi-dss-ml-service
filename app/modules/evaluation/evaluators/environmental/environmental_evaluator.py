@@ -7,8 +7,8 @@ for the Environmental and Health Impact & Gender Sensitivity section.
 import logging
 from typing import Any, Dict
 
-from .base_evaluator import BaseEvaluator
-from .environmental import (
+from ..base_evaluator import BaseEvaluator
+from . import (
     EnvironmentalPredictor,
     EnvironmentalShapExplainer,
     EnvironmentalActionItemGenerator,

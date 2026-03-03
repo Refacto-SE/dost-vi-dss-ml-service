@@ -1,7 +1,7 @@
 """
-Socio-Economic Evaluator
+Organizational Evaluator
 Orchestrates prediction, SHAP explanation, and action item generation
-for the Socio-Economic Impact section.
+for the Organizational Readiness section.
 """
 
 import logging
@@ -9,45 +9,45 @@ from typing import Any, Dict
 
 import numpy as np
 
-from .base_evaluator import BaseEvaluator
-from .socioeconomic import (
-    SocioEconomicPredictor,
-    SocioEconomicShapExplainer,
-    SocioEconomicActionItemGenerator,
+from ..base_evaluator import BaseEvaluator
+from . import (
+    OrganizationalPredictor,
+    OrganizationalShapExplainer,
+    OrganizationalActionItemGenerator,
 )
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 
-class SocioEconomicEvaluator(BaseEvaluator):
-    """Evaluate socio-economic impact section"""
+class OrganizationalEvaluator(BaseEvaluator):
+    """Evaluate organizational capacity section"""
 
     def __init__(self):
         super().__init__(
-            "550e8400-e29b-41d4-a716-446655440005", "Socio-Economic Impact"
+            "550e8400-e29b-41d4-a716-446655440003", "Organizational Readiness"
         )
-        self._predictor = SocioEconomicPredictor()
-        self._explainer = SocioEconomicShapExplainer()
-        self._generator = SocioEconomicActionItemGenerator()
+        self._predictor = OrganizationalPredictor()
+        self._explainer = OrganizationalShapExplainer()
+        self._generator = OrganizationalActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate socio-economic aspects of the project.
+        Evaluate organizational capacity of the proponent.
 
         Args:
-            data: Extracted project data dictionary containing socio-economic fields
-                  and a ``bert_embeddings`` key with a numpy array (dim=384).
+            data: Extracted project data dictionary containing organizational fields
+                  and an ``org_feature_vector`` key with a numpy array of structured
+                  features (organization_type, enterprise_type, profit_status,
+                  years_operated, total_workers).
 
         Returns:
-            SectionEvaluationDto with socio-economic analysis results.
+            SectionEvaluationDto with organizational capacity results.
         """
-        logger.info("Evaluating Socio-Economic Impact section")
+        logger.info("Evaluating Organizational Readiness section")
 
-        # Use socio_economic-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
-            "socio_economic_bert_embeddings",
-            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+            "org_feature_vector", np.zeros(8, dtype=np.float32)
         )
 
         # 1. Predict
@@ -63,7 +63,7 @@ class SocioEconomicEvaluator(BaseEvaluator):
         recommendations = self._generator.generate(data, success_score)
 
         logger.info(
-            "Socio-economic evaluation completed: score=%.1f, confidence=%.1f",
+            "Organizational evaluation completed: score=%.1f, confidence=%.1f",
             success_score,
             confidence_score,
         )
@@ -76,8 +76,8 @@ class SocioEconomicEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="socioeconomic-aspect-classifier",
+                model_name="organizational-random-forest",
                 version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/socio_economic/model.pkl",
+                storage_path="trained_models/organizational_model/model.pkl",
             ),
         )

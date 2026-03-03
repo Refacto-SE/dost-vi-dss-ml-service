@@ -9,7 +9,6 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from app.modules.evaluation.dto import ActionItemDto, RecommendationDto
-from app.modules.evaluation.services.llm_client import get_llm_client
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +46,8 @@ def generate_llm_recommendations(
     Returns:
         List of RecommendationDto objects
     """
+    from app.modules.evaluation.services.llm_client import get_llm_client
+
     client = get_llm_client()
 
     # Don't call LLM if no text or score is very high

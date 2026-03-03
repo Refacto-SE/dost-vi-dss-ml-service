@@ -1,7 +1,7 @@
 """
-Marketing Evaluator
+Technical Evaluator
 Orchestrates prediction, SHAP explanation, and action item generation
-for the Market Potential section.
+for the Technical Readiness section.
 """
 
 import logging
@@ -9,42 +9,42 @@ from typing import Any, Dict
 
 import numpy as np
 
-from .base_evaluator import BaseEvaluator
-from .marketing import (
-    MarketingPredictor,
-    MarketingShapExplainer,
-    MarketingActionItemGenerator,
+from ..base_evaluator import BaseEvaluator
+from . import (
+    TechnicalPredictor,
+    TechnicalShapExplainer,
+    TechnicalActionItemGenerator,
 )
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 
-class MarketingEvaluator(BaseEvaluator):
-    """Evaluate marketing strategy section"""
+class TechnicalEvaluator(BaseEvaluator):
+    """Evaluate technical approach section"""
 
     def __init__(self):
-        # super().__init__("550e8400-e29b-41d4-a716-446655440007", "Market Potential")
-        self._predictor = MarketingPredictor()
-        self._explainer = MarketingShapExplainer()
-        self._generator = MarketingActionItemGenerator()
+        super().__init__("550e8400-e29b-41d4-a716-446655440001", "Technical Readiness")
+        self._predictor = TechnicalPredictor()
+        self._explainer = TechnicalShapExplainer()
+        self._generator = TechnicalActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate marketing strategy and market analysis.
+        Evaluate technical approach and feasibility.
 
         Args:
-            data: Extracted project data dictionary containing marketing fields
+            data: Extracted project data dictionary containing technical fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
 
         Returns:
-            SectionEvaluationDto with marketing analysis results.
+            SectionEvaluationDto with technical analysis results.
         """
-        logger.info("Evaluating Market Potential section")
+        logger.info("Evaluating Technical Readiness section")
 
-        # Use marketing-specific BERT embeddings, fall back to combined
+        # Use technological-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
-            "marketing_bert_embeddings",
+            "technological_bert_embeddings",
             data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
         )
 
@@ -61,7 +61,7 @@ class MarketingEvaluator(BaseEvaluator):
         recommendations = self._generator.generate(data, success_score)
 
         logger.info(
-            "Marketing evaluation completed: score=%.1f, confidence=%.1f",
+            "Technical evaluation completed: score=%.1f, confidence=%.1f",
             success_score,
             confidence_score,
         )
@@ -74,8 +74,8 @@ class MarketingEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="marketing-aspect-classifier",
+                model_name="technical-aspect-classifier",
                 version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/marketing/model.pkl",
+                storage_path="trained_models/aspect_models/technological/model.pkl",
             ),
         )

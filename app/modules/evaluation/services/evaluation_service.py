@@ -11,7 +11,7 @@ from app.modules.evaluation.services.processors import (
     SectionProcessor,
     MetaProcessor,
 )
-from app.modules.evaluation.services.decision_service import DecisionService
+from app.modules.evaluation.services.final_decision_service import DecisionService
 from app.common.exceptions.http_exceptions import (
     BadRequestException,
     InternalServerException,

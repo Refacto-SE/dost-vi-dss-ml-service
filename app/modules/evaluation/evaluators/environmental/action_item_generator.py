@@ -9,7 +9,7 @@ import logging
 from typing import Any, Dict, List
 
 from app.modules.evaluation.dto import ActionItemDto, RecommendationDto
-from app.modules.evaluation.evaluators.llm_action_helper import (
+from ..llm_action_helper import (
     generate_llm_recommendations,
 )
 

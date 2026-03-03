@@ -1,7 +1,7 @@
 """
-Organizational Evaluator
+Management Evaluator
 Orchestrates prediction, SHAP explanation, and action item generation
-for the Organizational Readiness section.
+for the Management Capability section.
 """
 
 import logging
@@ -9,45 +9,45 @@ from typing import Any, Dict
 
 import numpy as np
 
-from .base_evaluator import BaseEvaluator
-from .organizational import (
-    OrganizationalPredictor,
-    OrganizationalShapExplainer,
-    OrganizationalActionItemGenerator,
+from ..base_evaluator import BaseEvaluator
+from . import (
+    ManagementPredictor,
+    ManagementShapExplainer,
+    ManagementActionItemGenerator,
 )
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 
-class OrganizationalEvaluator(BaseEvaluator):
-    """Evaluate organizational capacity section"""
+class ManagementEvaluator(BaseEvaluator):
+    """Evaluate management and administrative section"""
 
     def __init__(self):
         super().__init__(
-            "550e8400-e29b-41d4-a716-446655440003", "Organizational Readiness"
+            "550e8400-e29b-41d4-a716-446655440004", "Management Capability"
         )
-        self._predictor = OrganizationalPredictor()
-        self._explainer = OrganizationalShapExplainer()
-        self._generator = OrganizationalActionItemGenerator()
+        self._predictor = ManagementPredictor()
+        self._explainer = ManagementShapExplainer()
+        self._generator = ManagementActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate organizational capacity of the proponent.
+        Evaluate management and administrative aspects of the project.
 
         Args:
-            data: Extracted project data dictionary containing organizational fields
-                  and an ``org_feature_vector`` key with a numpy array of structured
-                  features (organization_type, enterprise_type, profit_status,
-                  years_operated, total_workers).
+            data: Extracted project data dictionary containing management fields
+                  and a ``bert_embeddings`` key with a numpy array (dim=384).
 
         Returns:
-            SectionEvaluationDto with organizational capacity results.
+            SectionEvaluationDto with management analysis results.
         """
-        logger.info("Evaluating Organizational Readiness section")
+        logger.info("Evaluating Management Capability section")
 
+        # Use management-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
-            "org_feature_vector", np.zeros(8, dtype=np.float32)
+            "management_bert_embeddings",
+            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
         )
 
         # 1. Predict
@@ -63,7 +63,7 @@ class OrganizationalEvaluator(BaseEvaluator):
         recommendations = self._generator.generate(data, success_score)
 
         logger.info(
-            "Organizational evaluation completed: score=%.1f, confidence=%.1f",
+            "Management evaluation completed: score=%.1f, confidence=%.1f",
             success_score,
             confidence_score,
         )
@@ -76,8 +76,8 @@ class OrganizationalEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="organizational-random-forest",
+                model_name="management-aspect-classifier",
                 version_tag="v1.0.0",
-                storage_path="trained_models/organizational_model/model.pkl",
+                storage_path="trained_models/aspect_models/management/model.pkl",
             ),
         )

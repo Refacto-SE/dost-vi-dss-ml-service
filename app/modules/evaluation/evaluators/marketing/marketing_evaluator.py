@@ -1,7 +1,7 @@
 """
-Financial Evaluator
+Marketing Evaluator
 Orchestrates prediction, SHAP explanation, and action item generation
-for the Financial Capacity section.
+for the Market Potential section.
 """
 
 import logging
@@ -9,42 +9,42 @@ from typing import Any, Dict
 
 import numpy as np
 
-from .base_evaluator import BaseEvaluator
-from .financial import (
-    FinancialPredictor,
-    FinancialShapExplainer,
-    FinancialActionItemGenerator,
+from ..base_evaluator import BaseEvaluator
+from . import (
+    MarketingPredictor,
+    MarketingShapExplainer,
+    MarketingActionItemGenerator,
 )
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 
-class FinancialEvaluator(BaseEvaluator):
-    """Evaluate financial analysis section"""
+class MarketingEvaluator(BaseEvaluator):
+    """Evaluate marketing strategy section"""
 
     def __init__(self):
-        super().__init__("550e8400-e29b-41d4-a716-446655440002", "Financial Capacity")
-        self._predictor = FinancialPredictor()
-        self._explainer = FinancialShapExplainer()
-        self._generator = FinancialActionItemGenerator()
+        # super().__init__("550e8400-e29b-41d4-a716-446655440007", "Market Potential")
+        self._predictor = MarketingPredictor()
+        self._explainer = MarketingShapExplainer()
+        self._generator = MarketingActionItemGenerator()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
-        Evaluate financial aspects of the project.
+        Evaluate marketing strategy and market analysis.
 
         Args:
-            data: Extracted project data dictionary containing financial fields
+            data: Extracted project data dictionary containing marketing fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
 
         Returns:
-            SectionEvaluationDto with financial analysis results.
+            SectionEvaluationDto with marketing analysis results.
         """
-        logger.info("Evaluating Financial Capacity section")
+        logger.info("Evaluating Market Potential section")
 
-        # Use financial-specific BERT embeddings, fall back to combined
+        # Use marketing-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
-            "financial_bert_embeddings",
+            "marketing_bert_embeddings",
             data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
         )
 
@@ -61,7 +61,7 @@ class FinancialEvaluator(BaseEvaluator):
         recommendations = self._generator.generate(data, success_score)
 
         logger.info(
-            "Financial evaluation completed: score=%.1f, confidence=%.1f",
+            "Marketing evaluation completed: score=%.1f, confidence=%.1f",
             success_score,
             confidence_score,
         )
@@ -74,8 +74,8 @@ class FinancialEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="financial-aspect-adaboost",
+                model_name="marketing-aspect-classifier",
                 version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/financial/model.pkl",
+                storage_path="trained_models/aspect_models/marketing/model.pkl",
             ),
         )

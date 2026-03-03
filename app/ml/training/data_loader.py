@@ -194,9 +194,6 @@ class DataLoader:
 
         self.organizational_features = self.org_scaler.transform(df_org)
 
-        assert self.organizational_features is not None
-        logger.info(f"  Final shape: {self.organizational_features.shape}")
-
     def prepare_labels(self) -> None:
         """Prepare target labels based on the active TargetConfig."""
         if self.df is None:
@@ -209,7 +206,8 @@ class DataLoader:
 
     def _prepare_status_labels(self) -> None:
         """Prepare Status as the target variable."""
-        assert self.df is not None
+        if self.df is None:
+            raise ValueError("df is None")
 
         logger.info("Preparing target labels (target: Status)")
 
@@ -224,7 +222,8 @@ class DataLoader:
 
     def _prepare_repayment_labels(self) -> None:
         """Prepare repayment classification as the target variable."""
-        assert self.df is not None
+        if self.df is None:
+            raise ValueError("df is None")
 
         logger.info("Preparing target labels (target: repayment_class)")
 
