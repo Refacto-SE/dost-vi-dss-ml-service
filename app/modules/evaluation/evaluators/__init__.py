@@ -3,6 +3,7 @@ Evaluators for evaluation module
 """
 
 from .base_evaluator import BaseEvaluator
+from .base_shap_explainer import BaseShapExplainer
 from .financial.financial_evaluator import FinancialEvaluator
 from .organizational.organizational_evaluator import OrganizationalEvaluator
 from .technical.technical_evaluator import TechnicalEvaluator
@@ -13,6 +14,7 @@ from .environmental.environmental_evaluator import EnvironmentalEvaluator
 
 __all__ = [
     "BaseEvaluator",
+    "BaseShapExplainer",
     "FinancialEvaluator",
     "OrganizationalEvaluator",
     "TechnicalEvaluator",

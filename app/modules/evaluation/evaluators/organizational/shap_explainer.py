@@ -5,16 +5,17 @@ Generates SHAP-based explanations for the organizational aspect prediction.
 
 import logging
 import pickle
-from typing import Optional, cast
+from pathlib import Path
+from typing import Any, Optional
 
 import numpy as np
 
 from app.core.config import settings
-from app.modules.evaluation.dto import EvaluationExplanationDto
+from app.modules.evaluation.evaluators.base_shap_explainer import BaseShapExplainer
 
 logger = logging.getLogger(__name__)
 
-_MODEL_PATH = settings.trained_models_dir / "organizational_model" / "model.pkl"
+_MODEL_PATH: Path = settings.trained_models_dir / "organizational_model" / "model.pkl"
 
 _explainer = None
 
@@ -38,7 +39,7 @@ def _load_explainer():
     return _explainer
 
 
-class OrganizationalShapExplainer:
+class OrganizationalShapExplainer(BaseShapExplainer):
     """Produces human-readable explanations from SHAP values for the organizational model."""
 
     # Feature names mirror the organizational feature_schema.json order
@@ -53,35 +54,17 @@ class OrganizationalShapExplainer:
         "proponent_equity",
     ]
 
-    def explain(
-        self,
-        feature_vector: np.ndarray,
-        success_score: float,
-        fallback_key_points: Optional[list[str]] = None,
-    ) -> EvaluationExplanationDto:
-        """
-        Build an EvaluationExplanationDto using SHAP values when available,
-        falling back to score-based text otherwise.
+    def _load_shap_explainer(self) -> Any:
+        return _load_explainer()
 
-        Args:
-            feature_vector: 1-D numpy array of organizational features.
-            success_score: Predicted success score (0–100).
-            fallback_key_points: Optional list of rule-derived key points for fallback.
+    def _shap_aspect_label(self) -> str:
+        return "organizational readiness"
 
-        Returns:
-            EvaluationExplanationDto with reasoning and key_insights.
-        """
-        key_insights = self._derive_key_insights(success_score, fallback_key_points)
-        reasoning = self._derive_reasoning(success_score, feature_vector)
-
-        return EvaluationExplanationDto(
-            reasoning=reasoning,
-            key_insights=key_insights,
-        )
-
-    # ------------------------------------------------------------------
-    # Private helpers
-    # ------------------------------------------------------------------
+    def _top_feature_label(self, top_idx: int) -> str:
+        """Return the named organizational feature instead of a numeric index."""
+        if top_idx < len(self.FEATURE_NAMES):
+            return f"'{self.FEATURE_NAMES[top_idx]}'"
+        return f"feature #{top_idx}"
 
     def _derive_key_insights(
         self, score: float, key_points: Optional[list[str]]
@@ -94,40 +77,7 @@ class OrganizationalShapExplainer:
             return "Adequate organizational capacity with some gaps"
         return "Limited organizational capacity"
 
-    def _derive_reasoning(self, score: float, feature_vector: np.ndarray) -> str:
-        explainer = _load_explainer()
-        if explainer is not None:
-            try:
-                shap_values = explainer.shap_values(feature_vector.reshape(1, -1))
-                # SHAP ≥0.46 returns a 3-D ndarray (n_samples, n_features, n_classes)
-                # for multiclass models; older versions return a list of 2-D arrays.
-                # Normalise to a 2-D importance array (n_features,) in both cases.
-                if isinstance(shap_values, list):
-                    # List of (n_samples, n_features) arrays – one per class
-                    sv_list = cast(list[np.ndarray], shap_values)
-                    importance = np.sum([np.abs(sv[0]) for sv in sv_list], axis=0)
-                else:
-                    # ndarray: (n_samples, n_features) or (n_samples, n_features, n_classes)
-                    arr = shap_values[
-                        0
-                    ]  # drop sample dim → (n_features,) or (n_features, n_classes)
-                    importance = (
-                        np.abs(arr).sum(axis=-1) if arr.ndim > 1 else np.abs(arr)
-                    )
-                top_idx = int(np.argsort(importance)[-1])
-                top_feature = (
-                    self.FEATURE_NAMES[top_idx]
-                    if top_idx < len(self.FEATURE_NAMES)
-                    else f"feature #{top_idx}"
-                )
-                return (
-                    f"The most influential factor was '{top_feature}'. "
-                    f"Score of {score:.1f} reflects the organizational readiness "
-                    f"relative to the trained distribution."
-                )
-            except Exception as e:
-                logger.warning("SHAP explanation failed, using fallback: %s", e)
-
+    def _fallback_reasoning(self, score: float) -> str:
         if score >= 80:
             return (
                 "The organization demonstrates solid structure, experience, and "
