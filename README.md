@@ -47,6 +47,7 @@ The ML service is a specialized Python-based API that handles all machine learni
 - FastAPI-based REST endpoints for prediction and recommendations
 - Serialized model storage using `.pkl` files
 - Scalable inference pipeline
+- LLM-powered action items and analysis summaries via local Ollama (with automatic rule-based fallback)
 - Internal authentication for secure backend communication
 - Comprehensive error handling and logging
 
@@ -101,6 +102,7 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 | **PyTorch**               | Deep learning framework          |
 | **Sentence Transformers** | Text embeddings (BERT)           |
 | **spaCy**                 | NLP processing pipeline          |
+| **Ollama**                | Local LLM inference server       |
 | **pandas**                | Data manipulation and analysis   |
 | **NumPy**                 | Numerical computing              |
 | **Poetry**                | Dependency management            |
@@ -143,13 +145,30 @@ Before running this service, ensure you have:
 
 Create a `.env` file in the root directory based on `.env.example`:
 
-```env
-# Internal Authentication
-ML_SERVICE_AUTH_KEY=your_secure_internal_key
+```bash
+cp .env.example .env
 ```
 
+| Variable              | Default                                  | Required | Description                                                               |
+| --------------------- | ---------------------------------------- | :------: | ------------------------------------------------------------------------- |
+| `ML_SERVICE_AUTH_KEY` | —                                        |    ✅    | Shared Bearer token between this service and the NestJS backend           |
+| `APP_NAME`            | `DOST VI DSS ML Service`                 |          | Application display name                                                  |
+| `APP_VERSION`         | `0.2.1`                                  |          | Application version                                                       |
+| `DEBUG`               | `False`                                  |          | Enable debug mode                                                         |
+| `LOG_LEVEL`           | `INFO`                                   |          | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`)                       |
+| `MAX_FILE_SIZE_MB`    | `50`                                     |          | Maximum upload file size in MB                                            |
+| `MODEL_PATH`          | `trained_models/`                        |          | Path to trained `.pkl` model files                                        |
+| `ENABLE_BERT`         | `True`                                   |          | Enable BERT/Sentence Transformer embeddings                               |
+| `BERT_MODEL_NAME`     | `sentence-transformers/all-MiniLM-L6-v2` |          | Sentence Transformer model to use                                         |
+| `BERT_BATCH_SIZE`     | `32`                                     |          | Batch size for BERT inference                                             |
+| `BERT_DEVICE`         | _(auto)_                                 |          | Device for BERT inference: `cpu`, `cuda`, `mps`, or blank for auto-detect |
+| `ENABLE_SPACY`        | `False`                                  |          | Enable spaCy NLP pipeline (only needed for data processing scripts)       |
+| `OLLAMA_BASE_URL`     | `http://localhost:11434`                 |          | Ollama server URL                                                         |
+| `OLLAMA_MODEL`        | `granite3.3`                             |          | Ollama model to use for LLM generation                                    |
+| `OLLAMA_TIMEOUT`      | `120.0`                                  |          | Ollama request timeout in seconds                                         |
+
 > ⚠️ Never commit `.env` files to version control
-> ⚠️ The authentication key must match the backend configuration
+> ⚠️ `ML_SERVICE_AUTH_KEY` must match the value configured in the backend
 
 ---
 
@@ -182,13 +201,54 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
    poetry run pre-commit install
    ```
 
-5. **Start the service**
+5. **Set up Ollama** (optional but recommended for AI-powered recommendations)
+
+   The service uses a local [Ollama](https://ollama.com) instance to generate LLM-powered action items and analysis summaries. If Ollama is unavailable, the service automatically falls back to rule-based generation — no errors are thrown.
+
+   **Install Ollama:**
+
+   ```bash
+   # macOS / Linux
+   curl -fsSL https://ollama.com/install.sh | sh
+   ```
+
+   Or download the installer from [ollama.com](https://ollama.com/download).
+
+   **Pull the required model:**
+
+   ```bash
+   ollama pull granite3.3
+   ```
+
+   > 💡 The default model is `granite3.3`. You can override this by setting `OLLAMA_MODEL` in your `.env` file (e.g., `OLLAMA_MODEL=llama3.2`).
+
+   **Start the Ollama server** (runs automatically on macOS after install; start manually if needed):
+
+   ```bash
+   ollama serve
+   ```
+
+   Verify it is running:
+
+   ```bash
+   curl http://localhost:11434/api/tags
+   ```
+
+   **Configure in `.env`** (optional — defaults shown):
+
+   ```env
+   OLLAMA_BASE_URL=http://localhost:11434
+   OLLAMA_MODEL=granite3.3
+   OLLAMA_TIMEOUT=120.0
+   ```
+
+6. **Start the service**
 
    ```bash
    poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
-6. **Verify the service**
+7. **Verify the service**
 
    ```
    GET http://localhost:8000/
