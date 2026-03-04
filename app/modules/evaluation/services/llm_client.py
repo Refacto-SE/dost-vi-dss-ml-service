@@ -35,7 +35,7 @@ class LLMClient:
         self,
         prompt: str,
         system_prompt: Optional[str] = None,
-        temperature: float = 0.3,
+        temperature: float = 0,
         max_tokens: int = 1024,
     ) -> Optional[str]:
         """

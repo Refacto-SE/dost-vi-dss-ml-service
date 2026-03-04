@@ -14,7 +14,6 @@ from typing import Any, Dict, Optional, Tuple
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 from app.ml.training.config.target_config import TargetConfig
 
@@ -41,6 +40,7 @@ class DataLoader:
         "socio_economic",
     ]
 
+    # Organizational feature columns — must match OrganizationalFeatureBuilder.ORGANIZATIONAL_FEATURES
     ORGANIZATIONAL_FEATURES = [
         "profit_status",
         "organization_type",
@@ -79,10 +79,6 @@ class DataLoader:
         self.organizational_features: Optional[np.ndarray] = None
         self.labels: Optional[np.ndarray] = None
         self.label_classes: Optional[np.ndarray] = None
-
-        # Fitted transformers for organizational features (saved after training)
-        self.org_scaler: Optional[StandardScaler] = None
-        self.org_label_encoders: Dict[str, LabelEncoder] = {}
 
         # Train-test splits
         self.splits: Dict[str, Tuple[Any, ...]] = {}
@@ -136,63 +132,27 @@ class DataLoader:
             logger.info(f"  {aspect}: {embeddings.shape}")
 
     def prepare_organizational_features(self) -> None:
-        """Encode, scale, and extract organizational features from raw data.
+        """Extract already-engineered organizational features from the CSV.
 
-        Fits a LabelEncoder per categorical column and a StandardScaler on all
-        columns so that the same transformers can be persisted and reused at
-        inference time.  The fitted transformers are stored in
-        ``self.org_scaler`` and ``self.org_label_encoders``.
+        The FeaturePipeline (app/ml/features) has already encoded and scaled
+        these columns before writing engineered_features.csv.  Here we simply
+        select them as plain numerics — no re-encoding or re-scaling.
         """
         if self.df is None:
             raise ValueError("Data must be loaded first. Call load_data().")
 
-        logger.info("Extracting and scaling organizational features")
+        logger.info("Extracting pre-engineered organizational features")
 
-        available_features = [
-            f for f in self.ORGANIZATIONAL_FEATURES if f in self.df.columns
-        ]
-
-        if not available_features:
+        available = [f for f in self.ORGANIZATIONAL_FEATURES if f in self.df.columns]
+        if not available:
             raise ValueError(
-                "No organizational features found in dataset. "
-                "Ensure features are engineered before loading."
+                "No organizational feature columns found in dataset. "
+                "Ensure the FeaturePipeline has been run to produce engineered_features.csv."
             )
 
-        categorical_cols = ["profit_status", "organization_type", "enterprise_type"]
-        categorical_cols = [c for c in categorical_cols if c in available_features]
-
-        logger.info(f"  Using {len(available_features)} organizational features")
-
-        df_org = self.df[available_features].copy()
-
-        # Fit and apply label encoders for categorical columns
-        self.org_label_encoders = {}
-        for col in categorical_cols:
-            le = LabelEncoder()
-            le.fit(df_org[col].astype(str).dropna())
-            self.org_label_encoders[col] = le
-
-            def _encode(v: Any, _le: LabelEncoder = le) -> int:
-                s = str(v)
-                if s in _le.classes_:
-                    return int(np.asarray(_le.transform([s])).item())
-                return 0
-
-            df_org[col] = df_org[col].apply(_encode)
-            logger.info(
-                f"  Fitted LabelEncoder for '{col}' ({len(le.classes_)} classes)"
-            )
-
-        df_org = df_org.astype(np.float64)
-
-        # Fit scaler on the encoded features only (no target columns)
-        self.org_scaler = StandardScaler()
-        self.org_scaler.fit(df_org)
-        # Attach label encoders so inference can reuse them from the same object
-        self.org_scaler.label_encoders = self.org_label_encoders  # type: ignore[attr-defined]
-        logger.info("  Fitted StandardScaler on organizational features")
-
-        self.organizational_features = self.org_scaler.transform(df_org)
+        org_array = self.df[available].to_numpy(dtype=float)
+        self.organizational_features = org_array
+        logger.info(f"  Organizational features shape: {org_array.shape}")
 
     def prepare_labels(self) -> None:
         """Prepare target labels based on the active TargetConfig."""

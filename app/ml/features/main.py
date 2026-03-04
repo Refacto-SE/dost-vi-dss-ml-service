@@ -5,9 +5,11 @@ CLI for running the feature engineering pipeline.
 
 import argparse
 import logging
+import pickle
 from pathlib import Path
 from app.ml.config import ml_settings
 from app.ml.features.pipeline import FeaturePipeline
+from app.core.config import settings
 
 # Add project root to path
 project_root = Path(__file__).resolve().parents[3]
@@ -114,6 +116,18 @@ def main():
         include_target=args.include_target,
         target_column=args.target_column,
     )
+
+    # Persist the fitted OrganizationalFeatureBuilder so the inference extractor
+    # uses the exact same encoders and scaler that were applied to the training data.
+    org_builder = pipeline.builders.get("organizational")
+    if org_builder is not None:
+        builder_path = settings.trained_models_dir / "organizational_scaler.pkl"
+        builder_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(builder_path, "wb") as f:
+            pickle.dump(org_builder, f)
+        logger.info(f"Organizational feature builder saved to {builder_path}")
+    else:
+        logger.warning("No 'organizational' builder found in pipeline — skipping save")
 
     # Show summary
     logger.info("\n" + "=" * 80)

@@ -92,11 +92,15 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
         df_org = df[self.available_features].copy()
 
         # Identify categorical and numeric columns
-        self.categorical_cols = df_org.select_dtypes(
-            include=["object"]
-        ).columns.tolist()
+        # Always treat the known categorical columns as categorical regardless
+        # of the dtype present in the training DataFrame (they may already be
+        # encoded as integers by an upstream pipeline step).
+        known_categorical = {"profit_status", "organization_type", "enterprise_type"}
+        self.categorical_cols = [
+            col for col in self.available_features if col in known_categorical
+        ]
         self.numeric_cols = [
-            col for col in self.available_features if col not in self.categorical_cols
+            col for col in self.available_features if col not in known_categorical
         ]
 
         logger.info(f"  Categorical features: {len(self.categorical_cols)}")
@@ -105,7 +109,8 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
         # Fit label encoders for categorical features
         for col in self.categorical_cols:
             le = LabelEncoder()
-            # Fit on non-null values
+            # Fit on non-null values, always as strings so fit and inference
+            # are consistent regardless of upstream dtype.
             non_null_values = df_org[col].astype(str).dropna()
             le.fit(non_null_values)
             self.label_encoders[col] = le
@@ -114,6 +119,7 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
         # Fit scaler on all features
         # First encode categorical temporarily for fitting
         df_encoded = self._encode_categorical(df_org)
+        df_encoded = df_encoded.astype(np.float64)
 
         # Fit scaler
         self.scaler = StandardScaler()
@@ -147,6 +153,7 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
 
         # Encode categorical features
         df_encoded = self._encode_categorical(df_org)
+        df_encoded = df_encoded.astype(np.float64)
 
         # Scale features
         if self.scaler is None:

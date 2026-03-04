@@ -24,7 +24,6 @@ The system uses a **two-stage hierarchical architecture**:
   - iFund amount
   - Total project cost
   - Proponent equity
-  - Repayment rate
 
 ### Stage 2: Meta-Model
 
