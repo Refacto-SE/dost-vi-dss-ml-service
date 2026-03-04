@@ -93,11 +93,7 @@ class SectionProcessor:
                     "bert_embeddings", np.zeros(384, dtype=np.float32)
                 ),
             )
-            from app.modules.evaluation.evaluators.marketing.predictor import (
-                _load_model,
-            )
-
-            model = _load_model()
+            model = self._marketing_predictor.load_model()
             vec = feature_vector.reshape(1, -1)
             proba: np.ndarray = model.predict_proba(vec)[0]
             return proba
