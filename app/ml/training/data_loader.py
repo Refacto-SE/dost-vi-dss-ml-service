@@ -14,7 +14,6 @@ from typing import Any, Dict, Optional, Tuple
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 from app.ml.training.config.target_config import TargetConfig
 
@@ -80,10 +79,6 @@ class DataLoader:
         self.organizational_features: Optional[np.ndarray] = None
         self.labels: Optional[np.ndarray] = None
         self.label_classes: Optional[np.ndarray] = None
-
-        # Fitted transformers for organizational features (saved after training)
-        self.org_scaler: Optional[StandardScaler] = None
-        self.org_label_encoders: Dict[str, LabelEncoder] = {}
 
         # Train-test splits
         self.splits: Dict[str, Tuple[Any, ...]] = {}
