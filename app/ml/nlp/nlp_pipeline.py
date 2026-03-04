@@ -9,7 +9,10 @@ from .spacy.dataframe_processor import DataFrameProcessor
 from .spacy.config import SPACY_MODEL
 from .bert.integration import BERTIntegration
 from .bert.config import BERT_BATCH_SIZE
-from .config import ENABLE_SPACY, ENABLE_BERT
+from app.core.config import settings
+
+ENABLE_SPACY = settings.enable_spacy
+ENABLE_BERT = settings.enable_bert
 
 logger = logging.getLogger(__name__)
 
