@@ -72,7 +72,7 @@ class Settings(BaseSettings):
         return self.data_root_dir / "raw" / self.test_data_subdir
 
     # ── NLP Pipeline Flags ───────────────────────────────────────────────
-    enable_spacy: bool = True
+    enable_spacy: bool = False
     enable_bert: bool = True
 
     # ── spaCy Configuration ──────────────────────────────────────────────
