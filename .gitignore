@@ -49,3 +49,9 @@ tmp/
 *.doc
 
 */bert_cache
+
+# Python packaging artifacts
+*.egg-info/
+*.egg
+dist/
+build/
