@@ -7,7 +7,6 @@ import argparse
 import logging
 import pickle
 from pathlib import Path
-from app.ml.config import ml_settings
 from app.ml.features.pipeline import FeaturePipeline
 from app.core.config import settings
 
@@ -37,14 +36,14 @@ def main():
         "--input",
         type=str,
         help="Path to input CSV file",
-        default=str(ml_settings.csv_dir / "processed_nlp_data.csv"),
+        default=str(settings.csv_dir / "processed_nlp_data.csv"),
     )
 
     parser.add_argument(
         "--output",
         type=str,
         help="Path to output CSV file",
-        default=str(ml_settings.csv_dir / "engineered_features.csv"),
+        default=str(settings.csv_dir / "engineered_features.csv"),
     )
 
     parser.add_argument(
