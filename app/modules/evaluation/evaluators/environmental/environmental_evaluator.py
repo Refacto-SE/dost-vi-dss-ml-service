@@ -13,6 +13,7 @@ from . import (
     EnvironmentalShapExplainer,
     EnvironmentalActionItemGenerator,
 )
+from app.modules.evaluation.constants import SectionIds
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -23,7 +24,7 @@ class EnvironmentalEvaluator(BaseEvaluator):
 
     def __init__(self):
         super().__init__(
-            "550e8400-e29b-41d4-a716-446655440006",
+            SectionIds.ENVIRONMENTAL,
             "Environmental and Health Impact & Gender Sensitivity",
         )
         self._predictor = EnvironmentalPredictor()
@@ -72,6 +73,6 @@ class EnvironmentalEvaluator(BaseEvaluator):
             model_version=ModelMetadataDto(
                 model_name="environmental-rule-based",
                 version_tag="v1.0.0",
-                storage_path="N/A",
+                storage_path="N/A",  # rule-based; no trained model file
             ),
         )

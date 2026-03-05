@@ -29,7 +29,7 @@ def main():
                     logger.info(f"Successfully extracted: {filepath.name}")
                 else:
                     validation_errors = (
-                        details.getErrors() if details else ["No data extracted"]
+                        details.get_errors() if details else ["No data extracted"]
                     )
                     extractor.write_to_failed_extraction_csv(validation_errors)
                     logger.warning(

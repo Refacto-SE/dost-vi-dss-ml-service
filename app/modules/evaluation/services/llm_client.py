@@ -12,31 +12,26 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Defaults — override via .env
-_OLLAMA_BASE_URL = getattr(settings, "ollama_base_url", "http://localhost:11434")
-_OLLAMA_MODEL = getattr(settings, "ollama_model", "llama3.2")
-_OLLAMA_TIMEOUT = getattr(settings, "ollama_timeout", 120.0)
-
 
 class LLMClient:
     """Synchronous client for the Ollama REST API."""
 
     def __init__(
         self,
-        base_url: str = _OLLAMA_BASE_URL,
-        model: str = _OLLAMA_MODEL,
-        timeout: float = _OLLAMA_TIMEOUT,
+        base_url: str = "",
+        model: str = "",
+        timeout: float = 0.0,
     ):
-        self.base_url = base_url.rstrip("/")
-        self.model = model
-        self.timeout = timeout
+        self.base_url = (base_url or settings.ollama_base_url).rstrip("/")
+        self.model = model or settings.ollama_model
+        self.timeout = timeout or settings.ollama_timeout
 
     def generate(
         self,
         prompt: str,
         system_prompt: Optional[str] = None,
-        temperature: float = 0,
-        max_tokens: int = 1024,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
     ) -> Optional[str]:
         """
         Send a prompt to Ollama and return the generated text.
@@ -44,12 +39,17 @@ class LLMClient:
         Args:
             prompt: User prompt
             system_prompt: Optional system-level instruction
-            temperature: Sampling temperature
-            max_tokens: Maximum tokens to generate
+            temperature: Sampling temperature (defaults to settings.llm_temperature)
+            max_tokens: Maximum tokens to generate (defaults to settings.llm_max_tokens)
 
         Returns:
             Generated text, or None if the call fails
         """
+        if temperature is None:
+            temperature = settings.llm_temperature
+        if max_tokens is None:
+            max_tokens = settings.llm_max_tokens
+
         url = f"{self.base_url}/api/generate"
 
         payload: dict = {
@@ -83,7 +83,7 @@ class LLMClient:
     def is_available(self) -> bool:
         """Check whether the Ollama server is reachable."""
         try:
-            with httpx.Client(timeout=5.0) as client:
+            with httpx.Client(timeout=settings.llm_availability_timeout) as client:
                 resp = client.get(f"{self.base_url}/api/tags")
                 return resp.status_code == 200
         except Exception:

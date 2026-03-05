@@ -8,6 +8,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
+from app.modules.evaluation.constants import SCORE_THRESHOLDS, SectionIds
 from app.modules.evaluation.dto import AnalysisSummaryDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -150,17 +151,19 @@ class AiSummaryGenerator:
         strengths = []
 
         # Overall assessment
-        if overall_score >= 80:
+        if overall_score >= SCORE_THRESHOLDS.exceptional_quality:
             strengths.append("This project demonstrates exceptional overall quality")
-        elif overall_score >= 70:
+        elif overall_score >= SCORE_THRESHOLDS.strong_potential:
             strengths.append("The project shows strong potential across multiple areas")
-        elif overall_score >= 60:
+        elif overall_score >= SCORE_THRESHOLDS.solid_foundation:
             strengths.append(
                 "The project has a solid foundation with several strong aspects"
             )
 
-        # Identify high-scoring sections (>= 75)
-        high_performers = [s for s in sections if s.success_score >= 75]
+        # Identify high-scoring sections
+        high_performers = [
+            s for s in sections if s.success_score >= SCORE_THRESHOLDS.high_performer
+        ]
 
         for section in high_performers:
             # Use key_insights from explanation
@@ -190,16 +193,17 @@ class AiSummaryGenerator:
         areas = []
 
         # Overall assessment
-        if overall_score < 60:
+        if overall_score < SCORE_THRESHOLDS.solid_foundation:
             areas.append(
                 "The project requires significant improvements to meet success criteria"
             )
-        elif overall_score < 70:
+        elif overall_score < SCORE_THRESHOLDS.strong_potential:
             areas.append("Several aspects of the project need strengthening")
 
-        # Identify low-scoring sections (< 65)
+        # Identify low-scoring sections
         low_performers = sorted(
-            [s for s in sections if s.success_score < 65], key=lambda x: x.success_score
+            [s for s in sections if s.success_score < SCORE_THRESHOLDS.low_performer],
+            key=lambda x: x.success_score,
         )
 
         for section in low_performers:
@@ -233,11 +237,7 @@ class AiSummaryGenerator:
         """
         # Note: Market assessment is now based on Financial Capacity and overall evaluation
         financial_section = next(
-            (
-                s
-                for s in sections
-                if s.section_id == "550e8400-e29b-41d4-a716-446655440002"
-            ),
+            (s for s in sections if s.section_id == SectionIds.FINANCIAL),
             None,
         )
 
@@ -245,11 +245,11 @@ class AiSummaryGenerator:
 
         # Financial market readiness
         if financial_section:
-            if financial_section.success_score >= 75:
+            if financial_section.success_score >= SCORE_THRESHOLDS.high_performer:
                 assessment_parts.append(
                     "Financial structure indicates strong market readiness with appropriate funding balance and sound economic viability"
                 )
-            elif financial_section.success_score >= 60:
+            elif financial_section.success_score >= SCORE_THRESHOLDS.solid_foundation:
                 assessment_parts.append(
                     "Financial planning is acceptable but could be optimized for better market positioning and economic sustainability"
                 )
@@ -259,11 +259,11 @@ class AiSummaryGenerator:
                 )
 
         # Overall market outlook
-        if overall_score >= 75:
+        if overall_score >= SCORE_THRESHOLDS.high_performer:
             assessment_parts.append(
                 "Overall market outlook is positive with good potential for success"
             )
-        elif overall_score >= 60:
+        elif overall_score >= SCORE_THRESHOLDS.solid_foundation:
             assessment_parts.append(
                 "Market potential exists but depends on addressing identified gaps"
             )

@@ -4,6 +4,7 @@ Uses the trained final_decision_model to produce a meta-evaluation
 from the base model probability vectors.
 """
 
+import json
 import logging
 import pickle
 from typing import List, Tuple
@@ -11,12 +12,22 @@ from typing import List, Tuple
 import numpy as np
 
 from app.core.config import settings
+from app.modules.evaluation.constants import (
+    PROBA_MAPPING,
+    SCORE_THRESHOLDS,
+    SECTION_ID_TO_MODEL_KEY,
+    get_final_decision_model_metadata,
+)
 from app.modules.evaluation.dto import SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
 
 _MODEL_PATH = settings.trained_models_dir / "final_decision_model" / "model.pkl"
 _LABEL_ENCODER_PATH = settings.trained_models_dir / "label_encoder.pkl"
+_CONFIG_PATH = settings.trained_models_dir / "final_decision_model" / "config.json"
+_SCHEMA_PATH = (
+    settings.trained_models_dir / "final_decision_model" / "feature_schema.json"
+)
 
 _model = None
 _label_encoder = None
@@ -40,28 +51,35 @@ def _load_label_encoder():
     return _label_encoder
 
 
-# Order must match trained_models/final_decision_model/config.json → base_models
-_BASE_MODEL_ORDER = [
-    "marketing",
-    "technological",
-    "financial",
-    "management",
-    "socio_economic",
-    "organizational",
-]
+def _load_base_model_order() -> List[str]:
+    """
+    Read the base model order from ``config.json`` so it stays in sync
+    with training.  Falls back to a hardcoded list if the file is missing.
+    """
+    if _CONFIG_PATH.exists():
+        try:
+            with open(_CONFIG_PATH) as f:
+                cfg = json.load(f)
+            raw: List[str] = cfg.get("base_models", [])
+            # Normalise: strip trailing ``_aspect`` so keys match our model_key values.
+            return [m.removesuffix("_aspect") for m in raw]
+        except Exception as exc:
+            logger.warning("Could not read %s: %s — using fallback", _CONFIG_PATH, exc)
 
-# Map section_id → base_model key
-_SECTION_ID_TO_MODEL = {
-    "550e8400-e29b-41d4-a716-446655440001": "technological",
-    "550e8400-e29b-41d4-a716-446655440002": "financial",
-    "550e8400-e29b-41d4-a716-446655440003": "organizational",
-    "550e8400-e29b-41d4-a716-446655440004": "management",
-    "550e8400-e29b-41d4-a716-446655440005": "socio_economic",
-    # marketing is handled via the predictor attribute below
-}
+    return [
+        "marketing",
+        "technological",
+        "financial",
+        "management",
+        "socio_economic",
+        "organizational",
+    ]
 
-# Each base model outputs 3 class probabilities → total 18 features
-_NUM_CLASSES = 3
+
+def _load_num_classes() -> int:
+    """Read ``num_classes_per_model`` from ``feature_schema.json``."""
+    meta = get_final_decision_model_metadata()
+    return meta.num_classes
 
 
 class DecisionService:
@@ -90,17 +108,19 @@ class DecisionService:
         """
         model = _load_model()
         label_encoder = _load_label_encoder()
+        base_model_order = _load_base_model_order()
+        num_classes = _load_num_classes()
 
-        # Build the meta-feature vector (18-dim)
+        # Build the meta-feature vector
         meta_features: list[float] = []
 
-        for base_key in _BASE_MODEL_ORDER:
+        for base_key in base_model_order:
             if section_probas and base_key in section_probas:
                 proba = section_probas[base_key]
             else:
-                proba = self._approximate_proba(base_key, sections)
-            # Pad / truncate to exactly _NUM_CLASSES
-            proba = self._normalize_proba(proba)
+                proba = self._approximate_proba(base_key, sections, num_classes)
+            # Pad / truncate to exactly num_classes
+            proba = self._normalize_proba(proba, num_classes)
             meta_features.extend(proba.tolist())
 
         meta_vec = np.array(meta_features, dtype=np.float64).reshape(1, -1)
@@ -132,16 +152,18 @@ class DecisionService:
 
     @staticmethod
     def _approximate_proba(
-        base_key: str, sections: List[SectionEvaluationDto]
+        base_key: str,
+        sections: List[SectionEvaluationDto],
+        num_classes: int = 3,
     ) -> np.ndarray:
         """
-        Approximate a 3-class probability distribution from the section score.
+        Approximate a probability distribution from the section score.
 
         If the section is not found (e.g. marketing has no dedicated section_id
         mapping), returns a uniform distribution.
         """
         section = None
-        for sid, key in _SECTION_ID_TO_MODEL.items():
+        for sid, key in SECTION_ID_TO_MODEL_KEY.items():
             if key == base_key:
                 section = next((s for s in sections if s.section_id == sid), None)
                 break
@@ -155,30 +177,30 @@ class DecisionService:
             return DecisionService._score_to_proba(avg_score)
 
         if section is None:
-            return np.array([1 / _NUM_CLASSES] * _NUM_CLASSES)
+            return np.array([1 / num_classes] * num_classes)
 
         return DecisionService._score_to_proba(section.success_score)
 
     @staticmethod
     def _score_to_proba(score: float) -> np.ndarray:
-        """Convert a 0-100 score to a rough 3-class probability vector."""
-        if score >= 75:
-            return np.array([0.05, 0.15, 0.80])
-        elif score >= 50:
-            return np.array([0.10, 0.70, 0.20])
+        """Convert a 0-100 score to a rough probability vector using configured mapping."""
+        if score >= SCORE_THRESHOLDS.proba_high:
+            return np.array(PROBA_MAPPING.high)
+        elif score >= SCORE_THRESHOLDS.proba_mid:
+            return np.array(PROBA_MAPPING.mid)
         else:
-            return np.array([0.75, 0.20, 0.05])
+            return np.array(PROBA_MAPPING.low)
 
     @staticmethod
-    def _normalize_proba(proba: np.ndarray) -> np.ndarray:
-        """Ensure proba has exactly _NUM_CLASSES elements and sums to 1."""
-        if len(proba) < _NUM_CLASSES:
-            proba = np.pad(proba, (0, _NUM_CLASSES - len(proba)))
-        elif len(proba) > _NUM_CLASSES:
-            proba = proba[:_NUM_CLASSES]
+    def _normalize_proba(proba: np.ndarray, num_classes: int = 3) -> np.ndarray:
+        """Ensure proba has exactly *num_classes* elements and sums to 1."""
+        if len(proba) < num_classes:
+            proba = np.pad(proba, (0, num_classes - len(proba)))
+        elif len(proba) > num_classes:
+            proba = proba[:num_classes]
         total = proba.sum()
         if total > 0:
             proba = proba / total
         else:
-            proba = np.ones(_NUM_CLASSES) / _NUM_CLASSES
+            proba = np.ones(num_classes) / num_classes
         return proba

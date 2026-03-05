@@ -8,6 +8,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
+from app.modules.evaluation.constants import LLM_PARAMS, SCORE_THRESHOLDS
 from app.modules.evaluation.dto import ActionItemDto, RecommendationDto
 
 logger = logging.getLogger(__name__)
@@ -19,7 +20,7 @@ _SYSTEM_PROMPT = (
     '"title", "description", "impact_level" (one of "High Impact", "Medium Impact", "Low Impact"), '
     '"category" (one of "Financial", "Technical", "Team", "Market", "Operations"), '
     'and "action_items" (array of strings). '
-    "Be concise and practical. Maximum 3 recommendations."
+    f"Be concise and practical. Maximum {LLM_PARAMS.max_recommendations} recommendations."
 )
 
 
@@ -51,7 +52,7 @@ def generate_llm_recommendations(
     client = get_llm_client()
 
     # Don't call LLM if no text or score is very high
-    if not section_text or success_score >= 90:
+    if not section_text or success_score >= SCORE_THRESHOLDS.llm_skip:
         return fallback_recommendations
 
     prompt = _build_prompt(section_name, section_text, success_score, data)
@@ -83,7 +84,8 @@ def _build_prompt(
 ) -> str:
     """Build a concise prompt for the LLM."""
     # Truncate text to avoid overwhelming the model
-    truncated = section_text[:2000] if len(section_text) > 2000 else section_text
+    max_len = LLM_PARAMS.prompt_truncation_length
+    truncated = section_text[:max_len] if len(section_text) > max_len else section_text
 
     project_title = data.get("project_title", "Unknown Project")
     sector = data.get("sector", "Unknown")
@@ -117,10 +119,13 @@ def _parse_llm_response(
         valid_impacts = {"High Impact", "Medium Impact", "Low Impact"}
 
         recommendations: List[RecommendationDto] = []
-        for idx, item in enumerate(raw[:3], start=1):
+        for idx, item in enumerate(raw[: LLM_PARAMS.max_recommendations], start=1):
             action_items = [
                 ActionItemDto(description=str(ai), display_order=ai_idx)
-                for ai_idx, ai in enumerate(item.get("action_items", [])[:5], start=1)
+                for ai_idx, ai in enumerate(
+                    item.get("action_items", [])[: LLM_PARAMS.max_action_items_per_rec],
+                    start=1,
+                )
             ]
 
             category_val: str = item.get("category", default_category)

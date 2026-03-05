@@ -15,6 +15,11 @@ from . import (
     FinancialShapExplainer,
     FinancialActionItemGenerator,
 )
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_aspect_model_metadata,
+    get_bert_embedding_dim,
+)
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -24,10 +29,11 @@ class FinancialEvaluator(BaseEvaluator):
     """Evaluate financial analysis section"""
 
     def __init__(self):
-        super().__init__("550e8400-e29b-41d4-a716-446655440002", "Financial Capacity")
+        super().__init__(SectionIds.FINANCIAL, "Financial Capacity")
         self._predictor = FinancialPredictor()
         self._explainer = FinancialShapExplainer()
         self._generator = FinancialActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("financial")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -43,9 +49,10 @@ class FinancialEvaluator(BaseEvaluator):
         logger.info("Evaluating Financial Capacity section")
 
         # Use financial-specific BERT embeddings, fall back to combined
+        bert_dim = get_bert_embedding_dim()
         feature_vector: np.ndarray = data.get(
             "financial_bert_embeddings",
-            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+            data.get("bert_embeddings", np.zeros(bert_dim, dtype=np.float32)),
         )
 
         # 1. Predict
@@ -74,8 +81,8 @@ class FinancialEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="financial-aspect-adaboost",
-                version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/financial/model.pkl",
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
             ),
         )

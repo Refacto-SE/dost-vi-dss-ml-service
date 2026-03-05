@@ -15,6 +15,11 @@ from . import (
     ManagementShapExplainer,
     ManagementActionItemGenerator,
 )
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_aspect_model_metadata,
+    get_bert_embedding_dim,
+)
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -24,12 +29,11 @@ class ManagementEvaluator(BaseEvaluator):
     """Evaluate management and administrative section"""
 
     def __init__(self):
-        super().__init__(
-            "550e8400-e29b-41d4-a716-446655440004", "Management Capability"
-        )
+        super().__init__(SectionIds.MANAGEMENT, "Management Capability")
         self._predictor = ManagementPredictor()
         self._explainer = ManagementShapExplainer()
         self._generator = ManagementActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("management")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -45,9 +49,10 @@ class ManagementEvaluator(BaseEvaluator):
         logger.info("Evaluating Management Capability section")
 
         # Use management-specific BERT embeddings, fall back to combined
+        bert_dim = get_bert_embedding_dim()
         feature_vector: np.ndarray = data.get(
             "management_bert_embeddings",
-            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+            data.get("bert_embeddings", np.zeros(bert_dim, dtype=np.float32)),
         )
 
         # 1. Predict
@@ -76,8 +81,8 @@ class ManagementEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="management-aspect-classifier",
-                version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/management/model.pkl",
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
             ),
         )

@@ -7,9 +7,12 @@ from pathlib import Path
 from .nlp_pipeline import NLPPipeline
 from .spacy.utils import load_csv, save_csv
 from .spacy.config import INPUT_CSV_PATH, OUTPUT_CSV_PATH, TEXT_COLUMNS
-from .config import ENABLE_BERT
+from app.core.config import settings
+
 
 logger = logging.getLogger(__name__)
+
+ENABLE_BERT = settings.enable_bert
 
 
 def main():

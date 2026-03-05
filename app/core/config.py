@@ -107,6 +107,12 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "granite3.3"  # llama3.2
     ollama_timeout: float = 120.0
+    llm_max_tokens: int = 1024
+    llm_temperature: float = 0.0
+    llm_prompt_truncation_length: int = 2000
+    llm_max_recommendations: int = 3
+    llm_max_action_items: int = 5
+    llm_availability_timeout: float = 5.0
 
 
 @lru_cache()

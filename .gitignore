@@ -9,12 +9,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Ignore compiled model files
-*.pkl
-*.joblib
-*.h5
-*.pt
-
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
 
@@ -48,7 +42,7 @@ tmp/
 
 *.doc
 
-*/bert_cache
+
 
 # Python packaging artifacts
 *.egg-info/

@@ -8,6 +8,7 @@ from typing import Dict, Any, List
 
 import numpy as np
 
+from app.modules.evaluation.constants import get_bert_embedding_dim
 from app.modules.evaluation.dto import SectionEvaluationDto
 from app.modules.evaluation.evaluators import (
     FinancialEvaluator,
@@ -87,10 +88,11 @@ class SectionProcessor:
             1-D probability array, or None on failure.
         """
         try:
+            bert_dim = get_bert_embedding_dim()
             feature_vector: np.ndarray = extracted_details.get(
                 "marketing_bert_embeddings",
                 extracted_details.get(
-                    "bert_embeddings", np.zeros(384, dtype=np.float32)
+                    "bert_embeddings", np.zeros(bert_dim, dtype=np.float32)
                 ),
             )
             model = self._marketing_predictor.load_model()

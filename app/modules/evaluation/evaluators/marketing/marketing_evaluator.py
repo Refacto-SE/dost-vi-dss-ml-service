@@ -15,6 +15,7 @@ from . import (
     MarketingShapExplainer,
     MarketingActionItemGenerator,
 )
+from app.modules.evaluation.constants import get_aspect_model_metadata
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -24,10 +25,11 @@ class MarketingEvaluator(BaseEvaluator):
     """Evaluate marketing strategy section"""
 
     def __init__(self):
-        # super().__init__("550e8400-e29b-41d4-a716-446655440007", "Market Potential")
+        # super().__init__(SectionIds.MARKETING, "Market Potential")
         self._predictor = MarketingPredictor()
         self._explainer = MarketingShapExplainer()
         self._generator = MarketingActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("marketing")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -41,11 +43,12 @@ class MarketingEvaluator(BaseEvaluator):
             SectionEvaluationDto with marketing analysis results.
         """
         logger.info("Evaluating Market Potential section")
+        org_dim = self._model_meta.feature_dimension or 8
 
         # Use marketing-specific BERT embeddings, fall back to combined
         feature_vector: np.ndarray = data.get(
             "marketing_bert_embeddings",
-            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+            data.get("bert_embeddings", np.zeros(org_dim, dtype=np.float32)),
         )
 
         # 1. Predict

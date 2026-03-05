@@ -76,6 +76,6 @@ class BaseEvaluator(ABC):
             model_version=ModelMetadataDto(
                 model_name="rule-based-evaluator",
                 version_tag="v1.0.0",
-                storage_path="N/A",
+                storage_path="N/A",  # rule-based; no trained model file
             ),
         )

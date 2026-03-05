@@ -10,6 +10,7 @@ from typing import Any, Dict
 import numpy as np
 
 from app.ml.nlp.bert.embeddings import BERTEmbeddingService
+from app.modules.evaluation.constants import ASPECT_FIELDS, set_bert_embedding_dim
 
 logger = logging.getLogger(__name__)
 
@@ -22,20 +23,11 @@ def _get_bert_service() -> BERTEmbeddingService:
     if _bert_service is None:
         logger.info("Loading BERT embedding service for inference…")
         _bert_service = BERTEmbeddingService()
+        set_bert_embedding_dim(_bert_service.embedding_dimension)
         logger.info(
             "BERT embedding service ready (dim=%d)", _bert_service.embedding_dimension
         )
     return _bert_service
-
-
-# The five aspect text fields and their corresponding embedding keys
-_ASPECT_FIELDS = [
-    ("marketing_aspect", "marketing_bert_embeddings"),
-    ("technological_aspect", "technological_bert_embeddings"),
-    ("financial_aspect", "financial_bert_embeddings"),
-    ("management_aspect", "management_bert_embeddings"),
-    ("socio_economic_aspect", "socio_economic_bert_embeddings"),
-]
 
 
 class BERTFeatureExtractor:
@@ -60,7 +52,7 @@ class BERTFeatureExtractor:
 
         all_embeddings: list[np.ndarray] = []
 
-        for text_key, emb_key in _ASPECT_FIELDS:
+        for text_key, emb_key in ASPECT_FIELDS:
             text: str = extracted_details.get(text_key) or ""
             if text.strip():
                 embedding: np.ndarray = service.generate_embeddings(text)
@@ -76,7 +68,7 @@ class BERTFeatureExtractor:
 
         logger.info(
             "BERT embeddings generated for %d aspects (dim=%d)",
-            len(_ASPECT_FIELDS),
+            len(ASPECT_FIELDS),
             dim,
         )
         return extracted_details

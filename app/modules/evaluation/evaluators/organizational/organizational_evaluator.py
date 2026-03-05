@@ -15,6 +15,10 @@ from . import (
     OrganizationalShapExplainer,
     OrganizationalActionItemGenerator,
 )
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_organizational_model_metadata,
+)
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -24,12 +28,11 @@ class OrganizationalEvaluator(BaseEvaluator):
     """Evaluate organizational capacity section"""
 
     def __init__(self):
-        super().__init__(
-            "550e8400-e29b-41d4-a716-446655440003", "Organizational Readiness"
-        )
+        super().__init__(SectionIds.ORGANIZATIONAL, "Organizational Readiness")
         self._predictor = OrganizationalPredictor()
         self._explainer = OrganizationalShapExplainer()
         self._generator = OrganizationalActionItemGenerator()
+        self._model_meta = get_organizational_model_metadata()
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -46,8 +49,9 @@ class OrganizationalEvaluator(BaseEvaluator):
         """
         logger.info("Evaluating Organizational Readiness section")
 
+        org_dim = self._model_meta.feature_dimension or 8
         feature_vector: np.ndarray = data.get(
-            "org_feature_vector", np.zeros(8, dtype=np.float32)
+            "org_feature_vector", np.zeros(org_dim, dtype=np.float32)
         )
 
         # 1. Predict
@@ -76,8 +80,8 @@ class OrganizationalEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="organizational-random-forest",
-                version_tag="v1.0.0",
-                storage_path="trained_models/organizational_model/model.pkl",
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
             ),
         )

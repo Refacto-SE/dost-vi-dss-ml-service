@@ -15,6 +15,11 @@ from . import (
     SocioEconomicShapExplainer,
     SocioEconomicActionItemGenerator,
 )
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_aspect_model_metadata,
+    get_bert_embedding_dim,
+)
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -24,12 +29,11 @@ class SocioEconomicEvaluator(BaseEvaluator):
     """Evaluate socio-economic impact section"""
 
     def __init__(self):
-        super().__init__(
-            "550e8400-e29b-41d4-a716-446655440005", "Socio-Economic Impact"
-        )
+        super().__init__(SectionIds.SOCIO_ECONOMIC, "Socio-Economic Impact")
         self._predictor = SocioEconomicPredictor()
         self._explainer = SocioEconomicShapExplainer()
         self._generator = SocioEconomicActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("socio_economic")
 
     def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
@@ -45,9 +49,10 @@ class SocioEconomicEvaluator(BaseEvaluator):
         logger.info("Evaluating Socio-Economic Impact section")
 
         # Use socio_economic-specific BERT embeddings, fall back to combined
+        bert_dim = get_bert_embedding_dim()
         feature_vector: np.ndarray = data.get(
             "socio_economic_bert_embeddings",
-            data.get("bert_embeddings", np.zeros(384, dtype=np.float32)),
+            data.get("bert_embeddings", np.zeros(bert_dim, dtype=np.float32)),
         )
 
         # 1. Predict
@@ -76,8 +81,8 @@ class SocioEconomicEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="socioeconomic-aspect-classifier",
-                version_tag="v1.0.0",
-                storage_path="trained_models/aspect_models/socio_economic/model.pkl",
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
             ),
         )
