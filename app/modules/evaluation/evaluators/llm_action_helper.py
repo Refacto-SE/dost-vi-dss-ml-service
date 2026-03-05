@@ -24,7 +24,7 @@ _SYSTEM_PROMPT = (
 )
 
 
-def generate_llm_recommendations(
+async def generate_llm_recommendations(
     section_name: str,
     section_text: str,
     success_score: float,
@@ -58,7 +58,7 @@ def generate_llm_recommendations(
     prompt = _build_prompt(section_name, section_text, success_score, data)
 
     try:
-        response = client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
+        response = await client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
         if response:
             parsed = _parse_llm_response(response, category)
             if parsed:

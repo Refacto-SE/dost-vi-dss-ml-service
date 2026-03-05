@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    """Synchronous client for the Ollama REST API."""
+    """Async client for the Ollama REST API."""
 
     def __init__(
         self,
@@ -26,7 +26,7 @@ class LLMClient:
         self.model = model or settings.ollama_model
         self.timeout = timeout or settings.ollama_timeout
 
-    def generate(
+    async def generate(
         self,
         prompt: str,
         system_prompt: Optional[str] = None,
@@ -65,8 +65,8 @@ class LLMClient:
             payload["system"] = system_prompt
 
         try:
-            with httpx.Client(timeout=self.timeout) as client:
-                response = client.post(url, json=payload)
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                response = await client.post(url, json=payload)
                 response.raise_for_status()
                 data = response.json()
                 return data.get("response", "").strip()
@@ -80,11 +80,13 @@ class LLMClient:
             logger.warning("Ollama generation failed: %s", e)
             return None
 
-    def is_available(self) -> bool:
+    async def is_available(self) -> bool:
         """Check whether the Ollama server is reachable."""
         try:
-            with httpx.Client(timeout=settings.llm_availability_timeout) as client:
-                resp = client.get(f"{self.base_url}/api/tags")
+            async with httpx.AsyncClient(
+                timeout=settings.llm_availability_timeout
+            ) as client:
+                resp = await client.get(f"{self.base_url}/api/tags")
                 return resp.status_code == 200
         except Exception:
             return False

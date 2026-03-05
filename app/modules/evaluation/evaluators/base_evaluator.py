@@ -29,7 +29,7 @@ class BaseEvaluator(ABC):
         self.section_name: SectionName = section_name
 
     @abstractmethod
-    def evaluate(self, data: Dict[str, str]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, str]) -> SectionEvaluationDto:
         """
         Evaluate a section and return results
 

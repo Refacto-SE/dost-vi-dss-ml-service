@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class FinancialActionItemGenerator:
     """Generates financial recommendations from extracted project data."""
 
-    def generate(
+    async def generate(
         self, data: Dict[str, Any], success_score: float
     ) -> List[RecommendationDto]:
         """
@@ -35,7 +35,7 @@ class FinancialActionItemGenerator:
         """
         rule_based = self._generate_rule_based(data, success_score)
 
-        return generate_llm_recommendations(
+        return await generate_llm_recommendations(
             section_name="Financial Capacity",
             section_text=data.get("financial_aspect", ""),
             success_score=success_score,

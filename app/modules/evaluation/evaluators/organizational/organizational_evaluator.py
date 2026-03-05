@@ -34,7 +34,7 @@ class OrganizationalEvaluator(BaseEvaluator):
         self._generator = OrganizationalActionItemGenerator()
         self._model_meta = get_organizational_model_metadata()
 
-    def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
         Evaluate organizational capacity of the proponent.
 
@@ -49,7 +49,7 @@ class OrganizationalEvaluator(BaseEvaluator):
         """
         logger.info("Evaluating Organizational Readiness section")
 
-        org_dim = self._model_meta.feature_dimension or 8
+        org_dim = self._model_meta.feature_dimension or 384
         feature_vector: np.ndarray = data.get(
             "org_feature_vector", np.zeros(org_dim, dtype=np.float32)
         )
@@ -64,7 +64,7 @@ class OrganizationalEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = self._generator.generate(data, success_score)
+        recommendations = await self._generator.generate(data, success_score)
 
         logger.info(
             "Organizational evaluation completed: score=%.1f, confidence=%.1f",

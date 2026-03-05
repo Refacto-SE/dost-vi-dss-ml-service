@@ -35,7 +35,7 @@ class SocioEconomicEvaluator(BaseEvaluator):
         self._generator = SocioEconomicActionItemGenerator()
         self._model_meta = get_aspect_model_metadata("socio_economic")
 
-    def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
         Evaluate socio-economic aspects of the project.
 
@@ -65,7 +65,7 @@ class SocioEconomicEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = self._generator.generate(data, success_score)
+        recommendations = await self._generator.generate(data, success_score)
 
         logger.info(
             "Socio-economic evaluation completed: score=%.1f, confidence=%.1f",

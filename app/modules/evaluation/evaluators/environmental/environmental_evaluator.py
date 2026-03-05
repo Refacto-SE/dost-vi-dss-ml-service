@@ -31,7 +31,7 @@ class EnvironmentalEvaluator(BaseEvaluator):
         self._explainer = EnvironmentalShapExplainer()
         self._generator = EnvironmentalActionItemGenerator()
 
-    def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
         Evaluate environmental and health impact & gender sensitivity aspects.
 
@@ -55,7 +55,7 @@ class EnvironmentalEvaluator(BaseEvaluator):
         explanation = self._explainer.explain(success_score=success_score)
 
         # 3. Generate action items / recommendations
-        recommendations = self._generator.generate(data, success_score)
+        recommendations = await self._generator.generate(data, success_score)
 
         logger.info(
             "Environmental evaluation completed: score=%.1f, confidence=%.1f",

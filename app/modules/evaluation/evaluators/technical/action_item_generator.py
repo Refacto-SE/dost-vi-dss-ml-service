@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class TechnicalActionItemGenerator:
     """Generates technical recommendations from extracted project data."""
 
-    def generate(
+    async def generate(
         self, data: Dict[str, Any], success_score: float
     ) -> List[RecommendationDto]:
         """
@@ -35,7 +35,7 @@ class TechnicalActionItemGenerator:
         """
         rule_based = self._generate_rule_based(data, success_score)
 
-        return generate_llm_recommendations(
+        return await generate_llm_recommendations(
             section_name="Technical Readiness",
             section_text=data.get("technological_aspect", ""),
             success_score=success_score,

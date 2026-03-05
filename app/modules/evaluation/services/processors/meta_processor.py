@@ -39,7 +39,7 @@ class MetaProcessor:
         logger.info("Calculating overall score")
         return self.score_calculator.calculate_with_default_weights(sections)
 
-    def generate_ai_summary(
+    async def generate_ai_summary(
         self, sections: List[SectionEvaluationDto], overall_score: float
     ) -> AnalysisSummaryDto:
         """
@@ -53,7 +53,7 @@ class MetaProcessor:
             AnalysisSummaryDto with AI-generated summary
         """
         logger.info("Generating AI summary")
-        return self.ai_summary_generator.generate(sections, overall_score)
+        return await self.ai_summary_generator.generate(sections, overall_score)
 
     def calculate_overall_confidence(
         self, sections: List[SectionEvaluationDto]

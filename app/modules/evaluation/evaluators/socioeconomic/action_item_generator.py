@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class SocioEconomicActionItemGenerator:
     """Generates socio-economic recommendations from extracted project data."""
 
-    def generate(
+    async def generate(
         self, data: Dict[str, Any], success_score: float
     ) -> List[RecommendationDto]:
         """
@@ -35,7 +35,7 @@ class SocioEconomicActionItemGenerator:
         """
         rule_based = self._generate_rule_based(data, success_score)
 
-        return generate_llm_recommendations(
+        return await generate_llm_recommendations(
             section_name="Socio-Economic Impact",
             section_text=data.get("socio_economic_aspect", ""),
             success_score=success_score,

@@ -27,7 +27,7 @@ _SYSTEM_PROMPT = (
 class AiSummaryGenerator:
     """Generate AI analysis summaries from evaluation results."""
 
-    def generate(
+    async def generate(
         self, sections: List[SectionEvaluationDto], overall_score: float
     ) -> AnalysisSummaryDto:
         """
@@ -42,7 +42,7 @@ class AiSummaryGenerator:
         Returns:
             AnalysisSummaryDto with strengths, areas for attention, and market assessment.
         """
-        llm_result = self._generate_llm_summary(sections, overall_score)
+        llm_result = await self._generate_llm_summary(sections, overall_score)
         if llm_result:
             return llm_result
 
@@ -56,7 +56,7 @@ class AiSummaryGenerator:
 
     # ── LLM generation ──────────────────────────────────────────────────────
 
-    def _generate_llm_summary(
+    async def _generate_llm_summary(
         self, sections: List[SectionEvaluationDto], overall_score: float
     ) -> Optional[AnalysisSummaryDto]:
         """
@@ -75,7 +75,9 @@ class AiSummaryGenerator:
         prompt = self._build_prompt(sections, overall_score)
 
         try:
-            response = client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
+            response = await client.generate(
+                prompt=prompt, system_prompt=_SYSTEM_PROMPT
+            )
             if response:
                 parsed = self._parse_llm_response(response)
                 if parsed:

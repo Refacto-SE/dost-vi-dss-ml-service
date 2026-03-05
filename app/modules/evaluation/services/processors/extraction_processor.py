@@ -120,7 +120,7 @@ class ExtractionProcessor:
             ProponentDto with proponent information
         """
         logger.info("Creating ProponentDto from extracted details")
-        logger.info(extracted_details.get("proponent_name"))
+
         return ProponentDto(
             name=extracted_details.get("proponent_name") or "Unknown Organization",
             address=extracted_details.get("proponent_address") or "Address not found",

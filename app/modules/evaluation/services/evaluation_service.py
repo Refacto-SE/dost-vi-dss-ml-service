@@ -79,7 +79,7 @@ class EvaluationService:
             metadata = self.extraction_processor.extract_metadata(extracted_details)
 
             # Step 5: Evaluate sections
-            sections = self.section_processor.evaluate_sections(extracted_details)
+            sections = await self.section_processor.evaluate_sections(extracted_details)
 
             # Step 5b: Get marketing probabilities for decision model
             marketing_probas = self.section_processor.get_marketing_probas(
@@ -111,7 +111,7 @@ class EvaluationService:
                 status_label = self.meta_processor.determine_status_label(overall_score)
 
             # Step 7: Generate AI analysis summary
-            ai_summary = self.meta_processor.generate_ai_summary(
+            ai_summary = await self.meta_processor.generate_ai_summary(
                 sections, overall_score
             )
 
@@ -131,7 +131,6 @@ class EvaluationService:
             )
 
             logger.info("Project evaluation completed successfully")
-            print(f"Evaluation results - Proponent: {proponent}, Project: {metadata}")
 
             return {
                 "proponent": proponent,

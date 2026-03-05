@@ -35,7 +35,7 @@ class TechnicalEvaluator(BaseEvaluator):
         self._generator = TechnicalActionItemGenerator()
         self._model_meta = get_aspect_model_metadata("technological")
 
-    def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
         """
         Evaluate technical approach and feasibility.
 
@@ -65,7 +65,7 @@ class TechnicalEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = self._generator.generate(data, success_score)
+        recommendations = await self._generator.generate(data, success_score)
 
         logger.info(
             "Technical evaluation completed: score=%.1f, confidence=%.1f",

@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class OrganizationalActionItemGenerator:
     """Generates organizational recommendations from extracted project data."""
 
-    def generate(
+    async def generate(
         self, data: Dict[str, Any], success_score: float
     ) -> List[RecommendationDto]:
         """
@@ -37,7 +37,7 @@ class OrganizationalActionItemGenerator:
 
         # For organizational, use management_aspect text as context
         section_text = data.get("management_aspect", "")
-        return generate_llm_recommendations(
+        return await generate_llm_recommendations(
             section_name="Organizational Readiness",
             section_text=section_text,
             success_score=success_score,

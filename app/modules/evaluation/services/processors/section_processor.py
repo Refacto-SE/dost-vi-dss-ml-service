@@ -35,7 +35,7 @@ class SectionProcessor:
         self.environmental_evaluator = EnvironmentalEvaluator()
         self._marketing_predictor = MarketingPredictor()
 
-    def evaluate_sections(
+    async def evaluate_sections(
         self, extracted_details: Dict[str, Any]
     ) -> List[SectionEvaluationDto]:
         """
@@ -63,7 +63,7 @@ class SectionProcessor:
         # Execute all evaluations
         for name, evaluator in evaluators:
             try:
-                evaluation = evaluator.evaluate(extracted_details)
+                evaluation = await evaluator.evaluate(extracted_details)
                 sections.append(evaluation)
                 logger.info(f"{name} evaluation completed")
             except Exception as e:

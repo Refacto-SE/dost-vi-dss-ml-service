@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 class EnvironmentalActionItemGenerator:
     """Generates environmental and social recommendations from extracted project data."""
 
-    def generate(
+    async def generate(
         self, data: Dict[str, Any], success_score: float
     ) -> List[RecommendationDto]:
         """
@@ -48,7 +48,7 @@ class EnvironmentalActionItemGenerator:
             )
         )
 
-        return generate_llm_recommendations(
+        return await generate_llm_recommendations(
             section_name="Environmental and Health Impact & Gender Sensitivity",
             section_text=env_text,
             success_score=success_score,
