@@ -19,7 +19,7 @@ class ModelConfig:
     random_state: int = 42
     test_size: float = 0.2
     cv_folds: int = 5
-    scoring: str = "accuracy"
+    scoring: str = "f1_weighted"
     n_jobs: int = -1  # Use all available cores
     verbose: int = 1
 
