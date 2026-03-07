@@ -144,17 +144,50 @@ class DocumentExtractor:
             logger.error(f"Extraction failed for {self.filename}: {e}", exc_info=True)
             return None
 
-    def _get_page_text(self, page_index: int) -> str:
-        """Get text from a specific page"""
+    def _get_page_text_ocr(self, page_index: int) -> str:
+        """Extract text from a specific page using Tesseract OCR as fallback."""
+        logger.debug(f"Running OCR on page {page_index} of {self.filename}")
         page = self.doc.load_page(page_index)
-        return str(page.get_text("text")).lower()
+        tp = page.get_textpage_ocr(language="eng", dpi=300, full=True)
+        return str(page.get_text("text", textpage=tp))
 
-    def _get_all_text(self, starting_page_index: int) -> str:
-        """Get the remaining text from starting page to end of document."""
+    def _get_all_text_ocr(self, starting_page_index: int) -> str:
+        """Extract text from all pages starting at index using OCR as fallback."""
+        logger.debug(f"Running OCR from page {starting_page_index} of {self.filename}")
         all_text = []
         for page_num in range(starting_page_index, len(self.doc)):
             page = self.doc.load_page(page_num)
-            all_text.append(page.get_text("text"))
+            tp = page.get_textpage_ocr(language="eng", dpi=300, full=True)
+            all_text.append(str(page.get_text("text", textpage=tp)))
+        return "".join(all_text)
+
+    def _get_page_text(self, page_index: int) -> str:
+        """Get text from a specific page, falling back to OCR if unparseable."""
+        page = self.doc.load_page(page_index)
+        text = str(page.get_text("text"))
+        if not text.strip():
+            logger.info(
+                f"Page {page_index} of '{self.filename}' has little/no selectable "
+                "text — falling back to OCR."
+            )
+            text = self._get_page_text_ocr(page_index)
+        return text.lower()
+
+    def _get_all_text(self, starting_page_index: int) -> str:
+        """Get the remaining text from starting page to end of document,
+        falling back to OCR per page when text is unparseable."""
+        all_text = []
+        for page_num in range(starting_page_index, len(self.doc)):
+            page = self.doc.load_page(page_num)
+            text = str(page.get_text("text"))
+            if not text.strip():
+                logger.info(
+                    f"Page {page_num} of '{self.filename}' has little/no selectable "
+                    "text — falling back to OCR."
+                )
+                tp = page.get_textpage_ocr(language="eng", dpi=300, full=True)
+                text = str(page.get_text("text", textpage=tp))
+            all_text.append(text)
         return "".join(all_text).lower()
 
     def close(self) -> None:
