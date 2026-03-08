@@ -6,6 +6,7 @@ Extracts proponent/organization name from proposal documents
 import re
 import logging
 from typing import Optional
+from titlecase import titlecase
 from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,7 @@ class ProponentNameExtractor(BaseExtractor[Optional[str]]):
                 name = match.group(1).strip()
                 # Basic validation - should be reasonable length
                 if 2 < len(name) < 200:
+                    name = titlecase(name)
                     logger.info(f"Extracted proponent name: {name}")
                     return name
 

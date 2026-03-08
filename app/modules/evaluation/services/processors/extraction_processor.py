@@ -66,7 +66,7 @@ class ExtractionProcessor:
             with DocumentExtractor(temp_path, filename) as extractor:
                 details = extractor.extract_project_details()
 
-                if details:
+                if details and details.is_valid:
                     logger.info(
                         f"Successfully extracted all project details from {filename}"
                     )
@@ -90,6 +90,10 @@ class ExtractionProcessor:
                         )
 
                     return extracted
+                elif details and not details.is_valid:
+                    errors = details.get_errors()
+                    logger.warning(f"Document '{filename}' is invalid: {errors}")
+                    return None
                 else:
                     logger.warning(f"Could not extract valid details from {filename}")
                     return None
@@ -145,29 +149,14 @@ class ExtractionProcessor:
                     management,
                 ) = extractor.extract_aspects()
 
-            from app.ml.data.extraction.schemas.project import ProjectDetails
-
-            details = ProjectDetails(
-                # Only aspects are populated; everything else is None
-                marketing_aspect=marketing,
-                technological_aspect=technological,
-                financial_aspect=financial,
-                socio_economic_aspect=socio_economic,
-                management_aspect=management,
-                profit_status=None,
-                organization_type=None,
-                enterprise_type=None,
-                sector=None,
-                years_operated=None,
-                total_workers=None,
-                ifund=None,
-                total_project_cost=None,
-                proponent_equity=None,
-                filename=filename,
-            )
-
             logger.info(f"Aspect-only extraction completed for '{filename}'")
-            return details.to_dict()
+            return {
+                "marketing_aspect": marketing,
+                "technological_aspect": technological,
+                "financial_aspect": financial,
+                "socio_economic_aspect": socio_economic,
+                "management_aspect": management,
+            }
 
         except Exception as e:
             logger.error(
