@@ -15,8 +15,27 @@ class SectorExtractor(BaseExtractor[str | None]):
     """Extract business activity sector from checkmark-based choices.
 
     Handles the "Business Activity/ies" section of the proposal form:
+        - Crop & Animal
+        - Forestry
+        - Fishing & Aqua
         - Food Processing
+        - Beverage
+        - Textile
+        - Wearing Apparel
+        - Leather
+        - Wood Products
+        - Paper Products
+        - Chemicals
+        - Pharmaceuticals
+        - Rubber & Plastics
+        - Non-metallic Minerals
+        - Fabricated Metals
+        - Machinery & Equip.
+        - Transport Equip
         - Furniture
+        - ICT
+        - Other Industries
+        # Legacy sectors (kept for backward compatibility)
         - Metals & Engineering
         - Agriculture/Marine/Aquaculture
         - Gifts, decors, handicraft
@@ -25,8 +44,31 @@ class SectorExtractor(BaseExtractor[str | None]):
 
     # Pattern: checkmark followed by sector name (allowing for OCR errors)
     SECTOR_PATTERNS: list[tuple[str, str]] = [
+        # --- New sectors ---
+        (rf"{CHECKMARK_REGEX}\s*crop\w*\s*[&and]*\s*animal", "crop & animal"),
+        (rf"{CHECKMARK_REGEX}\s*forestry\b", "forestry"),
+        (rf"{CHECKMARK_REGEX}\s*fish\w*\s*[&and]*\s*aqua\w*", "fishing & aqua"),
         (rf"{CHECKMARK_REGEX}\s*food\s*(?:processing)?", "food processing"),
+        (rf"{CHECKMARK_REGEX}\s*beverage\w*\b", "beverage"),
+        (rf"{CHECKMARK_REGEX}\s*textile\w*\b", "textile"),
+        (rf"{CHECKMARK_REGEX}\s*wearing\s*apparel\b", "wearing apparel"),
+        (rf"{CHECKMARK_REGEX}\s*leather\b", "leather"),
+        (rf"{CHECKMARK_REGEX}\s*wood\s*products?\b", "wood products"),
+        (rf"{CHECKMARK_REGEX}\s*paper\s*products?\b", "paper products"),
+        (rf"{CHECKMARK_REGEX}\s*chemicals?\b", "chemicals"),
+        (rf"{CHECKMARK_REGEX}\s*pharmaceuticals?\b", "pharmaceuticals"),
+        (rf"{CHECKMARK_REGEX}\s*rubber\s*[&and]*\s*plastics?\b", "rubber & plastics"),
+        (
+            rf"{CHECKMARK_REGEX}\s*non[- ]?metallic\s*minerals?\b",
+            "non-metallic minerals",
+        ),
+        (rf"{CHECKMARK_REGEX}\s*fabricated\s*metals?\b", "fabricated metals"),
+        (rf"{CHECKMARK_REGEX}\s*machin\w*\s*[&and]*\s*equip\w*", "machinery & equip."),
+        (rf"{CHECKMARK_REGEX}\s*transport\s*equip\w*\b", "transport equip"),
         (rf"{CHECKMARK_REGEX}\s*furnitur\w{{0,2}}\b", "furniture"),
+        (rf"{CHECKMARK_REGEX}\s*ict\b", "ict"),
+        (rf"{CHECKMARK_REGEX}\s*other\s*industries\b", "other industries"),
+        # --- Legacy sectors (kept for backward compatibility) ---
         (rf"{CHECKMARK_REGEX}\s*metals?\s*[&and]*\s*engineer", "metals & engineering"),
         (
             rf"{CHECKMARK_REGEX}\s*agricultur\w{{0,2}}(?:[/,\s]*marin\w{{0,2}})?(?:[/,\s]*aquacultur\w{{0,2}})?",
