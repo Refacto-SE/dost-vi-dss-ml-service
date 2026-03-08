@@ -71,6 +71,10 @@ class Settings(BaseSettings):
         """Directory for raw data files."""
         return self.data_root_dir / "raw" / self.test_data_subdir
 
+    # ── Extraction / OCR ────────────────────────────────────────────────
+    ocr_force_all_pages: bool = False
+    ocr_min_text_length: int = 50
+
     # ── NLP Pipeline Flags ───────────────────────────────────────────────
     enable_spacy: bool = False
     enable_bert: bool = True

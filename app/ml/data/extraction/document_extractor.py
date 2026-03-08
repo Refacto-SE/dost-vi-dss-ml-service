@@ -144,6 +144,13 @@ class DocumentExtractor:
             logger.error(f"Extraction failed for {self.filename}: {e}", exc_info=True)
             return None
 
+    def _needs_ocr(self, text: str) -> bool:
+        """Return True if the page text should be replaced with OCR output."""
+        return (
+            settings.ocr_force_all_pages
+            or len(text.strip()) < settings.ocr_min_text_length
+        )
+
     def _get_page_text_ocr(self, page_index: int) -> str:
         """Extract text from a specific page using Tesseract OCR as fallback."""
         logger.debug(f"Running OCR on page {page_index} of {self.filename}")
@@ -165,7 +172,7 @@ class DocumentExtractor:
         """Get text from a specific page, falling back to OCR if unparseable."""
         page = self.doc.load_page(page_index)
         text = str(page.get_text("text"))
-        if not text.strip():
+        if self._needs_ocr(text):
             logger.info(
                 f"Page {page_index} of '{self.filename}' has little/no selectable "
                 "text — falling back to OCR."
@@ -180,7 +187,7 @@ class DocumentExtractor:
         for page_num in range(starting_page_index, len(self.doc)):
             page = self.doc.load_page(page_num)
             text = str(page.get_text("text"))
-            if not text.strip():
+            if self._needs_ocr(text):
                 logger.info(
                     f"Page {page_num} of '{self.filename}' has little/no selectable "
                     "text — falling back to OCR."
