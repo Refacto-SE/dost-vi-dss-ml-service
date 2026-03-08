@@ -123,7 +123,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 90.0
+    llm_skip: float = 101  # test: all recommendations
 
 
 SCORE_THRESHOLDS = ScoreThresholds()
@@ -180,9 +180,9 @@ TEXT_LENGTH_THRESHOLDS = TextLengthThresholds()
 
 @dataclass(frozen=True)
 class LLMParams:
-    """Tuneable LLM generation parameters (moved from hardcoded values)."""
+    """Tuneable LLM generation parameters."""
 
-    max_tokens: int = 1024
+    max_tokens: int = 2048
     temperature: float = 0.0
     prompt_truncation_length: int = 2000
     max_recommendations: int = 3

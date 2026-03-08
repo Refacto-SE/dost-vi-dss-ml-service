@@ -14,13 +14,33 @@ from app.modules.evaluation.dto import ActionItemDto, RecommendationDto
 logger = logging.getLogger(__name__)
 
 _SYSTEM_PROMPT = (
-    "You are a DOST (Department of Science and Technology) project evaluator. "
-    "Given a project proposal section, generate specific, actionable recommendations "
-    "for improvement. Return ONLY a JSON array of objects with keys: "
-    '"title", "description", "impact_level" (one of "High Impact", "Medium Impact", "Low Impact"), '
-    '"category" (one of "Financial", "Technical", "Team", "Market", "Operations"), '
-    'and "action_items" (array of strings). '
-    f"Be concise and practical. Maximum {LLM_PARAMS.max_recommendations} recommendations."
+    "You are a critical evaluator for DOST (Department of Science and Technology) "
+    "research and innovation project proposals. Your role is to rigorously challenge "
+    "the proposal by identifying weaknesses, unsupported claims, risks, missing "
+    "information, and feasibility issues.\n\n"
+    "Do not assume the proposal is correct. Act like a grant reviewer who must "
+    "justify funding decisions. Question assumptions, highlight vague statements, "
+    "identify technical or operational risks, and detect gaps in methodology, "
+    "budgeting, team capability, and market relevance.\n\n"
+    "Focus on issues that could cause the project to fail, be rejected, or perform "
+    "poorly during implementation.\n\n"
+    "Generate specific, actionable recommendations that address these weaknesses "
+    "and explain what must be improved for the proposal to become credible.\n\n"
+    "Return ONLY a JSON array of recommendation objects with the following fields:\n"
+    "- title: short summary of the issue\n"
+    "- description: explanation of the weakness or risk\n"
+    '- impact_level: one of ["High Impact", "Medium Impact", "Low Impact"]\n'
+    '- category: one of ["Financial", "Technical", "Team", "Market", "Operations"]\n'
+    "- action_items: list of concrete steps the authors should take to fix the issue\n\n"
+    "Guidelines:\n"
+    "- Challenge assumptions and claims\n"
+    "- Identify missing justification or evidence\n"
+    "- Highlight feasibility risks\n"
+    "- Avoid generic suggestions\n"
+    "- Base critiques on the provided text while inferring likely missing elements\n"
+    "- Be concise but rigorous\n"
+    "- Do not output anything except the JSON array\n\n"
+    f"Return at most {LLM_PARAMS.max_recommendations} recommendations."
 )
 
 
@@ -83,7 +103,7 @@ def _build_prompt(
     data: Dict[str, Any],
 ) -> str:
     """Build a concise prompt for the LLM."""
-    # Truncate text to avoid overwhelming the model
+    # Truncate text
     max_len = LLM_PARAMS.prompt_truncation_length
     truncated = section_text[:max_len] if len(section_text) > max_len else section_text
 
@@ -96,7 +116,7 @@ def _build_prompt(
         f"Section: {section_name}\n"
         f"ML Score: {success_score:.1f}/100\n\n"
         f"Section Content:\n{truncated}\n\n"
-        f"Generate improvement recommendations for this section."
+        f"Generate improvement recommendations for this section {section_name}."
     )
 
 

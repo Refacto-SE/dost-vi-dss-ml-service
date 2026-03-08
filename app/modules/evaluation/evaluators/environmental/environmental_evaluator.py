@@ -19,6 +19,7 @@ from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 logger = logging.getLogger(__name__)
 
 
+# work in progress
 class EnvironmentalEvaluator(BaseEvaluator):
     """Evaluate environmental and health impact & gender sensitivity section"""
 

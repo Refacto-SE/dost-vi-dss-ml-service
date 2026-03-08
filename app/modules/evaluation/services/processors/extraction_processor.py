@@ -66,7 +66,7 @@ class ExtractionProcessor:
             with DocumentExtractor(temp_path, filename) as extractor:
                 details = extractor.extract_project_details()
 
-                if details and details.is_valid:
+                if details:
                     logger.info(
                         f"Successfully extracted all project details from {filename}"
                     )

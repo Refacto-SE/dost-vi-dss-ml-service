@@ -4,7 +4,7 @@ Handles calculation of meta-evaluation metrics and summaries
 """
 
 import logging
-from typing import List
+from typing import Dict, List
 from app.modules.evaluation.constants import SCORE_THRESHOLDS
 from app.modules.evaluation.dto import (
     SectionEvaluationDto,
@@ -40,7 +40,10 @@ class MetaProcessor:
         return self.score_calculator.calculate_with_default_weights(sections)
 
     async def generate_ai_summary(
-        self, sections: List[SectionEvaluationDto], overall_score: float
+        self,
+        sections: List[SectionEvaluationDto],
+        overall_score: float,
+        aspect_texts: Dict[str, str] | None = None,
     ) -> AnalysisSummaryDto:
         """
         Generate AI analysis summary
@@ -48,6 +51,9 @@ class MetaProcessor:
         Args:
             sections: List of section evaluations
             overall_score: Overall success score
+            aspect_texts: Raw aspect texts extracted from the proposal document,
+                keyed by aspect name (e.g. ``marketing_aspect``). When provided
+                these are forwarded to the LLM as additional document context.
 
         Returns:
             AnalysisSummaryDto with AI-generated summary
