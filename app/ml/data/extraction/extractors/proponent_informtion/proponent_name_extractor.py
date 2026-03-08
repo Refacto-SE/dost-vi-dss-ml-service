@@ -6,7 +6,14 @@ Extracts proponent/organization name from proposal documents
 import re
 import logging
 from typing import Optional
+<<<<<<< HEAD
 from titlecase import titlecase
+=======
+<<<<<<<< HEAD:app/ml/data/extraction/extractors/proponent_name_extractor.py
+from titlecase import titlecase
+========
+>>>>>>>> c7f2507 (feat: ml models and local llm (#19)):app/ml/data/extraction/extractors/proponent_informtion/proponent_name_extractor.py
+>>>>>>> c7f2507 (feat: ml models and local llm (#19))
 from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
