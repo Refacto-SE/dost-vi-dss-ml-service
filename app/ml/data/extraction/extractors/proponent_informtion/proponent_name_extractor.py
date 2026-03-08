@@ -26,6 +26,7 @@ class ProponentNameExtractor(BaseExtractor[Optional[str]]):
         """
         patterns = [
             r"name\s+of\s+firm[:\s]+([^\n]+)",
+            r"name\s+of\s+enterprise[:\s]+([^\n]+)",
             r"company\s*name[:\s]+([^\n]+)",
             r"organization[:\s]+([^\n]+)",
             r"proponent[:\s]+([^\n]+)",
