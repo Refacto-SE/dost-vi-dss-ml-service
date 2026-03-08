@@ -29,7 +29,7 @@ class BaseEvaluator(ABC):
         self.section_name: SectionName = section_name
 
     @abstractmethod
-    def evaluate(self, data: Dict[str, str]) -> SectionEvaluationDto:
+    async def evaluate(self, data: Dict[str, str]) -> SectionEvaluationDto:
         """
         Evaluate a section and return results
 
@@ -76,6 +76,6 @@ class BaseEvaluator(ABC):
             model_version=ModelMetadataDto(
                 model_name="rule-based-evaluator",
                 version_tag="v1.0.0",
-                storage_path="N/A",
+                storage_path="N/A",  # rule-based; no trained model file
             ),
         )

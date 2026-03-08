@@ -1,6 +1,7 @@
 """
 Extraction Processor
 Simplified processor that delegates all extraction to DocumentExtractor
+and enriches results with BERT embeddings and organizational feature vectors.
 """
 
 import tempfile
@@ -9,6 +10,12 @@ import logging
 from typing import Dict, Any, Optional
 from app.modules.evaluation.dto import ProponentDto, ProjectDto
 from app.ml.data.extraction.document_extractor import DocumentExtractor
+from app.modules.evaluation.services.processors.bert_feature_extractor import (
+    BERTFeatureExtractor,
+)
+from app.modules.evaluation.services.processors.organizational_feature_extractor import (
+    OrganizationalFeatureExtractor,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,8 +25,13 @@ class ExtractionProcessor:
     Processor for extracting information from documents
 
     This class now serves as a thin wrapper around DocumentExtractor,
-    which handles all the actual extraction logic.
+    which handles all the actual extraction logic, then enriches the
+    result with BERT embeddings and organizational feature vectors.
     """
+
+    def __init__(self):
+        self._bert_extractor = BERTFeatureExtractor()
+        self._org_extractor = OrganizationalFeatureExtractor()
 
     async def extract_all_details(
         self, proposal_bytes: bytes, filename: str = "No filename provided"
@@ -58,7 +70,26 @@ class ExtractionProcessor:
                     logger.info(
                         f"Successfully extracted all project details from {filename}"
                     )
-                    return details.to_dict()
+                    extracted = details.to_dict()
+
+                    # Enrich with BERT embeddings for aspect evaluators
+                    try:
+                        extracted = self._bert_extractor.enrich(extracted)
+                    except Exception as e:
+                        logger.warning(
+                            "BERT enrichment failed, evaluators will use zero vectors: %s",
+                            e,
+                        )
+
+                    # Enrich with organizational feature vector
+                    try:
+                        extracted = self._org_extractor.enrich(extracted)
+                    except Exception as e:
+                        logger.warning(
+                            "Organizational feature enrichment failed: %s", e
+                        )
+
+                    return extracted
                 else:
                     logger.warning(f"Could not extract valid details from {filename}")
                     return None
@@ -89,6 +120,7 @@ class ExtractionProcessor:
             ProponentDto with proponent information
         """
         logger.info("Creating ProponentDto from extracted details")
+
         return ProponentDto(
             name=extracted_details.get("proponent_name") or "Unknown Organization",
             address=extracted_details.get("proponent_address") or "Address not found",
@@ -118,7 +150,7 @@ class ExtractionProcessor:
         duration_str = "36"
 
         # Sector from enterprise type
-        sector = extracted_details.get("enterprise_type") or "Unknown"
+        sector = extracted_details.get("sector") or "Unknown"
 
         # Project title
         title = extracted_details.get("project_title") or "Untitled Project"

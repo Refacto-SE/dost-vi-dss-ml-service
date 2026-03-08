@@ -1,0 +1,96 @@
+"""
+Grid search configuration.
+
+Defines hyperparameter search spaces for all model types used in training.
+Supports Logistic Regression, Random Forest, Gradient Boosting, Decision Tree,
+AdaBoost, and MLP classifiers.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any, Dict, List
+
+
+@dataclass
+class GridSearchConfig:
+    """Configuration for grid search hyperparameter tuning."""
+
+    # Logistic Regression hyperparameters
+    logistic_regression_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "C": [0.01, 0.1, 1.0, 10.0],
+            "solver": ["lbfgs", "liblinear"],
+            "max_iter": [1000, 2000],
+            "class_weight": ["balanced"],
+        }
+    )
+
+    # Random Forest hyperparameters
+    random_forest_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "n_estimators": [50, 100, 200],
+            "max_depth": [5, 10, 15, None],
+            "min_samples_split": [2, 5, 10],
+            "min_samples_leaf": [1, 2, 4],
+            "class_weight": ["balanced"],
+        }
+    )
+
+    # Gradient Boosting hyperparameters
+    gradient_boosting_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "n_estimators": [50, 100, 200],
+            "learning_rate": [0.01, 0.1, 0.2],
+            "max_depth": [3, 5, 7],
+            "subsample": [0.8, 1.0],
+        }
+    )
+
+    # Decision Tree hyperparameters
+    decision_tree_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "max_depth": [5, 10, 15, 20, None],
+            "min_samples_split": [2, 5, 10],
+            "min_samples_leaf": [1, 2, 4],
+            "class_weight": ["balanced"],
+        }
+    )
+
+    # AdaBoost hyperparameters
+    adaboost_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "n_estimators": [50, 100, 200],
+            "learning_rate": [0.5, 1.0, 1.5],
+        }
+    )
+
+    # MLP (for meta-model) hyperparameters
+    mlp_params: Dict[str, List[Any]] = field(
+        default_factory=lambda: {
+            "hidden_layer_sizes": [(32, 16), (64, 32), (64, 32, 16)],
+            "alpha": [0.0001, 0.001, 0.01],
+            "learning_rate_init": [0.001, 0.01],
+        }
+    )
+
+    def get_params_for_model(self, model_name: str) -> Dict[str, List[Any]]:
+        """
+        Get grid search parameters for a specific model.
+
+        Args:
+            model_name: Name of the model
+
+        Returns:
+            Dictionary of hyperparameters to search
+        """
+        param_mapping = {
+            "LogisticRegression": self.logistic_regression_params,
+            "RandomForest": self.random_forest_params,
+            "GradientBoosting": self.gradient_boosting_params,
+            "DecisionTree": self.decision_tree_params,
+            "AdaBoost": self.adaboost_params,
+            "MLP": self.mlp_params,
+        }
+        return param_mapping.get(model_name, {})
+
+
+__all__ = ["GridSearchConfig"]

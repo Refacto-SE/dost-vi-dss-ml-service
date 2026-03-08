@@ -5,6 +5,7 @@ Handles calculation of meta-evaluation metrics and summaries
 
 import logging
 from typing import List
+from app.modules.evaluation.constants import SCORE_THRESHOLDS
 from app.modules.evaluation.dto import (
     SectionEvaluationDto,
     MetaEvaluationDto,
@@ -38,7 +39,7 @@ class MetaProcessor:
         logger.info("Calculating overall score")
         return self.score_calculator.calculate_with_default_weights(sections)
 
-    def generate_ai_summary(
+    async def generate_ai_summary(
         self, sections: List[SectionEvaluationDto], overall_score: float
     ) -> AnalysisSummaryDto:
         """
@@ -52,7 +53,7 @@ class MetaProcessor:
             AnalysisSummaryDto with AI-generated summary
         """
         logger.info("Generating AI summary")
-        return self.ai_summary_generator.generate(sections, overall_score)
+        return await self.ai_summary_generator.generate(sections, overall_score)
 
     def calculate_overall_confidence(
         self, sections: List[SectionEvaluationDto]
@@ -85,13 +86,13 @@ class MetaProcessor:
         Returns:
             Status label string
         """
-        if overall_score >= 85:
+        if overall_score >= SCORE_THRESHOLDS.highly_recommended:
             status = "Highly Recommended"
-        elif overall_score >= 75:
+        elif overall_score >= SCORE_THRESHOLDS.recommended:
             status = "Recommended"
-        elif overall_score >= 60:
+        elif overall_score >= SCORE_THRESHOLDS.recommended_with_conditions:
             status = "Recommended with Conditions"
-        elif overall_score >= 50:
+        elif overall_score >= SCORE_THRESHOLDS.needs_improvement:
             status = "Needs Improvement"
         else:
             status = "Not Recommended"
@@ -114,12 +115,16 @@ class MetaProcessor:
         """
         logger.info("Generating recommendation summary")
 
-        if overall_score >= 75:
+        if overall_score >= SCORE_THRESHOLDS.recommended:
             return "The project demonstrates strong potential and is recommended for approval with continued monitoring and support."
-        elif overall_score >= 60:
+        elif overall_score >= SCORE_THRESHOLDS.recommended_with_conditions:
             return "The project shows promise but requires addressing the identified areas for improvement before final approval."
         else:
-            low_scoring = [s for s in sections if s.success_score < 60]
+            low_scoring = [
+                s
+                for s in sections
+                if s.success_score < SCORE_THRESHOLDS.low_scoring_section
+            ]
             if low_scoring:
                 areas = ", ".join([s.section_name for s in low_scoring[:3]])
                 return f"The project requires significant improvements in: {areas}. Recommend substantial revisions before resubmission."

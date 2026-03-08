@@ -1,0 +1,9 @@
+{
+  "model_type": "organizational",
+  "use_grid_search": true,
+  "enable_feature_scaling": true,
+  "handle_missing_values": true,
+  "missing_value_strategy": "median",
+  "classifier": "RandomForest",
+  "random_state": 42
+}

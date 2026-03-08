@@ -1,0 +1,88 @@
+"""
+Management Evaluator
+Orchestrates prediction, SHAP explanation, and action item generation
+for the Management Capability section.
+"""
+
+import logging
+from typing import Any, Dict
+
+import numpy as np
+
+from ..base_evaluator import BaseEvaluator
+from . import (
+    ManagementPredictor,
+    ManagementShapExplainer,
+    ManagementActionItemGenerator,
+)
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_aspect_model_metadata,
+    get_bert_embedding_dim,
+)
+from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
+
+logger = logging.getLogger(__name__)
+
+
+class ManagementEvaluator(BaseEvaluator):
+    """Evaluate management and administrative section"""
+
+    def __init__(self):
+        super().__init__(SectionIds.MANAGEMENT, "Management Capability")
+        self._predictor = ManagementPredictor()
+        self._explainer = ManagementShapExplainer()
+        self._generator = ManagementActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("management")
+
+    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+        """
+        Evaluate management and administrative aspects of the project.
+
+        Args:
+            data: Extracted project data dictionary containing management fields
+                  and a ``bert_embeddings`` key with a numpy array (dim=384).
+
+        Returns:
+            SectionEvaluationDto with management analysis results.
+        """
+        logger.info("Evaluating Management Capability section")
+
+        # Use management-specific BERT embeddings, fall back to combined
+        bert_dim = get_bert_embedding_dim()
+        feature_vector: np.ndarray = data.get(
+            "management_bert_embeddings",
+            data.get("bert_embeddings", np.zeros(bert_dim, dtype=np.float32)),
+        )
+
+        # 1. Predict
+        success_score, confidence_score = self._predictor.predict(feature_vector)
+
+        # 2. Explain
+        explanation = self._explainer.explain(
+            feature_vector=feature_vector,
+            success_score=success_score,
+        )
+
+        # 3. Generate action items / recommendations
+        recommendations = await self._generator.generate(data, success_score)
+
+        logger.info(
+            "Management evaluation completed: score=%.1f, confidence=%.1f",
+            success_score,
+            confidence_score,
+        )
+
+        return SectionEvaluationDto(
+            section_id=self.section_id,
+            section_name=self.section_name,
+            success_score=success_score,
+            confidence_score=confidence_score,
+            explanation=explanation,
+            recommendations=recommendations,
+            model_version=ModelMetadataDto(
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
+            ),
+        )

@@ -5,6 +5,7 @@ Calculates overall scores from section evaluations
 
 import logging
 from typing import List, Optional, Dict
+from app.modules.evaluation.constants import DEFAULT_SECTION_WEIGHTS
 from app.modules.evaluation.dto import SectionEvaluationDto
 
 logger = logging.getLogger(__name__)
@@ -59,19 +60,12 @@ class ScoreCalculator:
 
     def get_default_weights(self) -> dict:
         """
-        Get default section weights
+        Get default section weights from centralised constants.
 
         Returns:
             Dictionary of default weights
         """
-        return {
-            "550e8400-e29b-41d4-a716-446655440001": 1.0,  # Technical Readiness
-            "550e8400-e29b-41d4-a716-446655440002": 1.2,  # Financial Capacity (higher weight)
-            "550e8400-e29b-41d4-a716-446655440003": 1.0,  # Organizational Readiness
-            "550e8400-e29b-41d4-a716-446655440004": 1.1,  # Management Capability (higher weight)
-            "550e8400-e29b-41d4-a716-446655440005": 1.0,  # Socio-Economic Impact
-            "550e8400-e29b-41d4-a716-446655440006": 0.9,  # Environmental and Health Impact
-        }
+        return dict(DEFAULT_SECTION_WEIGHTS)
 
     def calculate_with_default_weights(
         self, sections: List[SectionEvaluationDto]
