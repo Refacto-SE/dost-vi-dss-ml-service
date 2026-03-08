@@ -5,7 +5,7 @@ for the Market Potential section.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -31,13 +31,18 @@ class MarketingEvaluator(BaseEvaluator):
         self._generator = MarketingActionItemGenerator()
         self._model_meta = get_aspect_model_metadata("marketing")
 
-    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate marketing strategy and market analysis.
 
         Args:
             data: Extracted project data dictionary containing marketing fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
+            tna_data: Optional TNA aspect texts for additional LLM context.
 
         Returns:
             SectionEvaluationDto with marketing analysis results.
@@ -61,7 +66,8 @@ class MarketingEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = await self._generator.generate(data, success_score)
+        tna_text = (tna_data or {}).get("marketing_aspect", "")
+        recommendations = await self._generator.generate(data, success_score, tna_text)
 
         logger.info(
             "Marketing evaluation completed: score=%.1f, confidence=%.1f",

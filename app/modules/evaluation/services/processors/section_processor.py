@@ -37,7 +37,9 @@ class SectionProcessor:
         self._marketing_predictor = MarketingPredictor()
 
     async def evaluate_sections(
-        self, extracted_details: Dict[str, Any]
+        self,
+        proposal_extracted_details: Dict[str, Any],
+        tna_extracted_details: Dict[str, Any] | None = None,
     ) -> List[SectionEvaluationDto]:
         """
         Evaluate each section of the proposal using specialized evaluators.
@@ -49,6 +51,8 @@ class SectionProcessor:
 
         Args:
             extracted_details: Dictionary with extracted project details
+            tna_extracted_details: Optional dictionary with TNA aspect texts.
+
 
         Returns:
             List of section evaluations (order preserved)
@@ -78,7 +82,9 @@ class SectionProcessor:
 
         async def _run(name: str, evaluator: Any) -> SectionEvaluationDto | None:
             try:
-                result = await evaluator.evaluate(extracted_details)
+                result = await evaluator.evaluate(
+                    proposal_extracted_details, tna_extracted_details
+                )
                 logger.info("%s evaluation completed", name)
                 return result
             except Exception as e:

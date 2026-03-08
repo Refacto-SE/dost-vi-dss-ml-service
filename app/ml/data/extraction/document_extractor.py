@@ -51,6 +51,45 @@ class DocumentExtractor:
         self.address_extractor = AddressExtractor()
         self.title_extractor = ProjectTitleExtractor()
 
+    def extract_aspects(
+        self, page_index: int = 1
+    ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
+        """
+        Extract only the five aspect sections from the document.
+
+        Reads pages from ``page_index`` onwards (where the aspects live) and
+        skips all financial, organizational, and proponent extraction entirely.
+
+        Args:
+            page_index: Page to start reading from (default: 2)
+
+        Returns:
+            Tuple of (marketing, technological, financial, socio_economic, management)
+            aspects, each is a str or None when not found.
+        """
+        logger.info(f"Extracting aspects from '{self.filename}' (page {page_index}+)")
+        try:
+            remaining_text = self._get_all_text(page_index)
+            (
+                marketing_aspect,
+                technological_aspect,
+                financial_aspect,
+                socio_economic_aspect,
+                management_aspect,
+            ) = self.aspects_extractor.extract(remaining_text)
+            return (
+                marketing_aspect,
+                technological_aspect,
+                financial_aspect,
+                socio_economic_aspect,
+                management_aspect,
+            )
+        except Exception as e:
+            logger.error(
+                f"Aspect extraction failed for '{self.filename}': {e}", exc_info=True
+            )
+            return None, None, None, None, None
+
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
         """
         Extract all project details from the document
@@ -100,16 +139,14 @@ class DocumentExtractor:
             # Extract project metadata
             project_title = self.title_extractor.extract(all_text)
 
-            # Extract text from the remaining pages to get aspects
-            remaining_text = self._get_all_text(page_index)
+            # Delegate aspect extraction to avoid duplicating the read logic
             (
                 marketing_aspect,
                 technological_aspect,
                 financial_aspect,
                 socio_economic_aspect,
                 management_aspect,
-            ) = self.aspects_extractor.extract(remaining_text)
-
+            ) = self.extract_aspects(page_index)
             return ProjectDetails(
                 filename=self.filename,
                 # Proponent information

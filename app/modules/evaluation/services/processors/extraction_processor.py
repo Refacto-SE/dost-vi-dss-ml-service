@@ -109,6 +109,80 @@ class ExtractionProcessor:
                     except Exception as e:
                         logger.warning(f"Failed to delete temp file {temp_path}: {e}")
 
+    async def extract_aspects_only(
+        self, proposal_bytes: bytes, filename: str = "No filename provided"
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Extract only the five aspect sections from a document.
+
+        Skips all financial, organizational, proponent, and metadata extraction
+        as well as BERT embedding enrichment — significantly faster when only
+        aspect text is needed.
+
+        Args:
+            proposal_bytes: PDF file bytes
+            filename: Original filename
+
+        Returns:
+            Dictionary with keys: marketing_aspect, technological_aspect,
+            financial_aspect, socio_economic_aspect, management_aspect.
+            Returns None on failure.
+        """
+        temp_file = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                delete=False, suffix=".pdf", mode="wb"
+            ) as temp_file:
+                temp_file.write(proposal_bytes)
+                temp_path = temp_file.name
+
+            with DocumentExtractor(temp_path, filename) as extractor:
+                (
+                    marketing,
+                    technological,
+                    financial,
+                    socio_economic,
+                    management,
+                ) = extractor.extract_aspects()
+
+            from app.ml.data.extraction.schemas.project import ProjectDetails
+
+            details = ProjectDetails(
+                # Only aspects are populated; everything else is None
+                marketing_aspect=marketing,
+                technological_aspect=technological,
+                financial_aspect=financial,
+                socio_economic_aspect=socio_economic,
+                management_aspect=management,
+                profit_status=None,
+                organization_type=None,
+                enterprise_type=None,
+                sector=None,
+                years_operated=None,
+                total_workers=None,
+                ifund=None,
+                total_project_cost=None,
+                proponent_equity=None,
+                filename=filename,
+            )
+
+            logger.info(f"Aspect-only extraction completed for '{filename}'")
+            return details.to_dict()
+
+        except Exception as e:
+            logger.error(
+                f"Aspect-only extraction failed for '{filename}': {e}", exc_info=True
+            )
+            return None
+        finally:
+            if temp_file:
+                temp_path = temp_file.name
+                if os.path.exists(temp_path):
+                    try:
+                        os.unlink(temp_path)
+                    except Exception as e:
+                        logger.warning(f"Failed to delete temp file {temp_path}: {e}")
+
     def extract_proponent(self, extracted_details: Dict[str, Any]) -> ProponentDto:
         """
         Extract proponent information from already-extracted details

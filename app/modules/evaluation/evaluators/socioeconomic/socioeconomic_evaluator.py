@@ -5,7 +5,7 @@ for the Socio-Economic Impact section.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -35,13 +35,18 @@ class SocioEconomicEvaluator(BaseEvaluator):
         self._generator = SocioEconomicActionItemGenerator()
         self._model_meta = get_aspect_model_metadata("socio_economic")
 
-    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate socio-economic aspects of the project.
 
         Args:
             data: Extracted project data dictionary containing socio-economic fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
+            tna_data: Optional TNA aspect texts for additional LLM context.
 
         Returns:
             SectionEvaluationDto with socio-economic analysis results.
@@ -65,7 +70,8 @@ class SocioEconomicEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = await self._generator.generate(data, success_score)
+        tna_text = (tna_data or {}).get("socio_economic_aspect", "")
+        recommendations = await self._generator.generate(data, success_score, tna_text)
 
         logger.info(
             "Socio-economic evaluation completed: score=%.1f, confidence=%.1f",

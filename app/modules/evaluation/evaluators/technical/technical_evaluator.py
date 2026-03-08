@@ -5,7 +5,7 @@ for the Technical Readiness section.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -35,13 +35,18 @@ class TechnicalEvaluator(BaseEvaluator):
         self._generator = TechnicalActionItemGenerator()
         self._model_meta = get_aspect_model_metadata("technological")
 
-    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate technical approach and feasibility.
 
         Args:
             data: Extracted project data dictionary containing technical fields
                   and a ``bert_embeddings`` key with a numpy array (dim=384).
+            tna_data: Optional TNA aspect texts for additional LLM context.
 
         Returns:
             SectionEvaluationDto with technical analysis results.
@@ -65,7 +70,8 @@ class TechnicalEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = await self._generator.generate(data, success_score)
+        tna_text = (tna_data or {}).get("technological_aspect", "")
+        recommendations = await self._generator.generate(data, success_score, tna_text)
 
         logger.info(
             "Technical evaluation completed: score=%.1f, confidence=%.1f",

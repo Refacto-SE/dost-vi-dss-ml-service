@@ -51,6 +51,7 @@ async def generate_llm_recommendations(
     data: Dict[str, Any],
     fallback_recommendations: List[RecommendationDto],
     category: str = "Operations",
+    tna_text: str = "",
 ) -> List[RecommendationDto]:
     """
     Attempt to generate recommendations via Ollama LLM, falling back
@@ -63,6 +64,8 @@ async def generate_llm_recommendations(
         data: Full extracted project data
         fallback_recommendations: Rule-based recommendations to use on failure
         category: Default category for LLM-generated recs
+        tna_text: Matching TNA aspect text for this section, used as additional
+            context in the LLM prompt
 
     Returns:
         List of RecommendationDto objects
@@ -75,7 +78,7 @@ async def generate_llm_recommendations(
     if not section_text or success_score >= SCORE_THRESHOLDS.llm_skip:
         return fallback_recommendations
 
-    prompt = _build_prompt(section_name, section_text, success_score, data)
+    prompt = _build_prompt(section_name, section_text, success_score, data, tna_text)
 
     try:
         response = await client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
@@ -101,21 +104,30 @@ def _build_prompt(
     section_text: str,
     success_score: float,
     data: Dict[str, Any],
+    tna_text: str = "",
 ) -> str:
     """Build a concise prompt for the LLM."""
-    # Truncate text
     max_len = LLM_PARAMS.prompt_truncation_length
     truncated = section_text[:max_len] if len(section_text) > max_len else section_text
 
     project_title = data.get("project_title", "Unknown Project")
     sector = data.get("sector", "Unknown")
 
+    tna_section = ""
+    if tna_text:
+        truncated_tna = tna_text[:max_len] if len(tna_text) > max_len else tna_text
+        tna_section = (
+            f"\nTNA (Training Needs Assessment) Reference for {section_name}:\n"
+            f"{truncated_tna}\n"
+        )
+
     return (
         f"Project: {project_title}\n"
         f"Sector: {sector}\n"
         f"Section: {section_name}\n"
         f"ML Score: {success_score:.1f}/100\n\n"
-        f"Section Content:\n{truncated}\n\n"
+        f"Section Content:\n{truncated}\n"
+        f"{tna_section}"
         f"Generate improvement recommendations for this section {section_name}."
     )
 

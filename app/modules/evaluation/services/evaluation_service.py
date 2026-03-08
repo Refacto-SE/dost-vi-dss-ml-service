@@ -5,6 +5,7 @@ Orchestrates processors to evaluate project proposals
 """
 
 import logging
+
 from app.modules.evaluation.services.processors import (
     FileProcessor,
     ExtractionProcessor,
@@ -63,27 +64,41 @@ class EvaluationService:
 
             # Step 2: Extract ALL details using DocumentExtractor
             # This handles: financial, organizational, aspects, proponent, and metadata
-            extracted_details = await self.extraction_processor.extract_all_details(
-                proposal_bytes
+            proposal_extracted_details = (
+                await self.extraction_processor.extract_all_details(proposal_bytes)
+            )
+            tna_extracted_details = (
+                await self.extraction_processor.extract_aspects_only(tna_bytes)
             )
 
-            if not extracted_details:
+            if not proposal_extracted_details:
                 raise BadRequestException(
-                    "Failed to extract project details from proposal document"
+                    "Failed to extract project details from project proposal document"
+                )
+
+            if not tna_extracted_details:
+                raise BadRequestException(
+                    "Failed to extract project details from tna document"
                 )
 
             # Step 3: Extract proponent information from extracted details
-            proponent = self.extraction_processor.extract_proponent(extracted_details)
+            proponent = self.extraction_processor.extract_proponent(
+                proposal_extracted_details
+            )
 
             # Step 4: Extract project metadata from extracted details
-            metadata = self.extraction_processor.extract_metadata(extracted_details)
+            metadata = self.extraction_processor.extract_metadata(
+                proposal_extracted_details
+            )
 
             # Step 5: Evaluate sections
-            sections = await self.section_processor.evaluate_sections(extracted_details)
+            sections = await self.section_processor.evaluate_sections(
+                proposal_extracted_details, tna_extracted_details
+            )
 
             # Step 5b: Get marketing probabilities for decision model
             marketing_probas = self.section_processor.get_marketing_probas(
-                extracted_details
+                proposal_extracted_details
             )
             section_probas = {}
             if marketing_probas is not None:

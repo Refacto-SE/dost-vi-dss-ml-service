@@ -5,7 +5,7 @@ for the Organizational Readiness section.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -34,7 +34,11 @@ class OrganizationalEvaluator(BaseEvaluator):
         self._generator = OrganizationalActionItemGenerator()
         self._model_meta = get_organizational_model_metadata()
 
-    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate organizational capacity of the proponent.
 
@@ -43,6 +47,7 @@ class OrganizationalEvaluator(BaseEvaluator):
                   and an ``org_feature_vector`` key with a numpy array of structured
                   features (organization_type, enterprise_type, profit_status,
                   years_operated, total_workers).
+            tna_data: Optional TNA aspect texts for additional LLM context.
 
         Returns:
             SectionEvaluationDto with organizational capacity results.
@@ -64,7 +69,9 @@ class OrganizationalEvaluator(BaseEvaluator):
         )
 
         # 3. Generate action items / recommendations
-        recommendations = await self._generator.generate(data, success_score)
+        # Organizational uses management_aspect as the closest TNA counterpart
+        tna_text = (tna_data or {}).get("management_aspect", "")
+        recommendations = await self._generator.generate(data, success_score, tna_text)
 
         logger.info(
             "Organizational evaluation completed: score=%.1f, confidence=%.1f",
