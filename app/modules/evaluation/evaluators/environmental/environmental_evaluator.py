@@ -5,7 +5,7 @@ for the Environmental and Health Impact & Gender Sensitivity section.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from ..base_evaluator import BaseEvaluator
 from . import (
@@ -19,6 +19,7 @@ from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 logger = logging.getLogger(__name__)
 
 
+# work in progress
 class EnvironmentalEvaluator(BaseEvaluator):
     """Evaluate environmental and health impact & gender sensitivity section"""
 
@@ -31,7 +32,11 @@ class EnvironmentalEvaluator(BaseEvaluator):
         self._explainer = EnvironmentalShapExplainer()
         self._generator = EnvironmentalActionItemGenerator()
 
-    async def evaluate(self, data: Dict[str, Any]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate environmental and health impact & gender sensitivity aspects.
 
@@ -40,6 +45,9 @@ class EnvironmentalEvaluator(BaseEvaluator):
                 - environmental_aspect: Description of environmental impact
                 - health_aspect: Description of health and safety considerations
                 - gender_aspect: Description of gender sensitivity measures
+            tna_data: Optional TNA aspect texts for additional LLM context.
+                Environmental has no direct TNA counterpart; this is accepted
+                for interface consistency.
 
         Returns:
             SectionEvaluationDto with evaluation results.
@@ -55,7 +63,8 @@ class EnvironmentalEvaluator(BaseEvaluator):
         explanation = self._explainer.explain(success_score=success_score)
 
         # 3. Generate action items / recommendations
-        recommendations = await self._generator.generate(data, success_score)
+        # Environmental has no direct TNA aspect; pass empty string
+        recommendations = await self._generator.generate(data, success_score, "")
 
         logger.info(
             "Environmental evaluation completed: score=%.1f, confidence=%.1f",

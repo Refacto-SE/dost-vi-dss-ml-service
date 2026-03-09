@@ -6,6 +6,7 @@ Extracts project title from proposal documents
 import re
 import logging
 from typing import Optional
+from titlecase import titlecase
 from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ class ProjectTitleExtractor(BaseExtractor[Optional[str]]):
                 title = re.sub(r"\s+", " ", match.group(1)).strip()
                 # Basic validation - should be reasonable length
                 if 3 < len(title) < 500:
+                    title = titlecase(title)
                     logger.info(f"Extracted project title: {title}")
                     return title
 

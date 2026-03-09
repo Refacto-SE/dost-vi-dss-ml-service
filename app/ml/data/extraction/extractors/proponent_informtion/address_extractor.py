@@ -6,6 +6,7 @@ Extracts physical addresses from proposal documents
 import re
 import logging
 from typing import Optional
+from titlecase import titlecase
 from ..base_extractor import BaseExtractor
 
 logger = logging.getLogger(__name__)
@@ -37,6 +38,7 @@ class AddressExtractor(BaseExtractor[Optional[str]]):
                 address = match.group(1).strip()
                 # Basic validation - should be reasonable length and not look like a phone number
                 if 5 < len(address) < 300 and not self.is_phone_number(address):
+                    address = titlecase(address)
                     logger.info(f"Extracted address: {address}")
                     return address
 

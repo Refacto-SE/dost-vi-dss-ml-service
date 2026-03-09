@@ -3,7 +3,9 @@ LLM Client
 Interfaces with a local Ollama instance for generating action items and summaries.
 """
 
+import asyncio
 import logging
+import time
 from typing import Optional
 
 import httpx
@@ -26,6 +28,63 @@ class LLMClient:
         self.model = model or settings.ollama_model
         self.timeout = timeout or settings.ollama_timeout
 
+        # TTL-based availability cache: the result is reused until time have elapsed
+        self._available: Optional[bool] = None
+        self._checked_at: float = 0.0
+
+        # is instantiated at import time or during server hot-reload).
+        self._availability_lock: Optional[asyncio.Lock] = None
+
+    def _get_lock(self) -> asyncio.Lock:
+        """Return the availability lock, creating it lazily inside the running loop."""
+        if self._availability_lock is None:
+            self._availability_lock = asyncio.Lock()
+        return self._availability_lock
+
+    async def check_available(self) -> bool:
+        """
+        Return (and cache) whether the Ollama server is reachable.
+
+        The result is memoised for ``settings.llm_availability_ttl`` seconds.
+        Once the TTL expires the next call transparently re-checks Ollama and
+        refreshes the cache — no external reset call is required.
+        """
+        now = time.monotonic()
+        if (
+            self._available is not None
+            and now - self._checked_at < settings.llm_availability_ttl
+        ):
+            return self._available
+
+        async with self._get_lock():
+            # Double-check after acquiring the lock — another coroutine may have
+            # already refreshed the cache while we were waiting.
+            now = time.monotonic()
+            if (
+                self._available is not None
+                and now - self._checked_at < settings.llm_availability_ttl
+            ):
+                return self._available
+
+            self._available = await self.is_available()
+            self._checked_at = time.monotonic()
+            if not self._available:
+                logger.warning(
+                    "Ollama not reachable at %s — all LLM calls will be skipped "
+                    "for this evaluation request",
+                    self.base_url,
+                )
+            return self._available
+
+    def reset_availability(self) -> None:
+        """Force the TTL cache to expire so the next call re-checks Ollama.
+
+        Prefer relying on the automatic TTL expiry in normal operation; this
+        method is retained for testing and exceptional cases (e.g. a known
+        server restart) where an immediate recheck is desired.
+        """
+        self._checked_at = 0.0
+
     async def generate(
         self,
         prompt: str,
@@ -36,6 +95,9 @@ class LLMClient:
         """
         Send a prompt to Ollama and return the generated text.
 
+        Performs a fast availability pre-check (cached) before attempting the
+        full generate call, so a down Ollama server is detected within
+        ``llm_availability_timeout``
         Args:
             prompt: User prompt
             system_prompt: Optional system-level instruction
@@ -45,6 +107,10 @@ class LLMClient:
         Returns:
             Generated text, or None if the call fails
         """
+        # Fast-path: skip the full generate call when Ollama is known unavailable.
+        if not await self.check_available():
+            return None
+
         if temperature is None:
             temperature = settings.llm_temperature
         if max_tokens is None:
@@ -72,9 +138,12 @@ class LLMClient:
                 return data.get("response", "").strip()
         except httpx.ConnectError:
             logger.warning(
-                "Ollama not reachable at %s — falling back to rule-based generation",
+                "Ollama connection lost mid-request at %s — falling back to "
+                "rule-based generation",
                 self.base_url,
             )
+            # Invalidate cache so the next request re-checks
+            self._available = False
             return None
         except Exception as e:
             logger.warning("Ollama generation failed: %s", e)
@@ -92,12 +161,14 @@ class LLMClient:
             return False
 
 
-# Module-level singleton (lazy)
+# Lazily-initialized module-level singleton. Created on first call to
+# get_llm_client() so that no LLMClient state (including the asyncio.Lock
+# inside _get_lock) is touched at import time — safe for hot-reload and tests.
 _client: Optional[LLMClient] = None
 
 
 def get_llm_client() -> LLMClient:
-    """Return (and cache) a module-level LLMClient instance."""
+    """Return the module-level LLMClient singleton, creating it on first call."""
     global _client
     if _client is None:
         _client = LLMClient()

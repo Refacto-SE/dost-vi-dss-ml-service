@@ -43,7 +43,6 @@ tmp/
 *.doc
 
 
-
 # Python packaging artifacts
 *.egg-info/
 *.egg

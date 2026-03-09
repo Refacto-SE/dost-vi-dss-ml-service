@@ -20,7 +20,7 @@ class EnvironmentalActionItemGenerator:
     """Generates environmental and social recommendations from extracted project data."""
 
     async def generate(
-        self, data: Dict[str, Any], success_score: float
+        self, data: Dict[str, Any], success_score: float, tna_text: str = ""
     ) -> List[RecommendationDto]:
         """
         Build a list of RecommendationDto for the environmental aspect.
@@ -30,6 +30,8 @@ class EnvironmentalActionItemGenerator:
         Args:
             data: Extracted project data dictionary.
             success_score: Predicted success score (0–100).
+            tna_text: Matching TNA aspect text for additional LLM context.
+                Environmental has no direct TNA counterpart; defaults to empty.
 
         Returns:
             List of RecommendationDto objects.
@@ -55,6 +57,7 @@ class EnvironmentalActionItemGenerator:
             data=data,
             fallback_recommendations=rule_based,
             category="Operations",
+            tna_text=tna_text,
         )
 
     def _generate_rule_based(

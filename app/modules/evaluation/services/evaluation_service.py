@@ -5,6 +5,7 @@ Orchestrates processors to evaluate project proposals
 """
 
 import logging
+
 from app.modules.evaluation.services.processors import (
     FileProcessor,
     ExtractionProcessor,
@@ -63,52 +64,57 @@ class EvaluationService:
 
             # Step 2: Extract ALL details using DocumentExtractor
             # This handles: financial, organizational, aspects, proponent, and metadata
-            extracted_details = await self.extraction_processor.extract_all_details(
-                proposal_bytes
+            proposal_extracted_details = (
+                await self.extraction_processor.extract_all_details(proposal_bytes)
+            )
+            tna_extracted_details = (
+                await self.extraction_processor.extract_aspects_only(tna_bytes)
             )
 
-            if not extracted_details:
+            if not proposal_extracted_details:
                 raise BadRequestException(
-                    "Failed to extract project details from proposal document"
+                    "Failed to extract project details from project proposal document"
+                )
+
+            if not tna_extracted_details:
+                raise BadRequestException(
+                    "Failed to extract project details from tna document"
                 )
 
             # Step 3: Extract proponent information from extracted details
-            proponent = self.extraction_processor.extract_proponent(extracted_details)
+            proponent = self.extraction_processor.extract_proponent(
+                proposal_extracted_details
+            )
 
             # Step 4: Extract project metadata from extracted details
-            metadata = self.extraction_processor.extract_metadata(extracted_details)
+            metadata = self.extraction_processor.extract_metadata(
+                proposal_extracted_details
+            )
 
             # Step 5: Evaluate sections
-            sections = await self.section_processor.evaluate_sections(extracted_details)
+            sections = await self.section_processor.evaluate_sections(
+                proposal_extracted_details, tna_extracted_details
+            )
 
             # Step 5b: Get marketing probabilities for decision model
             marketing_probas = self.section_processor.get_marketing_probas(
-                extracted_details
+                proposal_extracted_details
             )
             section_probas = {}
             if marketing_probas is not None:
                 section_probas["marketing"] = marketing_probas
 
             # Step 6: Use the final decision model for meta-evaluation
-            try:
-                overall_score, overall_confidence, status_label = (
-                    self.decision_service.predict(sections, section_probas)
-                )
-                logger.info(
-                    "Decision model prediction: score=%.1f, confidence=%.1f, status=%s",
-                    overall_score,
-                    overall_confidence,
-                    status_label,
-                )
-            except Exception as e:
-                logger.warning(
-                    "Decision model failed (%s), falling back to weighted average", e
-                )
-                overall_score = self.meta_processor.calculate_overall_score(sections)
-                overall_confidence = self.meta_processor.calculate_overall_confidence(
-                    sections
-                )
-                status_label = self.meta_processor.determine_status_label(overall_score)
+            overall_score, overall_confidence = self.decision_service.predict(
+                sections, section_probas
+            )
+            status_label = self.meta_processor.determine_status_label(overall_score)
+            logger.info(
+                "Decision model prediction: score=%.1f, confidence=%.1f, status=%s",
+                overall_score,
+                overall_confidence,
+                status_label,
+            )
 
             # Step 7: Generate AI analysis summary
             ai_summary = await self.meta_processor.generate_ai_summary(
@@ -117,7 +123,7 @@ class EvaluationService:
 
             # Step 8: Generate recommendation summary
             recommendation_summary = (
-                self.meta_processor.generate_recommendation_summary(
+                await self.meta_processor.generate_recommendation_summary(
                     overall_score, sections
                 )
             )

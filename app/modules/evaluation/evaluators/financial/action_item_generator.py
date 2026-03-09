@@ -19,7 +19,7 @@ class FinancialActionItemGenerator:
     """Generates financial recommendations from extracted project data."""
 
     async def generate(
-        self, data: Dict[str, Any], success_score: float
+        self, data: Dict[str, Any], success_score: float, tna_text: str = ""
     ) -> List[RecommendationDto]:
         """
         Build a list of RecommendationDto for the financial aspect.
@@ -29,6 +29,7 @@ class FinancialActionItemGenerator:
         Args:
             data: Extracted project data dictionary.
             success_score: Predicted success score (0–100).
+            tna_text: Matching TNA aspect text for additional LLM context.
 
         Returns:
             List of RecommendationDto objects.
@@ -42,6 +43,7 @@ class FinancialActionItemGenerator:
             data=data,
             fallback_recommendations=rule_based,
             category="Financial",
+            tna_text=tna_text,
         )
 
     def _generate_rule_based(

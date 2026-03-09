@@ -103,10 +103,11 @@ class ScoreThresholds:
     """Centralised thresholds used for status labels, summaries, and proba mapping."""
 
     # Status-label boundaries (from meta_processor.determine_status_label)
-    highly_recommended: float = 85.0
-    recommended: float = 75.0
-    recommended_with_conditions: float = 60.0
-    needs_improvement: float = 50.0
+    # Maps to frontend: Likely Successful / Moderate Risk / At Risk / Needs Revision
+    likely_successful: float = 75.0
+    moderate_risk: float = 60.0
+    at_risk: float = 45.0
+    needs_revision: float = 0.0  # fallback — any score below at_risk
 
     # Summary / market-assessment boundaries
     exceptional_quality: float = 80.0
@@ -123,7 +124,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 90.0
+    llm_skip: float = 101  # temp: for demo
 
 
 SCORE_THRESHOLDS = ScoreThresholds()
@@ -180,11 +181,11 @@ TEXT_LENGTH_THRESHOLDS = TextLengthThresholds()
 
 @dataclass(frozen=True)
 class LLMParams:
-    """Tuneable LLM generation parameters (moved from hardcoded values)."""
+    """Tuneable LLM generation parameters."""
 
-    max_tokens: int = 1024
+    max_tokens: int = 2048
     temperature: float = 0.0
-    prompt_truncation_length: int = 2000
+    prompt_truncation_length: int = 2048
     max_recommendations: int = 3
     max_action_items_per_rec: int = 5
     availability_timeout: float = 5.0

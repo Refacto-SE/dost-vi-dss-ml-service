@@ -15,14 +15,30 @@ class IFundExtractor(BaseExtractor):
         return self.MIN_VALID_AMOUNT <= amount <= self.MAX_VALID_AMOUNT
 
     def extract(self, text: str) -> float | None:
-        """Extract SETUP/IFUND amount"""
+        """Extract SETUP/IFUND amount.
+
+        Handles two layout variants:
+        1. Inline  – ``amount requested : (Php 1,163,000.00)``
+        2. Wrapped – the numeric ``(Php X)`` appears on the *next line* after
+           the label, separated by word-spelled-out amount text, e.g.::
+
+               AMOUNT REQUESTED  :  One Million One Hundred ... &
+               00/100 Pesos Only (Php 1,163,000.00)
+        """
         if not text:
             return None
 
-        # Patterns to match: "SETUP", "IFUND", "AMOUNT REQUESTED", etc.
-        # Handles variations: PHP, P, ₱ or no currency symbol
-        # Improved to require word boundaries and avoid long digit sequences
+        # --- Primary patterns ---
+        # Each pattern first tries to find a parenthesised (Php X,XXX.XX) that
+        # may appear up to ~300 characters after the label (spanning newlines).
+        # The [^\(]{0,300} portion skips the word-spelled-out text before the
+        # parenthesised numeric form.
         ifund_patterns = [
+            # Parenthesised amount (possibly on next line)
+            r"\bsetup\b\s*:[^\(]{0,300}\(php\s*([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)",
+            r"\bi[-\s]?fund\b\s*:[^\(]{0,300}\(php\s*([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)",
+            r"\bamount\s+requested\b\s*:[^\(]{0,300}\(php\s*([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)",
+            # Inline numeric (no word-spelled amount, no parentheses)
             r"\bsetup\b\s*:\s*\(?(?:php\s*|p\s*|₱\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)?",
             r"\bi[-\s]?fund\b\s*:\s*\(?(?:php\s*|p\s*|₱\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)?",
             r"\bamount\s+requested\b\s*:\s*\(?(?:php\s*|p\s*|₱\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)?",
@@ -30,13 +46,11 @@ class IFundExtractor(BaseExtractor):
 
         max_ifund = None
 
-        # Try each pattern
         for pattern in ifund_patterns:
-            matches = re.finditer(pattern, text, re.IGNORECASE)
+            matches = re.finditer(pattern, text, re.IGNORECASE | re.DOTALL)
             for match in matches:
                 amount_str = match.group(1).replace(",", "")
 
-                # Skip if it looks like a phone number
                 if self.is_phone_number(amount_str):
                     logger.debug(f"Skipping phone number-like value: {amount_str}")
                     continue
@@ -44,18 +58,16 @@ class IFundExtractor(BaseExtractor):
                 try:
                     amount = float(amount_str)
 
-                    # Validate amount is in reasonable range
                     if not self._is_valid_amount(amount):
                         logger.debug(f"Skipping out-of-range amount: {amount}")
                         continue
 
-                    # Update max_ifund if this is higher
                     if max_ifund is None or amount > max_ifund:
                         max_ifund = amount
                 except ValueError:
                     continue
 
-        # Fallback to original logic if no regex matches
+        # --- Fallback: token-based scan ---
         if max_ifund is None:
             tokens = ["setup:", "setup", "ifund:", "ifund", "i-fund:", "i-fund", "fund"]
             token_pos = -1
@@ -67,12 +79,10 @@ class IFundExtractor(BaseExtractor):
             if token_pos != -1:
                 text_after_token = text[token_pos:].split()
                 for word in text_after_token[1:31]:
-                    # Skip if word looks like a phone number
                     if self.is_phone_number(word):
                         logger.debug(f"Skipping phone number in fallback: {word}")
                         continue
 
-                    # Remove common currency symbols and commas
                     cleaned_word = self.clean_currency(word)
                     fallback_amount = self.extract_amount(cleaned_word)
 

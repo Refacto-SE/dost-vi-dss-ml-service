@@ -92,9 +92,9 @@ class DecisionService:
         self,
         sections: List[SectionEvaluationDto],
         section_probas: dict[str, np.ndarray] | None = None,
-    ) -> Tuple[float, float, str]:
+    ) -> Tuple[float, float]:
         """
-        Produce (overall_success_rate, overall_confidence, status_label).
+        Produce (overall_success_rate, overall_confidence).
 
         Args:
             sections: List of section evaluation results.
@@ -104,10 +104,9 @@ class DecisionService:
                             success_score / confidence_score.
 
         Returns:
-            Tuple of (overall_success_rate, overall_confidence, status_label).
+            Tuple of (overall_success_rate, overall_confidence).
         """
         model = _load_model()
-        label_encoder = _load_label_encoder()
         base_model_order = _load_base_model_order()
         num_classes = _load_num_classes()
 
@@ -130,9 +129,6 @@ class DecisionService:
         predicted_class: int = int(np.argmax(proba_out))
         confidence: float = float(proba_out[predicted_class]) * 100
 
-        # Map class index to label
-        status_label: str = str(label_encoder.inverse_transform([predicted_class])[0])
-
         # Success rate: weighted average of class indices
         n = len(proba_out)
         success_rate = float(sum(proba_out[i] * ((i + 1) / n) for i in range(n))) * 100
@@ -140,11 +136,10 @@ class DecisionService:
         logger.info(
             "Final decision — class=%d (%s), success=%.1f, confidence=%.1f",
             predicted_class,
-            status_label,
             success_rate,
             confidence,
         )
-        return round(success_rate, 2), round(confidence, 2), status_label
+        return round(success_rate, 2), round(confidence, 2)
 
     # ------------------------------------------------------------------
     # Helpers

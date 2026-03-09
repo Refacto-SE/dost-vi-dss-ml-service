@@ -90,6 +90,10 @@ class ExtractionProcessor:
                         )
 
                     return extracted
+                elif details and not details.is_valid:
+                    errors = details.get_errors()
+                    logger.warning(f"Document '{filename}' is invalid: {errors}")
+                    return None
                 else:
                     logger.warning(f"Could not extract valid details from {filename}")
                     return None
@@ -101,6 +105,65 @@ class ExtractionProcessor:
             return None
         finally:
             # Clean up temporary file
+            if temp_file:
+                temp_path = temp_file.name
+                if os.path.exists(temp_path):
+                    try:
+                        os.unlink(temp_path)
+                    except Exception as e:
+                        logger.warning(f"Failed to delete temp file {temp_path}: {e}")
+
+    async def extract_aspects_only(
+        self, proposal_bytes: bytes, filename: str = "No filename provided"
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Extract only the five aspect sections from a document.
+
+        Skips all financial, organizational, proponent, and metadata extraction
+        as well as BERT embedding enrichment — significantly faster when only
+        aspect text is needed.
+
+        Args:
+            proposal_bytes: PDF file bytes
+            filename: Original filename
+
+        Returns:
+            Dictionary with keys: marketing_aspect, technological_aspect,
+            financial_aspect, socio_economic_aspect, management_aspect.
+            Returns None on failure.
+        """
+        temp_file = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                delete=False, suffix=".pdf", mode="wb"
+            ) as temp_file:
+                temp_file.write(proposal_bytes)
+                temp_path = temp_file.name
+
+            with DocumentExtractor(temp_path, filename) as extractor:
+                (
+                    marketing,
+                    technological,
+                    management,
+                    socio_economic,
+                    financial,
+                ) = extractor.extract_aspects()
+
+            logger.info(f"Aspect-only extraction completed for '{filename}'")
+            return {
+                "marketing_aspect": marketing,
+                "technological_aspect": technological,
+                "financial_aspect": financial,
+                "socio_economic_aspect": socio_economic,
+                "management_aspect": management,
+            }
+
+        except Exception as e:
+            logger.error(
+                f"Aspect-only extraction failed for '{filename}': {e}", exc_info=True
+            )
+            return None
+        finally:
             if temp_file:
                 temp_path = temp_file.name
                 if os.path.exists(temp_path):
