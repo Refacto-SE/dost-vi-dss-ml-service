@@ -124,7 +124,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 101  # test: all recommendations
+    llm_skip: float = 90  # test: all recommendations
 
 
 SCORE_THRESHOLDS = ScoreThresholds()
@@ -185,7 +185,7 @@ class LLMParams:
 
     max_tokens: int = 2048
     temperature: float = 0.0
-    prompt_truncation_length: int = 2000
+    prompt_truncation_length: int = 2048
     max_recommendations: int = 3
     max_action_items_per_rec: int = 5
     availability_timeout: float = 5.0

@@ -7,33 +7,46 @@ logger = logging.getLogger(__name__)
 
 class ProjectCostExtractor(BaseExtractor):
     def extract(self, text: str) -> float | None:
-        """Extract total project cost"""
+        """Extract total project cost.
+
+        Handles two layout variants:
+        1. Inline  – ``project cost : (Php #,###,#00.00)``
+        2. Wrapped – the numeric ``(Php X)`` appears on the *next line* after
+           the label, separated by word-spelled-out amount text, e.g.::
+
+               PROJECT COST  :  Four Million ... &
+               00/100 Pesos Only (Php #,###,#00.00)
+        """
         if not text:
             return None
 
-        # Patterns to match: "Project Cost", "Total Cost", etc.
+        # --- Primary patterns (inline numeric value) ---
+        # re.DOTALL lets \s+ span newlines so the parenthesised amount on the
+        # next line is still captured.
         cost_patterns = [
-            r"project\s+cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"total\s+(?:project\s+)?cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
-            r"cost\s*:\s*(?:php\s*)?([0-9,]+(?:\.[0-9]{2})?)",
+            # (Php X,XXX.XX) immediately or on next line after label
+            r"project\s+cost\s*:[^\(]{0,300}\(php\s*([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)",
+            r"total\s+(?:project\s+)?cost\s*:[^\(]{0,300}\(php\s*([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)\)",
+            # Inline numeric (no parentheses / no word-spelled amount)
+            r"project\s+cost\s*:\s*(?:php\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)",
+            r"total\s+(?:project\s+)?cost\s*:\s*(?:php\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)",
+            r"cost\s*:\s*(?:php\s*)?([1-9]\d{0,2}(?:,\d{3})*(?:\.\d{2})?)",
         ]
 
         max_cost = None
 
-        # Try each pattern
         for pattern in cost_patterns:
-            matches = re.finditer(pattern, text)
+            matches = re.finditer(pattern, text, re.IGNORECASE | re.DOTALL)
             for match in matches:
                 amount_str = match.group(1).replace(",", "")
                 try:
                     amount = float(amount_str)
-                    # Update max_cost if this is higher
                     if max_cost is None or amount > max_cost:
                         max_cost = amount
                 except ValueError:
                     continue
 
-        # Fallback to original logic if no regex matches
+        # --- Fallback: token-based scan ---
         if max_cost is None:
             tokens = ["cost:", "costs:", "cost"]
             token_pos = -1
@@ -44,8 +57,7 @@ class ProjectCostExtractor(BaseExtractor):
 
             if token_pos != -1:
                 text_after_token = text[token_pos:].split()
-                for i, word in enumerate(text_after_token[1:31], start=1):
-                    # Remove common currency symbols and commas
+                for word in text_after_token[1:31]:
                     cleaned_word = self.clean_currency(word)
                     fallback_amount = self.extract_amount(cleaned_word)
                     if fallback_amount:

@@ -88,12 +88,6 @@ class MetaProcessor:
         """
         Determine status label based on overall score.
 
-        Maps to frontend select values:
-            >= 75  → "Likely Successful"
-            >= 60  → "Moderate Risk"
-            >= 45  → "At Risk"
-            <  45  → "Needs Revision"
-
         Args:
             overall_score: Overall success score
 

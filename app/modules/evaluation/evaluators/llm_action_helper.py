@@ -30,7 +30,6 @@ _SYSTEM_PROMPT = (
     "- title: short summary of the issue\n"
     "- description: explanation of the weakness or risk\n"
     '- impact_level: one of ["High Impact", "Medium Impact", "Low Impact"]\n'
-    '- category: one of ["Financial", "Technical", "Team", "Market", "Operations"]\n'
     "- action_items: list of concrete steps the authors should take to fix the issue\n\n"
     "Guidelines:\n"
     "- Challenge assumptions and claims\n"
@@ -72,12 +71,11 @@ async def generate_llm_recommendations(
     """
     from app.modules.evaluation.services.llm_client import get_llm_client
 
-    client = get_llm_client()
-
-    # Don't call LLM if no text or score is very high
+    # Score is high enough — no recommendations needed
     if not section_text or success_score >= SCORE_THRESHOLDS.llm_skip:
-        return fallback_recommendations
+        return []
 
+    client = get_llm_client()
     prompt = _build_prompt(section_name, section_text, success_score, data, tna_text)
 
     try:
@@ -93,9 +91,12 @@ async def generate_llm_recommendations(
                 return parsed
     except Exception as e:
         logger.warning(
-            "LLM recommendation generation failed for %s: %s", section_name, e
+            "LLM recommendation generation failed for %s: %s — using fallback",
+            section_name,
+            e,
         )
 
+    # LLM unavailable — fall back to rule-based recommendations
     return fallback_recommendations
 
 
@@ -147,37 +148,57 @@ def _parse_llm_response(
         if not isinstance(raw, list):
             return None
 
-        valid_categories = {"Financial", "Technical", "Team", "Market", "Operations"}
         valid_impacts = {"High Impact", "Medium Impact", "Low Impact"}
 
-        recommendations: List[RecommendationDto] = []
-        for idx, item in enumerate(raw[: LLM_PARAMS.max_recommendations], start=1):
-            action_items = [
-                ActionItemDto(description=str(ai), display_order=ai_idx)
-                for ai_idx, ai in enumerate(
-                    item.get("action_items", [])[: LLM_PARAMS.max_action_items_per_rec],
-                    start=1,
-                )
-            ]
+        # Collect all action items across all recommendations into a single rec
+        all_action_items: List[ActionItemDto] = []
+        highest_impact: str = "Low Impact"
+        impact_rank = {"High Impact": 3, "Medium Impact": 2, "Low Impact": 1}
+        titles: List[str] = []
 
-            category_val: str = item.get("category", default_category)
-            if category_val not in valid_categories:
-                category_val = default_category
-
+        for item in raw[: LLM_PARAMS.max_recommendations]:
             impact_val: str = item.get("impact_level", "Medium Impact")
             if impact_val not in valid_impacts:
                 impact_val = "Medium Impact"
+            if impact_rank.get(impact_val, 0) > impact_rank.get(highest_impact, 0):
+                highest_impact = impact_val
 
-            recommendations.append(
-                RecommendationDto(
-                    category=category_val,  # type: ignore[arg-type]
-                    impact_level=impact_val,  # type: ignore[arg-type]
-                    title=item.get("title", f"{default_category} Improvement"),
-                    description=item.get("description", ""),
-                    display_order=idx,
-                    action_items=action_items,
+            title = item.get("title", "").strip()
+            if title:
+                titles.append(title)
+
+            for ai in item.get("action_items", [])[
+                : LLM_PARAMS.max_action_items_per_rec
+            ]:
+                all_action_items.append(
+                    ActionItemDto(
+                        description=str(ai),
+                        display_order=len(all_action_items) + 1,
+                    )
                 )
+
+        if not all_action_items:
+            return None
+
+        combined_title = (
+            titles[0] if len(titles) == 1 else f"{default_category} Improvements"
+        )
+        combined_description = (
+            "; ".join(titles)
+            if titles
+            else f"{default_category} improvements identified."
+        )
+
+        recommendations: List[RecommendationDto] = [
+            RecommendationDto(
+                category=default_category,  # type: ignore[arg-type]
+                impact_level=highest_impact,  # type: ignore[arg-type]
+                title=combined_title,
+                description=combined_description,
+                display_order=1,
+                action_items=all_action_items,
             )
+        ]
 
         return recommendations if recommendations else None
     except (json.JSONDecodeError, KeyError, TypeError) as e:
