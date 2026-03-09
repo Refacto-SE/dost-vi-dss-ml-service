@@ -72,7 +72,7 @@ async def generate_llm_recommendations(
     from app.modules.evaluation.services.llm_client import get_llm_client
 
     # Score is high enough — no recommendations needed
-    if not section_text or success_score >= SCORE_THRESHOLDS.llm_skip:
+    if success_score >= SCORE_THRESHOLDS.llm_skip:
         return []
 
     client = get_llm_client()
