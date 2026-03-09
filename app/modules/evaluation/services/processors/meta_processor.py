@@ -14,6 +14,7 @@ from app.modules.evaluation.dto import (
 from app.modules.evaluation.analyzers import (
     ScoreCalculator,
     AiSummaryGenerator,
+    RecommendationSummaryGenerator,
 )
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ class MetaProcessor:
     def __init__(self):
         self.score_calculator = ScoreCalculator()
         self.ai_summary_generator = AiSummaryGenerator()
+        self.recommendation_summary_generator = RecommendationSummaryGenerator()
 
     def calculate_overall_score(self, sections: List[SectionEvaluationDto]) -> float:
         """
@@ -106,36 +108,26 @@ class MetaProcessor:
         logger.info(f"Determined status label: {status}")
         return status
 
-    def generate_recommendation_summary(
+    async def generate_recommendation_summary(
         self, overall_score: float, sections: List[SectionEvaluationDto]
     ) -> str:
         """
-        Generate overall recommendation summary
+                Generate overall recommendation summary from all section recommendations.
 
-        Args:
-            overall_score: Overall success score
-            sections: List of section evaluations
+                Delegates to RecommendationSummaryGenerator which calls the local LLM
+                first and falls back to rule-based generation if unavailable.
 
-        Returns:
-            Recommendation summary string
+                Args:
+                    overall_score: Overall success score
+                    sections: List of section evaluations
+
+                Returns:
+        w            Recommendation summary string (3–5 sentences)
         """
         logger.info("Generating recommendation summary")
-
-        if overall_score >= SCORE_THRESHOLDS.recommended:
-            return "The project demonstrates strong potential and is recommended for approval with continued monitoring and support."
-        elif overall_score >= SCORE_THRESHOLDS.recommended_with_conditions:
-            return "The project shows promise but requires addressing the identified areas for improvement before final approval."
-        else:
-            low_scoring = [
-                s
-                for s in sections
-                if s.success_score < SCORE_THRESHOLDS.low_scoring_section
-            ]
-            if low_scoring:
-                areas = ", ".join([s.section_name for s in low_scoring[:3]])
-                return f"The project requires significant improvements in: {areas}. Recommend substantial revisions before resubmission."
-            else:
-                return "The project needs comprehensive improvements across multiple areas before it can be recommended for approval."
+        return await self.recommendation_summary_generator.generate(
+            sections, overall_score
+        )
 
     def create_meta_evaluation(
         self,

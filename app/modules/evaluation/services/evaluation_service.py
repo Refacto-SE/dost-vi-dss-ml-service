@@ -132,7 +132,7 @@ class EvaluationService:
 
             # Step 8: Generate recommendation summary
             recommendation_summary = (
-                self.meta_processor.generate_recommendation_summary(
+                await self.meta_processor.generate_recommendation_summary(
                     overall_score, sections
                 )
             )
