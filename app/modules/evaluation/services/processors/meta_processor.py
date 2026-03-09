@@ -86,7 +86,13 @@ class MetaProcessor:
 
     def determine_status_label(self, overall_score: float) -> str:
         """
-        Determine status label based on overall score
+        Determine status label based on overall score.
+
+        Maps to frontend select values:
+            >= 75  → "Likely Successful"
+            >= 60  → "Moderate Risk"
+            >= 45  → "At Risk"
+            <  45  → "Needs Revision"
 
         Args:
             overall_score: Overall success score
@@ -94,16 +100,14 @@ class MetaProcessor:
         Returns:
             Status label string
         """
-        if overall_score >= SCORE_THRESHOLDS.highly_recommended:
-            status = "Highly Recommended"
-        elif overall_score >= SCORE_THRESHOLDS.recommended:
-            status = "Recommended"
-        elif overall_score >= SCORE_THRESHOLDS.recommended_with_conditions:
-            status = "Recommended with Conditions"
-        elif overall_score >= SCORE_THRESHOLDS.needs_improvement:
-            status = "Needs Improvement"
+        if overall_score >= SCORE_THRESHOLDS.likely_successful:
+            status = "Likely Successful"
+        elif overall_score >= SCORE_THRESHOLDS.moderate_risk:
+            status = "Moderate Risk"
+        elif overall_score >= SCORE_THRESHOLDS.at_risk:
+            status = "At Risk"
         else:
-            status = "Not Recommended"
+            status = "Needs Revision"
 
         logger.info(f"Determined status label: {status}")
         return status

@@ -105,25 +105,16 @@ class EvaluationService:
                 section_probas["marketing"] = marketing_probas
 
             # Step 6: Use the final decision model for meta-evaluation
-            try:
-                overall_score, overall_confidence, status_label = (
-                    self.decision_service.predict(sections, section_probas)
-                )
-                logger.info(
-                    "Decision model prediction: score=%.1f, confidence=%.1f, status=%s",
-                    overall_score,
-                    overall_confidence,
-                    status_label,
-                )
-            except Exception as e:
-                logger.warning(
-                    "Decision model failed (%s), falling back to weighted average", e
-                )
-                overall_score = self.meta_processor.calculate_overall_score(sections)
-                overall_confidence = self.meta_processor.calculate_overall_confidence(
-                    sections
-                )
-                status_label = self.meta_processor.determine_status_label(overall_score)
+            overall_score, overall_confidence = self.decision_service.predict(
+                sections, section_probas
+            )
+            status_label = self.meta_processor.determine_status_label(overall_score)
+            logger.info(
+                "Decision model prediction: score=%.1f, confidence=%.1f, status=%s",
+                overall_score,
+                overall_confidence,
+                status_label,
+            )
 
             # Step 7: Generate AI analysis summary
             ai_summary = await self.meta_processor.generate_ai_summary(

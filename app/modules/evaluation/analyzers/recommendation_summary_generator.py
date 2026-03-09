@@ -141,10 +141,12 @@ class RecommendationSummaryGenerator:
         Returns:
             A recommendation summary string.
         """
-        if overall_score >= SCORE_THRESHOLDS.recommended:
-            return "The project demonstrates strong potential and is recommended for approval with continued monitoring and support."
-        elif overall_score >= SCORE_THRESHOLDS.recommended_with_conditions:
-            return "The project shows promise but requires addressing the identified areas for improvement before final approval."
+        if overall_score >= SCORE_THRESHOLDS.likely_successful:
+            return "The project demonstrates strong potential and is likely to succeed. It is recommended for approval with continued monitoring and support."
+        elif overall_score >= SCORE_THRESHOLDS.moderate_risk:
+            return "The project shows promise but carries moderate risk. Addressing the identified areas for improvement is advised before final approval."
+        elif overall_score >= SCORE_THRESHOLDS.at_risk:
+            return "The project is at risk and requires substantial revisions to key areas before it can be considered for approval."
         else:
             low_scoring = [
                 s
