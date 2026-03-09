@@ -45,7 +45,7 @@ class RecommendationSummaryGenerator:
         llm_result = await self._generate_llm_summary(sections, overall_score)
         if llm_result:
             return llm_result
-
+        print(llm_result)
         logger.info("Falling back to rule-based recommendation summary")
         return self._generate_rule_based(sections, overall_score)
 

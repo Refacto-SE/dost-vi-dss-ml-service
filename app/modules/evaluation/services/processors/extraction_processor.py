@@ -144,9 +144,9 @@ class ExtractionProcessor:
                 (
                     marketing,
                     technological,
-                    financial,
-                    socio_economic,
                     management,
+                    socio_economic,
+                    financial,
                 ) = extractor.extract_aspects()
 
             logger.info(f"Aspect-only extraction completed for '{filename}'")

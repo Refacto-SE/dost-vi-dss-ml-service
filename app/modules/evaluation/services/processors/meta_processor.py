@@ -4,7 +4,7 @@ Handles calculation of meta-evaluation metrics and summaries
 """
 
 import logging
-from typing import Dict, List
+from typing import List
 from app.modules.evaluation.constants import SCORE_THRESHOLDS
 from app.modules.evaluation.dto import (
     SectionEvaluationDto,
@@ -45,7 +45,6 @@ class MetaProcessor:
         self,
         sections: List[SectionEvaluationDto],
         overall_score: float,
-        aspect_texts: Dict[str, str] | None = None,
     ) -> AnalysisSummaryDto:
         """
         Generate AI analysis summary
