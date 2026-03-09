@@ -50,7 +50,7 @@ class SectionProcessor:
         pre-flight pings to Ollama.
 
         Args:
-            extracted_details: Dictionary with extracted project details
+            proposal_extracted_details: Dictionary with extracted project details.
             tna_extracted_details: Optional dictionary with TNA aspect texts.
 
 
@@ -61,12 +61,9 @@ class SectionProcessor:
 
         logger.info("Starting concurrent section evaluations")
 
-        # Reset the availability cache so each evaluation request gets a fresh
-        # check
+        # Pre-flight availability check: result is cached with a TTL so all
+        # concurrent section evaluators reuse it without extra Ollama pings.
         llm_client = get_llm_client()
-        llm_client.reset_availability()
-
-        # All concurrent section evaluators will then read the cached value
         available = await llm_client.check_available()
         logger.info("Ollama LLM available for this request: %s", available)
 

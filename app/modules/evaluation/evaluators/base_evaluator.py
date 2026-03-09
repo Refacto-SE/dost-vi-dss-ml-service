@@ -4,7 +4,7 @@ Base class for all section evaluators
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Any
 from app.modules.evaluation.dto import (
     SectionName,
     SectionEvaluationDto,
@@ -31,8 +31,8 @@ class BaseEvaluator(ABC):
     @abstractmethod
     async def evaluate(
         self,
-        data: Dict[str, str],
-        tna_data: Optional[Dict[str, str]] = None,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
     ) -> SectionEvaluationDto:
         """
         Evaluate a section and return results

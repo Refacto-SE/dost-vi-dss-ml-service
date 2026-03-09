@@ -5,6 +5,7 @@ Interfaces with a local Ollama instance for generating action items and summarie
 
 import asyncio
 import logging
+import time
 from typing import Optional
 
 import httpx
@@ -27,30 +28,46 @@ class LLMClient:
         self.model = model or settings.ollama_model
         self.timeout = timeout or settings.ollama_timeout
 
-        # Per-request availability cache: set once per evaluation run so every
-        # section/summary call inside that run reuses the same result
+        # TTL-based availability cache: the result is reused until time have elapsed
         self._available: Optional[bool] = None
-        self._availability_lock: asyncio.Lock = asyncio.Lock()
+        self._checked_at: float = 0.0
+
+        # is instantiated at import time or during server hot-reload).
+        self._availability_lock: Optional[asyncio.Lock] = None
+
+    def _get_lock(self) -> asyncio.Lock:
+        """Return the availability lock, creating it lazily inside the running loop."""
+        if self._availability_lock is None:
+            self._availability_lock = asyncio.Lock()
+        return self._availability_lock
 
     async def check_available(self) -> bool:
         """
         Return (and cache) whether the Ollama server is reachable.
 
-        The result is memoised for the lifetime of this client instance so that
-        a single availability round-trip is shared across all concurrent section
-        evaluations.  Call :meth:`reset_availability` to force a recheck (e.g.
-        between evaluation requests).
+        The result is memoised for ``settings.llm_availability_ttl`` seconds.
+        Once the TTL expires the next call transparently re-checks Ollama and
+        refreshes the cache — no external reset call is required.
         """
-        if self._available is not None:
+        now = time.monotonic()
+        if (
+            self._available is not None
+            and now - self._checked_at < settings.llm_availability_ttl
+        ):
             return self._available
 
-        async with self._availability_lock:
+        async with self._get_lock():
             # Double-check after acquiring the lock — another coroutine may have
-            # already populated the cache while we were waiting.
-            if self._available is not None:
+            # already refreshed the cache while we were waiting.
+            now = time.monotonic()
+            if (
+                self._available is not None
+                and now - self._checked_at < settings.llm_availability_ttl
+            ):
                 return self._available
 
             self._available = await self.is_available()
+            self._checked_at = time.monotonic()
             if not self._available:
                 logger.warning(
                     "Ollama not reachable at %s — all LLM calls will be skipped "
@@ -60,8 +77,13 @@ class LLMClient:
             return self._available
 
     def reset_availability(self) -> None:
-        """Invalidate the cached availability result (call between requests)."""
-        self._available = None
+        """Force the TTL cache to expire so the next call re-checks Ollama.
+
+        Prefer relying on the automatic TTL expiry in normal operation; this
+        method is retained for testing and exceptional cases (e.g. a known
+        server restart) where an immediate recheck is desired.
+        """
+        self._checked_at = 0.0
 
     async def generate(
         self,
@@ -139,10 +161,15 @@ class LLMClient:
             return False
 
 
-# Module-level singleton — created eagerly so the asyncio.Lock is always
-_client: LLMClient = LLMClient()
+# Lazily-initialized module-level singleton. Created on first call to
+# get_llm_client() so that no LLMClient state (including the asyncio.Lock
+# inside _get_lock) is touched at import time — safe for hot-reload and tests.
+_client: Optional[LLMClient] = None
 
 
 def get_llm_client() -> LLMClient:
-    """Return the module-level LLMClient singleton."""
+    """Return the module-level LLMClient singleton, creating it on first call."""
+    global _client
+    if _client is None:
+        _client = LLMClient()
     return _client

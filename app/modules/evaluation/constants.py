@@ -123,7 +123,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 101  # test: all recommendations
+    llm_skip: float = 90  # test: all recommendations
 
 
 SCORE_THRESHOLDS = ScoreThresholds()

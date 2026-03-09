@@ -117,6 +117,7 @@ class Settings(BaseSettings):
     llm_max_recommendations: int = 3
     llm_max_action_items: int = 5
     llm_availability_timeout: float = 5.0
+    llm_availability_ttl: float = 30.0  # seconds before re-checking Ollama reachability
 
 
 @lru_cache()

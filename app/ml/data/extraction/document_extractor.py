@@ -61,10 +61,10 @@ class DocumentExtractor:
         skips all financial, organizational, and proponent extraction entirely.
 
         Args:
-            page_index: Page to start reading from (default: 2)
+            page_index: Page to start reading from (default: 1)
 
         Returns:
-            Tuple of (marketing, technological, financial, socio_economic, management)
+            Tuple of (marketing, technological, management, socio_economic, financial)
             aspects, each is a str or None when not found.
         """
         logger.info(f"Extracting aspects from '{self.filename}' (page {page_index}+)")
@@ -73,16 +73,16 @@ class DocumentExtractor:
             (
                 marketing_aspect,
                 technological_aspect,
-                financial_aspect,
-                socio_economic_aspect,
                 management_aspect,
+                socio_economic_aspect,
+                financial_aspect,
             ) = self.aspects_extractor.extract(remaining_text)
             return (
                 marketing_aspect,
                 technological_aspect,
-                financial_aspect,
-                socio_economic_aspect,
                 management_aspect,
+                socio_economic_aspect,
+                financial_aspect,
             )
         except Exception as e:
             logger.error(
@@ -139,13 +139,13 @@ class DocumentExtractor:
             # Extract project metadata
             project_title = self.title_extractor.extract(all_text)
 
-            # Delegate aspect extraction to avoid duplicating the read logic
+            # Delegate aspect extraction
             (
                 marketing_aspect,
                 technological_aspect,
-                financial_aspect,
-                socio_economic_aspect,
                 management_aspect,
+                socio_economic_aspect,
+                financial_aspect,
             ) = self.extract_aspects(page_index)
             return ProjectDetails(
                 filename=self.filename,
