@@ -178,14 +178,29 @@ cp .env.example .env
 
 1. **Install Poetry**
 
+   **macOS/Linux:**
+
    ```bash
    curl -sSL https://install.python-poetry.org | python3 -
+   ```
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
    ```
 
 2. **Install dependencies**
 
    ```bash
+   # Install all dependencies (recommended)
    poetry install --no-root
+
+   # Install without ML dependencies (faster, for dev-only work)
+   poetry install --no-root --without ml
+
+   # Install only dev dependencies
+   poetry install --no-root --only dev
    ```
 
 3. **Set up environment variables**
