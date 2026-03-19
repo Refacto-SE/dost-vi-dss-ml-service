@@ -30,6 +30,7 @@ class CleaningConfig:
     """
 
     column_strategies: Dict[str, ColumnConfig] = field(default_factory=dict)
+    columns_to_drop: list[str] = field(default_factory=list)
 
     def add_column_strategy(
         self, column_name: str, strategy: StrategyType, value: Any = None
@@ -50,7 +51,16 @@ def get_default_config() -> CleaningConfig:
     Modify this function to adjust default strategies without changing
     the core cleaning logic.
     """
-    config = CleaningConfig()
+    config = CleaningConfig(
+        columns_to_drop=[
+            "filename",
+            "proponent_name",
+            "proponent_address",
+            "proponent_email",
+            "proponent_contact_number",
+            "project_title",
+        ]
+    )
 
     # Numeric columns: use median (robust to outliers)
     config.add_column_strategy("ifund", StrategyType.MEDIAN)

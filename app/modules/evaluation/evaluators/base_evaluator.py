@@ -4,7 +4,7 @@ Base class for all section evaluators
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, List
+from typing import Dict, List, Optional, Any
 from app.modules.evaluation.dto import (
     SectionName,
     SectionEvaluationDto,
@@ -29,12 +29,17 @@ class BaseEvaluator(ABC):
         self.section_name: SectionName = section_name
 
     @abstractmethod
-    def evaluate(self, data: Dict[str, str]) -> SectionEvaluationDto:
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
         """
         Evaluate a section and return results
 
         Args:
             data: Dictionary containing all extracted data
+            tna_data: Optional dictionary with TNA aspect texts for this section
 
         Returns:
             SectionEvaluationDto object with scores and recommendations
@@ -76,6 +81,6 @@ class BaseEvaluator(ABC):
             model_version=ModelMetadataDto(
                 model_name="rule-based-evaluator",
                 version_tag="v1.0.0",
-                storage_path="N/A",
+                storage_path="N/A",  # rule-based; no trained model file
             ),
         )

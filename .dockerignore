@@ -49,11 +49,7 @@ docs/
 
 # Large data files
 *.csv
-*.pkl
-*.h5
-*.joblib
-*.parquet
-*.feather
+
 
 # Documents
 *.pdf

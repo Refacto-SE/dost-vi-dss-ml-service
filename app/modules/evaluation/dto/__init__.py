@@ -3,7 +3,7 @@ Evaluation Module - DTOs
 Data Transfer Objects for project evaluation
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Literal
 
 SectionName = Literal[
@@ -124,13 +124,14 @@ class EvaluationRequest(BaseModel):
     )
     tna_content: str = Field(..., description="Base64 encoded TNA document (PDF/DOCX)")
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "proposal_content": "JVBERi0xLjQKJeLjz9...",
                 "tna_content": "JVBERi0xLjQKJeLjz9...",
             }
         }
+    )
 
 
 class MLResponseDto(BaseModel):
@@ -142,8 +143,8 @@ class MLResponseDto(BaseModel):
     meta_evaluation: MetaEvaluationDto
     analysis_summary: AnalysisSummaryDto
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "proponent": {
                     "name": "Tech Innovations Inc.",
@@ -171,6 +172,7 @@ class MLResponseDto(BaseModel):
                 },
             }
         }
+    )
 
 
 __all__ = [

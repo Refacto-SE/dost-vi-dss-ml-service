@@ -1,0 +1,5 @@
+{
+  "input_type": "bert_embeddings",
+  "aspect": "socio_economic",
+  "embedding_dimension": 384
+}

@@ -1,6 +1,7 @@
 """
 Extraction Processor
-Simplified processor that delegates all extraction to DocumentPreprocessor
+Simplified processor that delegates all extraction to DocumentExtractor
+and enriches results with BERT embeddings and organizational feature vectors.
 """
 
 import tempfile
@@ -8,7 +9,13 @@ import os
 import logging
 from typing import Dict, Any, Optional
 from app.modules.evaluation.dto import ProponentDto, ProjectDto
-from app.ml.data.preprocess.document_preprocessor import DocumentPreprocessor
+from app.ml.data.extraction.document_extractor import DocumentExtractor
+from app.modules.evaluation.services.processors.bert_feature_extractor import (
+    BERTFeatureExtractor,
+)
+from app.modules.evaluation.services.processors.organizational_feature_extractor import (
+    OrganizationalFeatureExtractor,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -17,15 +24,20 @@ class ExtractionProcessor:
     """
     Processor for extracting information from documents
 
-    This class now serves as a thin wrapper around DocumentPreprocessor,
-    which handles all the actual extraction logic.
+    This class now serves as a thin wrapper around DocumentExtractor,
+    which handles all the actual extraction logic, then enriches the
+    result with BERT embeddings and organizational feature vectors.
     """
+
+    def __init__(self):
+        self._bert_extractor = BERTFeatureExtractor()
+        self._org_extractor = OrganizationalFeatureExtractor()
 
     async def extract_all_details(
         self, proposal_bytes: bytes, filename: str = "No filename provided"
     ) -> Optional[Dict[str, Any]]:
         """
-        Extract all project details using DocumentPreprocessor
+        Extract all project details using DocumentExtractor
 
         This is the main extraction method that handles everything:
         - Financial details
@@ -43,22 +55,45 @@ class ExtractionProcessor:
         """
         temp_file = None
         try:
-            # Create temporary file for DocumentPreprocessor
+            # Create temporary file for DocumentExtractor
             with tempfile.NamedTemporaryFile(
                 delete=False, suffix=".pdf", mode="wb"
             ) as temp_file:
                 temp_file.write(proposal_bytes)
                 temp_path = temp_file.name
 
-            # Extract using DocumentPreprocessor
-            with DocumentPreprocessor(temp_path, filename) as preprocessor:
-                details = preprocessor.extract_project_details()
+            # Extract using DocumentExtractor
+            with DocumentExtractor(temp_path, filename) as extractor:
+                details = extractor.extract_project_details()
 
                 if details and details.is_valid:
                     logger.info(
                         f"Successfully extracted all project details from {filename}"
                     )
-                    return details.to_dict()
+                    extracted = details.to_dict()
+
+                    # Enrich with BERT embeddings for aspect evaluators
+                    try:
+                        extracted = self._bert_extractor.enrich(extracted)
+                    except Exception as e:
+                        logger.warning(
+                            "BERT enrichment failed, evaluators will use zero vectors: %s",
+                            e,
+                        )
+
+                    # Enrich with organizational feature vector
+                    try:
+                        extracted = self._org_extractor.enrich(extracted)
+                    except Exception as e:
+                        logger.warning(
+                            "Organizational feature enrichment failed: %s", e
+                        )
+
+                    return extracted
+                elif details and not details.is_valid:
+                    errors = details.get_errors()
+                    logger.warning(f"Document '{filename}' is invalid: {errors}")
+                    return None
                 else:
                     logger.warning(f"Could not extract valid details from {filename}")
                     return None
@@ -78,6 +113,65 @@ class ExtractionProcessor:
                     except Exception as e:
                         logger.warning(f"Failed to delete temp file {temp_path}: {e}")
 
+    async def extract_aspects_only(
+        self, proposal_bytes: bytes, filename: str = "No filename provided"
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Extract only the five aspect sections from a document.
+
+        Skips all financial, organizational, proponent, and metadata extraction
+        as well as BERT embedding enrichment — significantly faster when only
+        aspect text is needed.
+
+        Args:
+            proposal_bytes: PDF file bytes
+            filename: Original filename
+
+        Returns:
+            Dictionary with keys: marketing_aspect, technological_aspect,
+            financial_aspect, socio_economic_aspect, management_aspect.
+            Returns None on failure.
+        """
+        temp_file = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                delete=False, suffix=".pdf", mode="wb"
+            ) as temp_file:
+                temp_file.write(proposal_bytes)
+                temp_path = temp_file.name
+
+            with DocumentExtractor(temp_path, filename) as extractor:
+                (
+                    marketing,
+                    technological,
+                    management,
+                    socio_economic,
+                    financial,
+                ) = extractor.extract_aspects()
+
+            logger.info(f"Aspect-only extraction completed for '{filename}'")
+            return {
+                "marketing_aspect": marketing,
+                "technological_aspect": technological,
+                "financial_aspect": financial,
+                "socio_economic_aspect": socio_economic,
+                "management_aspect": management,
+            }
+
+        except Exception as e:
+            logger.error(
+                f"Aspect-only extraction failed for '{filename}': {e}", exc_info=True
+            )
+            return None
+        finally:
+            if temp_file:
+                temp_path = temp_file.name
+                if os.path.exists(temp_path):
+                    try:
+                        os.unlink(temp_path)
+                    except Exception as e:
+                        logger.warning(f"Failed to delete temp file {temp_path}: {e}")
+
     def extract_proponent(self, extracted_details: Dict[str, Any]) -> ProponentDto:
         """
         Extract proponent information from already-extracted details
@@ -89,6 +183,7 @@ class ExtractionProcessor:
             ProponentDto with proponent information
         """
         logger.info("Creating ProponentDto from extracted details")
+
         return ProponentDto(
             name=extracted_details.get("proponent_name") or "Unknown Organization",
             address=extracted_details.get("proponent_address") or "Address not found",
@@ -118,7 +213,7 @@ class ExtractionProcessor:
         duration_str = "36"
 
         # Sector from enterprise type
-        sector = extracted_details.get("enterprise_type") or "Unknown"
+        sector = extracted_details.get("sector") or "Unknown"
 
         # Project title
         title = extracted_details.get("project_title") or "Untitled Project"

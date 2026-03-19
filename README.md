@@ -47,6 +47,7 @@ The ML service is a specialized Python-based API that handles all machine learni
 - FastAPI-based REST endpoints for prediction and recommendations
 - Serialized model storage using `.pkl` files
 - Scalable inference pipeline
+- LLM-powered action items and analysis summaries via local Ollama (with automatic rule-based fallback)
 - Internal authentication for secure backend communication
 - Comprehensive error handling and logging
 
@@ -93,18 +94,21 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ## 🛠️ Tech Stack
 
-| Technology       | Purpose                        |
-| ---------------- | ------------------------------ |
-| **Python**       | Programming language           |
-| **FastAPI**      | High-performance API framework |
-| **scikit-learn** | Machine learning algorithms    |
-| **XGBoost**      | Gradient boosting models       |
-| **pandas**       | Data manipulation and analysis |
-| **NumPy**        | Numerical computing            |
-| **Poetry**       | Dependency management          |
-| **pytest**       | Testing framework              |
-| **ruff**         | Linting and formatting         |
-| **Docker**       | Containerization               |
+| Technology                | Purpose                          |
+| ------------------------- | -------------------------------- |
+| **Python**                | Programming language (3.12-3.14) |
+| **FastAPI**               | High-performance API framework   |
+| **scikit-learn**          | Machine learning algorithms      |
+| **PyTorch**               | Deep learning framework          |
+| **Sentence Transformers** | Text embeddings (BERT)           |
+| **spaCy**                 | NLP processing pipeline          |
+| **Ollama**                | Local LLM inference server       |
+| **pandas**                | Data manipulation and analysis   |
+| **NumPy**                 | Numerical computing              |
+| **Poetry**                | Dependency management            |
+| **pytest**                | Testing framework                |
+| **ruff**                  | Linting and formatting           |
+| **Docker**                | Containerization                 |
 
 ---
 
@@ -131,7 +135,7 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 Before running this service, ensure you have:
 
-- **Python**: 3.12 or higher
+- **Python**: 3.12 to 3.14
 - **Poetry**: Latest version for dependency management
 - **Docker**: Optional, for containerized deployment
 
@@ -141,13 +145,30 @@ Before running this service, ensure you have:
 
 Create a `.env` file in the root directory based on `.env.example`:
 
-```env
-# Internal Authentication
-ML_SERVICE_AUTH_KEY=your_secure_internal_key
+```bash
+cp .env.example .env
 ```
 
+| Variable              | Default                                  | Required | Description                                                               |
+| --------------------- | ---------------------------------------- | :------: | ------------------------------------------------------------------------- |
+| `ML_SERVICE_AUTH_KEY` | —                                        |    ✅    | Shared Bearer token between this service and the NestJS backend           |
+| `APP_NAME`            | `DOST VI DSS ML Service`                 |          | Application display name                                                  |
+| `APP_VERSION`         | `0.2.1`                                  |          | Application version                                                       |
+| `DEBUG`               | `False`                                  |          | Enable debug mode                                                         |
+| `LOG_LEVEL`           | `INFO`                                   |          | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`)                       |
+| `MAX_FILE_SIZE_MB`    | `50`                                     |          | Maximum upload file size in MB                                            |
+| `MODEL_PATH`          | `trained_models/`                        |          | Path to trained `.pkl` model files                                        |
+| `ENABLE_BERT`         | `True`                                   |          | Enable BERT/Sentence Transformer embeddings                               |
+| `BERT_MODEL_NAME`     | `sentence-transformers/all-MiniLM-L6-v2` |          | Sentence Transformer model to use                                         |
+| `BERT_BATCH_SIZE`     | `32`                                     |          | Batch size for BERT inference                                             |
+| `BERT_DEVICE`         | _(auto)_                                 |          | Device for BERT inference: `cpu`, `cuda`, `mps`, or blank for auto-detect |
+| `ENABLE_SPACY`        | `False`                                  |          | Enable spaCy NLP pipeline (only needed for data processing scripts)       |
+| `OLLAMA_BASE_URL`     | `http://localhost:11434`                 |          | Ollama server URL                                                         |
+| `OLLAMA_MODEL`        | `granite3.3`                             |          | Ollama model to use for LLM generation                                    |
+| `OLLAMA_TIMEOUT`      | `120.0`                                  |          | Ollama request timeout in seconds                                         |
+
 > ⚠️ Never commit `.env` files to version control
-> ⚠️ The authentication key must match the backend configuration
+> ⚠️ `ML_SERVICE_AUTH_KEY` must match the value configured in the backend
 
 ---
 
@@ -157,14 +178,29 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 1. **Install Poetry**
 
+   **macOS/Linux:**
+
    ```bash
    curl -sSL https://install.python-poetry.org | python3 -
+   ```
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
    ```
 
 2. **Install dependencies**
 
    ```bash
+   # Install all dependencies (recommended)
    poetry install --no-root
+
+   # Install without ML dependencies (faster, for dev-only work)
+   poetry install --no-root --without ml
+
+   # Install only dev dependencies
+   poetry install --no-root --only dev
    ```
 
 3. **Set up environment variables**
@@ -180,13 +216,54 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
    poetry run pre-commit install
    ```
 
-5. **Start the service**
+5. **Set up Ollama** (optional but recommended for AI-powered recommendations)
+
+   The service uses a local [Ollama](https://ollama.com) instance to generate LLM-powered action items and analysis summaries. If Ollama is unavailable, the service automatically falls back to rule-based generation — no errors are thrown.
+
+   **Install Ollama:**
+
+   ```bash
+   # macOS / Linux
+   curl -fsSL https://ollama.com/install.sh | sh
+   ```
+
+   Or download the installer from [ollama.com](https://ollama.com/download).
+
+   **Pull the required model:**
+
+   ```bash
+   ollama pull granite3.3
+   ```
+
+   > 💡 The default model is `granite3.3`. You can override this by setting `OLLAMA_MODEL` in your `.env` file (e.g., `OLLAMA_MODEL=llama3.2`).
+
+   **Start the Ollama server** (runs automatically on macOS after install; start manually if needed):
+
+   ```bash
+   ollama serve
+   ```
+
+   Verify it is running:
+
+   ```bash
+   curl http://localhost:11434/api/tags
+   ```
+
+   **Configure in `.env`** (optional — defaults shown):
+
+   ```env
+   OLLAMA_BASE_URL=http://localhost:11434
+   OLLAMA_MODEL=granite3.3
+   OLLAMA_TIMEOUT=120.0
+   ```
+
+6. **Start the service**
 
    ```bash
    poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
-6. **Verify the service**
+7. **Verify the service**
 
    ```
    GET http://localhost:8000/
@@ -215,14 +292,14 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ### Data Processing Scripts
 
-The project includes custom Poetry scripts for data preprocessing and cleaning:
+The project includes custom Poetry scripts for data preprocessing, cleaning, and NLP processing:
 
-#### Preprocess
+#### Extraction
 
 Extract project details from raw PDF and DOCX documents:
 
 ```bash
-poetry run preprocess
+poetry run extraction
 ```
 
 **What it does:**
@@ -256,10 +333,26 @@ poetry run cleaning
 - Prepares data for model training
 - Exports cleaned dataset
 
+#### NLP Processing
+
+Run NLP pipeline for text processing and embedding generation:
+
+```bash
+poetry run nlp
+```
+
+**What it does:**
+
+- Processes text data through spaCy pipeline
+- Generates BERT embeddings using Sentence Transformers
+- Performs sentence tokenization, word tokenization, and POS tagging
+- Saves processed data with NLP features to CSV
+
 **Configuration:**
 
-- Script location: `app/ml/data/preprocess/main.py`
-- Script location: `app/ml/data/cleaning/main.py`
+- Extraction script: `app/ml/data/extraction/main.py`
+- Cleaning script: `app/ml/data/cleaning/main.py`
+- NLP script: `app/ml/nlp/main.py`
 - Defined in `pyproject.toml` under `[tool.poetry.scripts]`
 
 ---

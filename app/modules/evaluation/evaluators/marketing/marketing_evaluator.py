@@ -1,0 +1,90 @@
+"""
+Marketing Evaluator
+Orchestrates prediction, SHAP explanation, and action item generation
+for the Market Potential section.
+"""
+
+import logging
+from typing import Any, Dict, Optional
+
+import numpy as np
+
+from ..base_evaluator import BaseEvaluator
+from . import (
+    MarketingPredictor,
+    MarketingShapExplainer,
+    MarketingActionItemGenerator,
+)
+from app.modules.evaluation.constants import get_aspect_model_metadata
+from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
+
+logger = logging.getLogger(__name__)
+
+
+class MarketingEvaluator(BaseEvaluator):
+    """Evaluate marketing strategy section"""
+
+    def __init__(self):
+        # super().__init__(SectionIds.MARKETING, "Market Potential")
+        self._predictor = MarketingPredictor()
+        self._explainer = MarketingShapExplainer()
+        self._generator = MarketingActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("marketing")
+
+    async def evaluate(
+        self,
+        data: Dict[str, Any],
+        tna_data: Optional[Dict[str, Any]] = None,
+    ) -> SectionEvaluationDto:
+        """
+        Evaluate marketing strategy and market analysis.
+
+        Args:
+            data: Extracted project data dictionary containing marketing fields
+                  and a ``bert_embeddings`` key with a numpy array (dim=384).
+            tna_data: Optional TNA aspect texts for additional LLM context.
+
+        Returns:
+            SectionEvaluationDto with marketing analysis results.
+        """
+        logger.info("Evaluating Market Potential section")
+        org_dim = self._model_meta.feature_dimension or 8
+
+        # Use marketing-specific BERT embeddings, fall back to combined
+        feature_vector: np.ndarray = data.get(
+            "marketing_bert_embeddings",
+            data.get("bert_embeddings", np.zeros(org_dim, dtype=np.float32)),
+        )
+
+        # 1. Predict
+        success_score, confidence_score = self._predictor.predict(feature_vector)
+
+        # 2. Explain
+        explanation = self._explainer.explain(
+            feature_vector=feature_vector,
+            success_score=success_score,
+        )
+
+        # 3. Generate action items / recommendations
+        tna_text = (tna_data or {}).get("marketing_aspect", "")
+        recommendations = await self._generator.generate(data, success_score, tna_text)
+
+        logger.info(
+            "Marketing evaluation completed: score=%.1f, confidence=%.1f",
+            success_score,
+            confidence_score,
+        )
+
+        return SectionEvaluationDto(
+            section_id=self.section_id,
+            section_name=self.section_name,
+            success_score=success_score,
+            confidence_score=confidence_score,
+            explanation=explanation,
+            recommendations=recommendations,
+            model_version=ModelMetadataDto(
+                model_name="marketing-aspect-classifier",
+                version_tag="v1.0.0",
+                storage_path="trained_models/aspect_models/marketing/model.pkl",
+            ),
+        )
