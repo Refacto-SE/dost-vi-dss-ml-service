@@ -24,6 +24,12 @@ RUN --mount=type=cache,target=/tmp/poetry_cache \
 
 FROM python:3.12.7-slim AS runtime
 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    tesseract-ocr \
+    tesseract-ocr-eng && \
+    rm -rf /var/lib/apt/lists/*
+
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

@@ -55,9 +55,7 @@ class ProjectDetails:
         return self._validate_fields(required_fields, optional_fields)
 
     def _validate_fields(self, required: list, optional: list) -> bool:
-        return all(r is not None for r in required) and any(
-            o is not None for o in optional
-        )
+        return all(r is not None for r in required)
 
     def get_errors(self) -> list[str]:
         """
