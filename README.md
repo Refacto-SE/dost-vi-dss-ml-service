@@ -133,10 +133,14 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ## 📋 Prerequisites
 
-Before running this service, ensure you have:
+Before running this service locally, ensure you have:
 
 - **Python**: 3.12 to 3.14
 - **Poetry**: Latest version for dependency management
+- **Tesseract OCR**: Required for PDF extraction and OCR parsing
+  - **macOS:** `brew install tesseract tesseract-lang`
+  - **Ubuntu/Debian:** `sudo apt-get install tesseract-ocr tesseract-ocr-eng`
+  - **Windows:** Download the installer from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki)
 - **Docker**: Optional, for containerized deployment
 
 ---
