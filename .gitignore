@@ -42,6 +42,7 @@ tmp/
 
 *.doc
 
+*.xlsx
 
 # Python packaging artifacts
 *.egg-info/

@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     # ── ML Data Paths ────────────────────────────────────────────────────
     model_path: str = "trained_models/"
     data_root_dir: Path = Path(__file__).resolve().parents[1] / "ml" / "data"
-    test_data_subdir: str = "test"
+    test_data_subdir: str = ""
 
     @property
     def project_root(self) -> Path:

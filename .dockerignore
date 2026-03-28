@@ -55,6 +55,7 @@ docs/
 *.pdf
 *.docx
 *.doc
+*.xlsx
 
 # Logs
 *.log
