@@ -7,12 +7,11 @@ from pathlib import Path
 import typer
 
 from .config import get_default_config
+from .label_merger import LabelMerger
 from .refund_label_extractor import RefundLabelExtractor
 from .utils import EXCEL_DIR
 
 logger = logging.getLogger(__name__)
-
-app = typer.Typer()
 
 
 def main(
@@ -25,7 +24,7 @@ def main(
     If --excel-path is not provided, uses all .xlsx files
     found in the default Excel directory.
     """
-    # Configure logging
+
     config_path = Path(__file__).with_name("logging.toml")
     if config_path.is_file():
         with config_path.open("rb") as f:
@@ -56,15 +55,16 @@ def main(
     if data_path is not None:
         config.data_filename = Path(data_path).name
 
-    with RefundLabelExtractor(resolved, config) as extractor:
-        result = extractor.extract()
+    extractor = RefundLabelExtractor(config)
+    clean_df = extractor.extract(resolved)
 
-        if result is not None:
-            extractor.save()
-            logger.info("Labeling completed successfully")
-        else:
-            logger.error("Labeling failed — no data extracted")
-            raise typer.Exit(code=1)
+    if clean_df is not None:
+        merger = LabelMerger(config)
+        merger.merge_and_save(clean_df)
+        logger.info("Labeling completed successfully")
+    else:
+        logger.error("Labeling failed — no data extracted")
+        raise typer.Exit(code=1)
 
 
 def _find_all_excel_files() -> list[Path]:
