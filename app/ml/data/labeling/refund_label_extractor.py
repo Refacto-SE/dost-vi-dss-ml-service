@@ -207,8 +207,8 @@ class RefundLabelExtractor:
             }
         )
 
-        clean_df[self.config.target_rate_col] = pd.to_numeric(
-            clean_df[self.config.target_rate_col], errors="coerce"
+        clean_df[self.config.target_rate_col] = (
+            pd.to_numeric(clean_df[self.config.target_rate_col], errors="coerce") * 100
         )
 
         # Append hint so merger knows what column in data.csv this record should map to!

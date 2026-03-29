@@ -6,7 +6,7 @@ from typing import Any
 import pandas as pd
 from app.core.config import settings
 
-EXCEL_DIR: Path = settings.data_root_dir / "raw" / "excel"
+EXCEL_DIR: Path = settings.data_root_dir / "raw" / "repayments"
 OUTPUT_CSV_DIR: Path = settings.csv_dir
 
 

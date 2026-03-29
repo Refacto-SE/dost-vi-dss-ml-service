@@ -108,7 +108,7 @@ class TestValidExtraction:
         result = RefundLabelExtractor(config).extract([valid_workbook])
         assert result is not None
         assert result["identifier"].tolist() == ["Project A", "Project B", "Project C"]
-        assert result["rate_of_refund"].tolist() == pytest.approx([0.85, 0.92, 0.78])
+        assert result["rate_of_refund"].tolist() == pytest.approx([85, 92, 78])
         assert result["status_of_refund"].tolist() == [
             "Complete",
             "Ongoing",
@@ -170,7 +170,7 @@ class TestDuplicateStrategies:
         assert result is not None
         row = result[result["identifier"] == "Project A"]
         assert len(row) == 1
-        assert row.iloc[0]["rate_of_refund"] == pytest.approx(0.95)
+        assert row.iloc[0]["rate_of_refund"] == pytest.approx(95)
 
     def test_first_strategy_keeps_first(self, workbook_with_duplicates):
         result = RefundLabelExtractor(self._config("first")).extract(
@@ -179,7 +179,7 @@ class TestDuplicateStrategies:
         assert result is not None
         row = result[result["identifier"] == "Project A"]
         assert len(row) == 1
-        assert row.iloc[0]["rate_of_refund"] == pytest.approx(0.85)
+        assert row.iloc[0]["rate_of_refund"] == pytest.approx(85)
 
     def test_flag_strategy_keeps_all(self, workbook_with_duplicates):
         result = RefundLabelExtractor(self._config("flag")).extract(
@@ -215,11 +215,12 @@ class TestLabelMerger:
         output_path = tmp_path / "labeled.csv"
 
         clean_df = RefundLabelExtractor(config).extract([valid_workbook])
+        assert clean_df is not None
         LabelMerger(config).merge_and_save(clean_df, output_path)
 
         result = pd.read_csv(output_path)
         a = result[result["proponent_name"] == "Project A"]
-        assert a.iloc[0]["rate_of_refund"] == pytest.approx(0.85)
+        assert a.iloc[0]["rate_of_refund"] == pytest.approx(85)
 
     def test_unmatched_rows_have_null_labels(self, valid_workbook, tmp_path, config):
         (tmp_path / config.data_filename).write_text("proponent_name\nNo-Match\n")
@@ -227,6 +228,7 @@ class TestLabelMerger:
         output_path = tmp_path / "labeled.csv"
 
         clean_df = RefundLabelExtractor(config).extract([valid_workbook])
+        assert clean_df is not None
         LabelMerger(config).merge_and_save(clean_df, output_path)
 
         result = pd.read_csv(output_path)
