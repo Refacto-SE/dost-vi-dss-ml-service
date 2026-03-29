@@ -337,6 +337,21 @@ poetry run cleaning
 - Prepares data for model training
 - Exports cleaned dataset
 
+#### Labeling
+
+Merge refund labels into the cleaned dataset:
+
+```bash
+poetry run labeling
+```
+
+**What it does:**
+
+- Reads refund workbooks from the labeling input directory
+- Extracts rate and status of refund labels
+- Merges labels with the cleaned CSV data
+- Writes a labeled csv dataset
+
 #### NLP Processing
 
 Run NLP pipeline for text processing and embedding generation:
@@ -356,6 +371,7 @@ poetry run nlp
 
 - Extraction script: `app/ml/data/extraction/main.py`
 - Cleaning script: `app/ml/data/cleaning/main.py`
+- Labeling script: `app/ml/data/labeling/main.py`
 - NLP script: `app/ml/nlp/main.py`
 - Defined in `pyproject.toml` under `[tool.poetry.scripts]`
 
