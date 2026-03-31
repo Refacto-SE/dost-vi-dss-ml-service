@@ -169,14 +169,21 @@ class DataLoader:
         if self.df is None:
             raise ValueError("df is None")
 
-        logger.info("Preparing target labels (target: Status)")
+        status_col = self.target_config.status_column
+        logger.info(f"Preparing target labels (target: {status_col})")
 
-        label_classes_array = self.df["Status"].unique()
+        if status_col not in self.df.columns:
+            raise ValueError(
+                f"Column '{status_col}' not found in dataset. "
+                "Cannot prepare status target labels."
+            )
+
+        label_classes_array = self.df[status_col].unique()
         self.label_classes = label_classes_array
         logger.info(f"  Target classes: {label_classes_array}")
 
         label_to_idx = {label: idx for idx, label in enumerate(label_classes_array)}
-        self.labels = np.array([label_to_idx[label] for label in self.df["Status"]])
+        self.labels = np.array([label_to_idx[label] for label in self.df[status_col]])
 
         self._log_class_distribution()
 

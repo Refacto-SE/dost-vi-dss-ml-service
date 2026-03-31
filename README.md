@@ -339,7 +339,7 @@ poetry run cleaning
 
 #### Labeling
 
-Merge refund labels into the cleaned dataset:
+Merge refund labels into the extracted dataset before cleaning:
 
 ```bash
 poetry run labeling
@@ -349,8 +349,8 @@ poetry run labeling
 
 - Reads refund workbooks from the labeling input directory
 - Extracts rate and status of refund labels
-- Merges labels with the cleaned CSV data
-- Writes a labeled csv dataset
+- Merges labels with the intermediate extracted CSV (default `data.csv`)
+- Writes a labeled CSV dataset (default `labeled.csv`) that the cleaning step consumes
 
 #### NLP Processing
 

@@ -10,11 +10,6 @@ EXCEL_DIR: Path = settings.data_root_dir / "raw" / "repayments"
 OUTPUT_CSV_DIR: Path = settings.csv_dir
 
 
-def normalize_column_name(column_name: str) -> str:
-    """Normalize a column name for tolerant matching."""
-    return "".join(ch for ch in str(column_name).lower() if ch.isalnum())
-
-
 def normalize_identifier(value: Any) -> str:
     """Normalize identifier values for resilient merges."""
     if pd.isna(value):

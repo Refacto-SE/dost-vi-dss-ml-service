@@ -78,9 +78,9 @@ class RefundLabelExtractor:
         if not path.exists():
             raise FileNotFoundError(f"Excel workbook not found: {path}")
 
-        if path.suffix not in {".xlsx", ".xls"}:
+        if path.suffix not in {".xlsx", ".xlsm"}:
             raise ValueError(
-                f"Unsupported file format '{path.suffix}'. Expected .xlsx or .xls"
+                f"Unsupported file format '{path.suffix}'. Expected .xlsx or .xlsm"
             )
 
         xl = pd.ExcelFile(path, engine="openpyxl")
@@ -254,7 +254,7 @@ class RefundLabelExtractor:
         return clean_df
 
     def _validate_records(self, clean_df: pd.DataFrame) -> pd.DataFrame:
-        """Drop unmatachable rows and log data quality warnings."""
+        """Drop unmatchable rows and log data quality warnings."""
         if clean_df is None or clean_df.empty:
             return clean_df
 
