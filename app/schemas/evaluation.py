@@ -87,8 +87,9 @@ class SectionEvaluationDto(BaseModel):
 
     section_name: SectionName
     section_id: str
-    success_score: float = Field(
-        ..., ge=0, le=100, description="Score between 0 and 100"
+    success_label: str = Field(
+        ...,
+        description="Classification label derived from the ML score: 'High', 'Medium', or 'Low'",
     )
     confidence_score: float = Field(
         ..., ge=0, le=100, description="Confidence score between 0 and 100"

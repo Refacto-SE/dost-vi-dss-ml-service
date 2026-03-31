@@ -95,7 +95,9 @@ class AiSummaryGenerator:
         lines: List[str] = [f"Overall Score: {overall_score:.1f}/100\n", "Sections:"]
         for s in sections:
             insight = s.explanation.key_insights or "No insight available"
-            lines.append(f"  - {s.section_name}: {s.success_score:.1f}/100 — {insight}")
+            lines.append(
+                f"  - {s.section_name}: {s._success_score:.1f}/100 — {insight}"
+            )
         lines.append(
             "\nGenerate a concise executive summary for this project evaluation."
         )
@@ -164,7 +166,7 @@ class AiSummaryGenerator:
 
         # Identify high-scoring sections
         high_performers = [
-            s for s in sections if s.success_score >= SCORE_THRESHOLDS.high_performer
+            s for s in sections if s._success_score >= SCORE_THRESHOLDS.high_performer
         ]
 
         for section in high_performers:
@@ -204,8 +206,8 @@ class AiSummaryGenerator:
 
         # Identify low-scoring sections
         low_performers = sorted(
-            [s for s in sections if s.success_score < SCORE_THRESHOLDS.low_performer],
-            key=lambda x: x.success_score,
+            [s for s in sections if s._success_score < SCORE_THRESHOLDS.low_performer],
+            key=lambda x: x._success_score,
         )
 
         for section in low_performers:
@@ -247,11 +249,11 @@ class AiSummaryGenerator:
 
         # Financial market readiness
         if financial_section:
-            if financial_section.success_score >= SCORE_THRESHOLDS.high_performer:
+            if financial_section._success_score >= SCORE_THRESHOLDS.high_performer:
                 assessment_parts.append(
                     "Financial structure indicates strong market readiness with appropriate funding balance and sound economic viability"
                 )
-            elif financial_section.success_score >= SCORE_THRESHOLDS.solid_foundation:
+            elif financial_section._success_score >= SCORE_THRESHOLDS.solid_foundation:
                 assessment_parts.append(
                     "Financial planning is acceptable but could be optimized for better market positioning and economic sustainability"
                 )
