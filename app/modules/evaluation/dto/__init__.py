@@ -3,7 +3,7 @@ Evaluation Module - DTOs
 Data Transfer Objects for project evaluation
 """
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 from typing import List, Literal
 
 SectionName = Literal[
@@ -78,7 +78,10 @@ class SectionEvaluationDto(BaseModel):
 
     section_name: SectionName = Field(..., description="Name of the section")
     section_id: str = Field(..., description="Unique section identifier")
-    success_score: float = Field(..., ge=0, le=100, description="Success score (0-100)")
+    success_label: str = Field(
+        ...,
+        description="Classification label derived from the ML score: 'High', 'Medium', or 'Low'",
+    )
     confidence_score: float = Field(
         ..., ge=0, le=100, description="Confidence score (0-100)"
     )
@@ -87,6 +90,12 @@ class SectionEvaluationDto(BaseModel):
         default_factory=list, description="List of recommendations"
     )
     model_version: ModelMetadataDto
+
+    # Private attribute — not serialised to JSON.
+    # Holds the raw numeric success score (0–100) so that
+    # DecisionService (final_decision_service.py) can build its
+    # meta-feature vector without exposing the number in the API response.
+    _success_score: float = PrivateAttr(default=0.0)
 
 
 class MetaEvaluationDto(BaseModel):

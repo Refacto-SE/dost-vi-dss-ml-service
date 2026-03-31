@@ -43,7 +43,7 @@ class ScoreCalculator:
 
         for section in sections:
             weight = weights.get(section.section_id, 1.0)
-            total_weighted_score += section.success_score * weight
+            total_weighted_score += section._success_score * weight
             total_weight += weight
 
         if total_weight == 0:

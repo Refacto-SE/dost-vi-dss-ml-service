@@ -15,6 +15,7 @@ from . import (
 )
 from app.modules.evaluation.constants import SectionIds
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
+from app.ml.training.config.target_config import TargetConfig
 
 logger = logging.getLogger(__name__)
 
@@ -59,23 +60,27 @@ class EnvironmentalEvaluator(BaseEvaluator):
         # 1. Predict (rule-based — no sklearn model yet for this aspect)
         success_score, confidence_score = self._predictor.predict(data)
 
-        # 2. Explain
+        # 2. Classify score into label using TargetConfig thresholds
+        success_label = TargetConfig().classify_score(success_score)
+
+        # 3. Explain
         explanation = self._explainer.explain(success_score=success_score)
 
-        # 3. Generate action items / recommendations
+        # 4. Generate action items / recommendations
         # Environmental has no direct TNA aspect; pass empty string
         recommendations = await self._generator.generate(data, success_score, "")
 
         logger.info(
-            "Environmental evaluation completed: score=%.1f, confidence=%.1f",
+            "Environmental evaluation completed: score=%.1f, label=%s, confidence=%.1f",
             success_score,
+            success_label,
             confidence_score,
         )
 
-        return SectionEvaluationDto(
+        dto = SectionEvaluationDto(
             section_id=self.section_id,
             section_name=self.section_name,
-            success_score=success_score,
+            success_label=success_label,
             confidence_score=confidence_score,
             explanation=explanation,
             recommendations=recommendations,
@@ -85,3 +90,5 @@ class EnvironmentalEvaluator(BaseEvaluator):
                 storage_path="N/A",  # rule-based; no trained model file
             ),
         )
+        dto._success_score = success_score
+        return dto
