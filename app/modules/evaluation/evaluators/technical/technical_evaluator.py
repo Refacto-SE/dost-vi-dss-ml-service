@@ -75,7 +75,7 @@ class TechnicalEvaluator(BaseEvaluator):
 
         # 4. Generate action items / recommendations
         tna_text = (tna_data or {}).get("technological_aspect", "")
-        recommendations = await self._generator.generate(data, success_score, tna_text)
+        recommendations = await self._generator.generate(data, success_label, tna_text)
 
         logger.info(
             "Technical evaluation completed: score=%.1f, label=%s, confidence=%.1f",

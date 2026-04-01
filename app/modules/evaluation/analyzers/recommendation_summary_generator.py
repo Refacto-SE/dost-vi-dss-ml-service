@@ -106,9 +106,7 @@ class RecommendationSummaryGenerator:
         ]
 
         for section in sections:
-            lines.append(
-                f"\n[{section.section_name}] (Score: {section._success_score:.1f}/100)"
-            )
+            lines.append(f"\n[{section.section_name}] (Rating: {section.success_label}")
             if not section.recommendations:
                 lines.append("  - No recommendations.")
                 continue

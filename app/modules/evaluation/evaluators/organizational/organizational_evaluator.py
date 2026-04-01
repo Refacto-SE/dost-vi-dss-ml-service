@@ -75,7 +75,7 @@ class OrganizationalEvaluator(BaseEvaluator):
         # 4. Generate action items / recommendations
         # Organizational uses management_aspect as the closest TNA counterpart
         tna_text = (tna_data or {}).get("management_aspect", "")
-        recommendations = await self._generator.generate(data, success_score, tna_text)
+        recommendations = await self._generator.generate(data, success_label, tna_text)
 
         logger.info(
             "Organizational evaluation completed: score=%.1f, label=%s, confidence=%.1f",
