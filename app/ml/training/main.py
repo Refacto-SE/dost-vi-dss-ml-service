@@ -9,7 +9,7 @@ This script orchestrates the complete training process:
 
 Target variable is configured via TargetConfig:
 - TargetVariable.STATUS: predict project status (default)
-- TargetVariable.REPAYMENT: predict repayment performance class
+- TargetVariable.rate_of_refund: predict rate_of_refund performance class
 """
 
 import logging

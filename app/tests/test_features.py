@@ -26,7 +26,7 @@ class TestOrganizationalFeatureBuilder:
                 "ifund": [100000, 200000, 50000, 10000],
                 "total_project_cost": [500000, 1000000, 250000, 50000],
                 "proponent_equity": [100000, 300000, 50000, 10000],
-                "repayment_rate": [0.8, 0.9, 0.7, 0.6],
+                "rate_of_refund_rate": [0.8, 0.9, 0.7, 0.6],
                 "Status": ["Approved", "Approved", "Rejected", "Pending"],
             }
         )
@@ -112,7 +112,7 @@ class TestFeaturePipeline:
                 "ifund": [100000, 200000, 50000],
                 "total_project_cost": [500000, 1000000, 250000],
                 "proponent_equity": [100000, 300000, 50000],
-                "repayment_rate": [0.8, 0.9, 0.7],
+                "rate_of_refund_rate": [0.8, 0.9, 0.7],
                 "Status": ["Approved", "Approved", "Rejected"],
             }
         )
