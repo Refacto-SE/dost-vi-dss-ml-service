@@ -13,7 +13,7 @@ from typing import List
 class TargetVariable(str, Enum):
     """Supported target variables for training."""
 
-    STATUS = "Status"
+    STATUS = "status_of_repayment"
     REPAYMENT = "repayment_class"
 
 
@@ -37,7 +37,7 @@ class TargetConfig:
     target: TargetVariable = TargetVariable.REPAYMENT
 
     # Status target settings
-    status_column: str = "status"
+    status_column: str = "status_of_refund"
 
     # Repayment target settings
     repayment_column: str = "rate_of_refund"

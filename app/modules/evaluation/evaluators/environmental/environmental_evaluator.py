@@ -68,7 +68,7 @@ class EnvironmentalEvaluator(BaseEvaluator):
 
         # 4. Generate action items / recommendations
         # Environmental has no direct TNA aspect; pass empty string
-        recommendations = await self._generator.generate(data, success_score, "")
+        recommendations = await self._generator.generate(data, success_label, "")
 
         logger.info(
             "Environmental evaluation completed: score=%.1f, label=%s, confidence=%.1f",

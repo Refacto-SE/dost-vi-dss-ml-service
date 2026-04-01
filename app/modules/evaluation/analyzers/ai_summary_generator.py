@@ -96,7 +96,7 @@ class AiSummaryGenerator:
         for s in sections:
             insight = s.explanation.key_insights or "No insight available"
             lines.append(
-                f"  - {s.section_name}: {s._success_score:.1f}/100 — {insight}"
+                f"  - {s.section_name}: {s.success_label} ({s._success_score:.1f}/100) — {insight}"
             )
         lines.append(
             "\nGenerate a concise executive summary for this project evaluation."
