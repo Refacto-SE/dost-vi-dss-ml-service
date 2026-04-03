@@ -28,6 +28,7 @@ class AspectConfig:
             "financial",
             "management",
             "socio_economic",
+            "environmental",
         ]
         if self.aspect_name not in valid_aspects:
             raise ValueError(

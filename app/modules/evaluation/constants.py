@@ -324,6 +324,7 @@ ASPECT_FIELDS: Tuple[Tuple[str, str], ...] = (
     ("financial_aspect", "financial_bert_embeddings"),
     ("management_aspect", "management_bert_embeddings"),
     ("socio_economic_aspect", "socio_economic_bert_embeddings"),
+    ("environmental_aspect", "environmental_bert_embeddings"),
 )
 
 

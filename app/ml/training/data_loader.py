@@ -38,6 +38,7 @@ class DataLoader:
         "financial",
         "management",
         "socio_economic",
+        "environmental",
     ]
 
     # Organizational feature columns — must match OrganizationalFeatureBuilder.ORGANIZATIONAL_FEATURES

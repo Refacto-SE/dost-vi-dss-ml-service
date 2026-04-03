@@ -21,6 +21,7 @@ class ProjectDetails:
     technological_aspect: str | None
     financial_aspect: str | None
     socio_economic_aspect: str | None
+    environmental_aspect: str | None
     management_aspect: str | None
 
     # Proponent information
@@ -45,6 +46,7 @@ class ProjectDetails:
             self.technological_aspect,
             self.financial_aspect,
             self.socio_economic_aspect,
+            self.environmental_aspect,
             self.management_aspect,
         ]
         optional_fields = [
@@ -95,6 +97,9 @@ class ProjectDetails:
         if self.socio_economic_aspect is None:
             errors.append("Invalid socio_economic_aspect")
 
+        if self.environmental_aspect is None:
+            errors.append("Invalid environmental_aspect")
+
         return errors
 
     def to_dict(self) -> dict:
@@ -120,4 +125,5 @@ class ProjectDetails:
             "financial_aspect": self.financial_aspect,
             "management_aspect": self.management_aspect,
             "socio_economic_aspect": self.socio_economic_aspect,
+            "environmental_aspect": self.environmental_aspect,
         }

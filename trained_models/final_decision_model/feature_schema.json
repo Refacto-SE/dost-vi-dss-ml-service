@@ -23,10 +23,14 @@
       "type": "probabilities"
     },
     {
+      "model": "environmental_aspect",
+      "type": "probabilities"
+    },
+    {
       "model": "organizational",
       "type": "probabilities"
     }
   ],
-  "total_dimension": 18,
+  "total_dimension": 21,
   "num_classes_per_model": 3
 }

@@ -146,6 +146,7 @@ class ExtractionProcessor:
                     technological,
                     management,
                     socio_economic,
+                    environmental,
                     financial,
                 ) = extractor.extract_aspects()
 
@@ -155,6 +156,7 @@ class ExtractionProcessor:
                 "technological_aspect": technological,
                 "financial_aspect": financial,
                 "socio_economic_aspect": socio_economic,
+                "environmental_aspect": environmental,
                 "management_aspect": management,
             }
 

@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     @property
     def raw_data_dir(self) -> Path:
         """Directory for raw data files."""
-        return self.data_root_dir / "raw" / self.test_data_subdir
+        return self.data_root_dir / "raw" / "proposals"
 
     # ── Extraction / OCR ────────────────────────────────────────────────
     ocr_force_all_pages: bool = False
@@ -78,18 +78,19 @@ class Settings(BaseSettings):
     # ── NLP Pipeline Flags ───────────────────────────────────────────────
     enable_spacy: bool = False
     enable_bert: bool = True
-
-    # ── spaCy Configuration ──────────────────────────────────────────────
-    spacy_model: str = "en_core_web_trf"
-    spacy_batch_size: int = 25
-    spacy_disable_components: List[str] = []
-    spacy_text_columns: List[str] = [
+    nlp_text_columns: List[str] = [
         "technological_aspect",
         "financial_aspect",
         "marketing_aspect",
         "management_aspect",
         "socio_economic_aspect",
+        "environmental_aspect",
     ]
+
+    # ── NLP Configuration ────────────────────────────────────────────────
+    spacy_model: str = "en_core_web_trf"
+    spacy_batch_size: int = 25
+    spacy_disable_components: List[str] = []
 
     # ── BERT Configuration ───────────────────────────────────────────────
     bert_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"

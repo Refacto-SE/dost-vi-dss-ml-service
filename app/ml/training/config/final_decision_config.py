@@ -13,7 +13,7 @@ from typing import List
 class FinalDecisionConfig:
     """Configuration for final decision model (meta-model) training."""
 
-    num_base_models: int = 6  # 5 aspects + 1 organizational
+    num_base_models: int = 7  # 5 aspects + 1 environmental + 1 organizational
     expected_aspects: List[str] = field(
         default_factory=lambda: [
             "marketing",
@@ -21,6 +21,7 @@ class FinalDecisionConfig:
             "financial",
             "management",
             "socio_economic",
+            "environmental",
         ]
     )
 
