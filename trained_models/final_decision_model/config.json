@@ -10,6 +10,6 @@
     "environmental_aspect",
     "organizational"
   ],
-  "classifier": "LogisticRegression",
+  "classifier": "RandomForest",
   "random_state": 42
 }
