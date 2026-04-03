@@ -1,10 +1,10 @@
-"""Module for text processing using spaCy and BERT."""
+"""NLP Pipeline Module for text processing using spaCy and BERT."""
 
 
 __all__ = ["NLPPipeline", "BERTIntegration"]
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> object:
     """Resolve exports lazily to avoid importing optional runtimes at package load."""
     if name == "NLPPipeline":
         from app.ml.nlp.nlp_pipeline import NLPPipeline
