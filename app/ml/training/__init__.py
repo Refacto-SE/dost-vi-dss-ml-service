@@ -7,7 +7,7 @@ machine learning system:
 - Aspect-specific model training
 - Organizational model training
 - Final decision model training (meta-model)
-- Configurable target variable (Status or repayment_class)
+- Configurable target variable (status or rate_of_refund)
 """
 
 from app.ml.training.aspect_model_trainer import AspectModelTrainer

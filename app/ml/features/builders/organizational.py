@@ -36,7 +36,6 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
         "ifund",
         "total_project_cost",
         "proponent_equity",
-        # "repayment_rate",
     ]
 
     def __init__(self, config: Dict[str, Any] | None = None):

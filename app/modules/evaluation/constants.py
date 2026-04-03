@@ -124,7 +124,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 101  # temp: for demo
+    llm_skip: str = "High"  # temp: for demo
 
 
 SCORE_THRESHOLDS = ScoreThresholds()

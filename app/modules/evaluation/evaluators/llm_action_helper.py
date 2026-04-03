@@ -46,7 +46,7 @@ _SYSTEM_PROMPT = (
 async def generate_llm_recommendations(
     section_name: str,
     section_text: str,
-    success_score: float,
+    success_label: str,
     data: Dict[str, Any],
     fallback_recommendations: List[RecommendationDto],
     category: str = "Operations",
@@ -59,7 +59,7 @@ async def generate_llm_recommendations(
     Args:
         section_name: Name of the evaluation section
         section_text: The raw aspect text for this section
-        success_score: Predicted success score (0-100)
+        success_label: Predicted success classification label (Low/Medium/High)
         data: Full extracted project data
         fallback_recommendations: Rule-based recommendations to use on failure
         category: Default category for LLM-generated recs
@@ -72,11 +72,11 @@ async def generate_llm_recommendations(
     from app.modules.evaluation.services.llm_client import get_llm_client
 
     # Score is high enough — no recommendations needed
-    if success_score >= SCORE_THRESHOLDS.llm_skip:
+    if success_label == SCORE_THRESHOLDS.llm_skip:
         return []
 
     client = get_llm_client()
-    prompt = _build_prompt(section_name, section_text, success_score, data, tna_text)
+    prompt = _build_prompt(section_name, section_text, success_label, data, tna_text)
 
     try:
         response = await client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
@@ -103,7 +103,7 @@ async def generate_llm_recommendations(
 def _build_prompt(
     section_name: str,
     section_text: str,
-    success_score: float,
+    success_label: str,
     data: Dict[str, Any],
     tna_text: str = "",
 ) -> str:
@@ -126,7 +126,7 @@ def _build_prompt(
         f"Project: {project_title}\n"
         f"Sector: {sector}\n"
         f"Section: {section_name}\n"
-        f"ML Score: {success_score:.1f}/100\n\n"
+        f"Rating: {success_label}\n\n"
         f"Section Content:\n{truncated}\n"
         f"{tna_section}"
         f"Generate improvement recommendations for this section {section_name}."

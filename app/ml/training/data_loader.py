@@ -3,7 +3,7 @@ Data loader module for hierarchical ML pipeline.
 
 Handles data loading, label preparation, and train-test splitting.
 Feature engineering is delegated to app/ml/features module.
-Target variable is driven by TargetConfig (Status or repayment_class).
+Target variable is driven by TargetConfig (Status or rate_of_refund_class).
 """
 
 import ast
@@ -162,7 +162,7 @@ class DataLoader:
         if self.target_config.is_status_target:
             self._prepare_status_labels()
         else:
-            self._prepare_repayment_labels()
+            self._prepare_rate_of_refund_labels()
 
     def _prepare_status_labels(self) -> None:
         """Prepare Status as the target variable."""
@@ -187,34 +187,38 @@ class DataLoader:
 
         self._log_class_distribution()
 
-    def _prepare_repayment_labels(self) -> None:
-        """Prepare repayment classification as the target variable."""
+    def _prepare_rate_of_refund_labels(self) -> None:
+        """Prepare rate_of_refund classification as the target variable."""
         if self.df is None:
             raise ValueError("df is None")
 
-        logger.info("Preparing target labels (target: repayment_class)")
+        logger.info("Preparing target labels (target: rate_of_refund_class)")
 
-        col = self.target_config.repayment_column
+        col = self.target_config.rate_of_refund_column
         if col not in self.df.columns:
             raise ValueError(
                 f"Column '{col}' not found in dataset. "
-                "Cannot prepare repayment target labels."
+                "Cannot prepare rate_of_refund target labels."
             )
 
-        # Classify repayment rates into categories
-        repayment_classes = self.df[col].apply(self.target_config.classify_repayment)
+        # Classify rate_of_refund rates into categories
+        rate_of_refund_classes = self.df[col].apply(
+            self.target_config.classify_rate_of_refund
+        )
 
-        self.label_classes = np.array(self.target_config.repayment_class_labels)
+        self.label_classes = np.array(self.target_config.rate_of_refund_class_labels)
         label_to_idx = {
             label: idx
-            for idx, label in enumerate(self.target_config.repayment_class_labels)
+            for idx, label in enumerate(self.target_config.rate_of_refund_class_labels)
         }
-        self.labels = np.array([label_to_idx[label] for label in repayment_classes])
+        self.labels = np.array(
+            [label_to_idx[label] for label in rate_of_refund_classes]
+        )
 
         logger.info(
-            f"  Thresholds: Low < {self.target_config.repayment_low_threshold}% | "
-            f"Medium < {self.target_config.repayment_medium_threshold}% | "
-            f"High >= {self.target_config.repayment_medium_threshold}%"
+            f"  Thresholds: Low < {self.target_config.rate_of_refund_low_threshold}% | "
+            f"Medium < {self.target_config.rate_of_refund_medium_threshold}% | "
+            f"High >= {self.target_config.rate_of_refund_medium_threshold}%"
         )
         self._log_class_distribution()
 
@@ -280,10 +284,18 @@ class DataLoader:
         self.prepare_aspect_embeddings()
         self.prepare_labels()
 
-        # Drop repayment_rate after labels are prepared — it must not become a feature
-        if self.df is not None and "repayment_rate" in self.df.columns:
-            self.df.drop(columns=["repayment_rate"], inplace=True)
-            logger.info("Dropped column: repayment_rate (used only for target labels)")
+        # Drop the configured target columns after labels are prepared so they
+        # cannot be used as input features.
+        target_config = getattr(self, "target_config", TargetConfig())
+        cols_to_drop = [
+            target_config.status_column,
+            target_config.rate_of_refund_column,
+        ]
+        if self.df is not None:
+            for col in cols_to_drop:
+                if col in self.df.columns:
+                    self.df.drop(columns=[col], inplace=True)
+                    logger.info(f"Dropped target column: {col}")
 
         self.prepare_organizational_features()
         self.create_splits()

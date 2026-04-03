@@ -107,7 +107,7 @@ class RecommendationSummaryGenerator:
 
         for section in sections:
             lines.append(
-                f"\n[{section.section_name}] (Score: {section.success_score:.1f}/100)"
+                f"\n[{section.section_name}] (Rating: {section.success_label})"
             )
             if not section.recommendations:
                 lines.append("  - No recommendations.")
@@ -151,7 +151,7 @@ class RecommendationSummaryGenerator:
             low_scoring = [
                 s
                 for s in sections
-                if s.success_score < SCORE_THRESHOLDS.low_scoring_section
+                if s._success_score < SCORE_THRESHOLDS.low_scoring_section
             ]
             if low_scoring:
                 areas = ", ".join([s.section_name for s in low_scoring[:3]])
