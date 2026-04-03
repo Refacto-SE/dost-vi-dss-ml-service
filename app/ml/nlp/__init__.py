@@ -1,11 +1,10 @@
-"""NLP Pipeline module with lazy exports for optional dependencies."""
+"""Module for text processing using spaCy and BERT."""
 
-from typing import Any
 
 __all__ = ["NLPPipeline", "BERTIntegration"]
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str):
     """Resolve exports lazily to avoid importing optional runtimes at package load."""
     if name == "NLPPipeline":
         from app.ml.nlp.nlp_pipeline import NLPPipeline
