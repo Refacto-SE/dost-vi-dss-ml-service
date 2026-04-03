@@ -37,10 +37,10 @@ class TargetConfig:
     target: TargetVariable = TargetVariable.REPAYMENT
 
     # Status target settings
-    status_column: str = "Status"
+    status_column: str = "status"
 
     # Repayment target settings
-    repayment_column: str = "repayment_rate"
+    repayment_column: str = "rate_of_refund"
     repayment_low_threshold: float = 60.0
     repayment_medium_threshold: float = 95.0
     repayment_class_labels: List[str] = field(

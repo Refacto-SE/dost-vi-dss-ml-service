@@ -87,7 +87,12 @@ class DataCleaning:
         if total_missing == 0:
             return
 
+        self._fill_status_of_refund()
+        self._fill_refund_rate()
+
         for column, cfg in self.config.column_strategies.items():
+            if column not in self.df.columns:
+                continue
             if not self.df[column].isna().any():
                 continue
 
@@ -96,6 +101,54 @@ class DataCleaning:
 
         remaining = self.df.isna().sum().sum()
         logger.info(f"Missing values filled: {total_missing - remaining}")
+
+    def _fill_status_of_refund(self) -> None:
+        """Fill missing values for the status_of_refund column if configured."""
+        if self.df is None:
+            raise ValueError("Dataframe has not been initialized")
+        status_column = self.config.status_of_refund_column
+        if status_column not in self.df.columns:
+            return
+
+        status_config = self.config.column_strategies.get(status_column)
+        if status_config is None:
+            return
+        if not self.df[status_column].isna().any():
+            return
+
+        strategy = create_strategy(status_config.strategy, value=status_config.value)
+        self.df[status_column] = strategy.fill(self.df[status_column])
+
+    def _fill_refund_rate(self) -> None:
+        """Fill rate_of_refund using status_of_refund-aware defaults."""
+        if self.df is None:
+            raise ValueError("Dataframe has not been initialized")
+        rate_column = self.config.rate_of_refund_column
+        status_column = self.config.status_of_refund_column
+        if rate_column not in self.df.columns:
+            return
+        if status_column not in self.df.columns:
+            return
+        if not self.df[rate_column].isna().any():
+            return
+
+        ongoing_status_value = self.config.ongoing_refund_status_value
+        ongoing_fill_value = self.config.refund_rate_ongoing_value
+        ongoing_mask = self.df[status_column] == ongoing_status_value
+        ongoing_missing = ongoing_mask & self.df[rate_column].isna()
+        if ongoing_missing.any():
+            self.df.loc[ongoing_missing, rate_column] = ongoing_fill_value
+
+        remaining_missing = self.df[rate_column].isna()
+        if remaining_missing.any():
+            rate_config = self.config.column_strategies.get(rate_column)
+            if rate_config is None:
+                return
+            strategy = create_strategy(rate_config.strategy, value=rate_config.value)
+            filled_series = strategy.fill(self.df[rate_column])
+            self.df.loc[remaining_missing, rate_column] = filled_series.loc[
+                remaining_missing
+            ]
 
     def _remove_duplicates(self) -> None:
         if self.df is None:

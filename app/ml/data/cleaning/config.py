@@ -31,6 +31,10 @@ class CleaningConfig:
 
     column_strategies: Dict[str, ColumnConfig] = field(default_factory=dict)
     columns_to_drop: list[str] = field(default_factory=list)
+    status_of_refund_column: str = "status_of_refund"
+    rate_of_refund_column: str = "rate_of_refund"
+    ongoing_refund_status_value: str = "Ongoing w/ refund"
+    refund_rate_ongoing_value: float = 100.0
 
     def add_column_strategy(
         self, column_name: str, strategy: StrategyType, value: Any = None
@@ -74,6 +78,10 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy("organization_type", StrategyType.MODE)
     config.add_column_strategy("enterprise_type", StrategyType.MODE)
 
+    # Target variables
+    config.add_column_strategy(config.status_of_refund_column, StrategyType.MODE)
+    config.add_column_strategy(config.rate_of_refund_column, StrategyType.MEDIAN)
+
     # Text/aspect columns: fill with "not available"
     config.add_column_strategy(
         "marketing_aspect", StrategyType.CONSTANT, value="not available"
@@ -89,22 +97,6 @@ def get_default_config() -> CleaningConfig:
     )
     config.add_column_strategy(
         "socio_economic_aspect", StrategyType.CONSTANT, value="not available"
-    )
-    config.add_column_strategy(
-        "proponent_name", StrategyType.CONSTANT, value="not available"
-    )
-    config.add_column_strategy(
-        "proponent_email", StrategyType.CONSTANT, value="not available"
-    )
-    config.add_column_strategy(
-        "proponent_address", StrategyType.CONSTANT, value="not available"
-    )
-    config.add_column_strategy(
-        "proponent_contact_number", StrategyType.CONSTANT, value="not available"
-    )
-    config.add_column_strategy("filename", StrategyType.CONSTANT, value="not available")
-    config.add_column_strategy(
-        "project_title", StrategyType.CONSTANT, value="not available"
     )
 
     return config
