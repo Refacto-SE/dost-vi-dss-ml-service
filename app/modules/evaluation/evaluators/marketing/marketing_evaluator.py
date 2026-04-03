@@ -61,7 +61,7 @@ class MarketingEvaluator(BaseEvaluator):
         success_score, confidence_score = self._predictor.predict(feature_vector)
 
         # 2. Classify score into label using TargetConfig thresholds
-        success_label = TargetConfig().classify_score(success_score)
+        success_label = TargetConfig().classify_rate_of_refund(success_score).title()
 
         # 3. Explain
         explanation = self._explainer.explain(

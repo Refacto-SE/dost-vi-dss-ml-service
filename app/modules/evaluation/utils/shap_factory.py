@@ -39,7 +39,7 @@ def create_shap_explainer(model, background_shape=(1, 384)):
             logger.error(
                 f"Failed to initialise any SHAP explainer for {model_name}: {e2}"
             )
-            raise e2
+            raise
 
 
 def get_explainer_for_model(model_path: Path, background_shape=(1, 384)):

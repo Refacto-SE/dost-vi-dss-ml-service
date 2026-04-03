@@ -69,7 +69,7 @@ class BaseEvaluator(ABC):
             SectionEvaluationDto object
         """
 
-        success_label = TargetConfig().classify_score(score)
+        success_label = TargetConfig().classify_rate_of_refund(score).title()
 
         dto = SectionEvaluationDto(
             section_id=self.section_id,

@@ -284,12 +284,18 @@ class DataLoader:
         self.prepare_aspect_embeddings()
         self.prepare_labels()
 
-        # Drop rate_of_refund_rate after labels are prepared — it must not become a feature
-        if self.df is not None and "rate_of_refund_rate" in self.df.columns:
-            self.df.drop(columns=["rate_of_refund_rate"], inplace=True)
-            logger.info(
-                "Dropped column: rate_of_refund_rate (used only for target labels)"
-            )
+        # Drop the configured target columns after labels are prepared so they
+        # cannot be used as input features.
+        target_config = getattr(self, "target_config", TargetConfig())
+        cols_to_drop = [
+            target_config.status_column,
+            target_config.rate_of_refund_column,
+        ]
+        if self.df is not None:
+            for col in cols_to_drop:
+                if col in self.df.columns:
+                    self.df.drop(columns=[col], inplace=True)
+                    logger.info(f"Dropped target column: {col}")
 
         self.prepare_organizational_features()
         self.create_splits()

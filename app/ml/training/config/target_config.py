@@ -13,8 +13,8 @@ from typing import List
 class TargetVariable(str, Enum):
     """Supported target variables for training."""
 
-    STATUS = "status_of_rate_of_refund"
-    rate_of_refund = "rate_of_refund_class"
+    STATUS = "status_of_refund"
+    rate_of_refund = "rate_of_refund"
 
 
 @dataclass
@@ -79,25 +79,6 @@ class TargetConfig:
             return "medium"
         else:
             return "high"
-
-    def classify_score(self, score: float) -> str:
-        """Map a 0–100 ML success score to a title-case classification label.
-
-        Uses the same thresholds as ``classify_rate_of_refund`` so that the
-        section-level labels stay consistent with the training configuration.
-
-        Args:
-            score: Numeric success score in [0, 100].
-
-        Returns:
-            One of ``"Low"``, ``"Medium"``, or ``"High"``.
-        """
-        if score < self.rate_of_refund_low_threshold:
-            return "Low"
-        elif score < self.rate_of_refund_medium_threshold:
-            return "Medium"
-        else:
-            return "High"
 
 
 __all__ = ["TargetVariable", "TargetConfig"]
