@@ -16,6 +16,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from app.ml.training.config.target_config import TargetConfig
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -32,26 +33,10 @@ class DataLoader:
     app/ml/features pipeline before using this loader.
     """
 
-    ASPECTS = [
-        "marketing",
-        "technological",
-        "financial",
-        "management",
-        "socio_economic",
-        "environmental",
-    ]
+    ASPECTS = settings.EXPECTED_ASPECTS
 
     # Organizational feature columns — must match OrganizationalFeatureBuilder.ORGANIZATIONAL_FEATURES
-    ORGANIZATIONAL_FEATURES = [
-        "profit_status",
-        "organization_type",
-        "enterprise_type",
-        "years_operated",
-        "total_workers",
-        "ifund",
-        "total_project_cost",
-        "proponent_equity",
-    ]
+    ORGANIZATIONAL_FEATURES = settings.ORGANIZATIONAL_FEATURES
 
     def __init__(
         self,

@@ -8,6 +8,8 @@ financial, management, socio-economic) using BERT embeddings.
 from dataclasses import dataclass
 from typing import Optional
 
+from app.core.config import settings
+
 
 @dataclass
 class AspectConfig:
@@ -22,18 +24,10 @@ class AspectConfig:
 
     def __post_init__(self):
         """Validate aspect name."""
-        valid_aspects = [
-            "marketing",
-            "technological",
-            "financial",
-            "management",
-            "socio_economic",
-            "environmental",
-        ]
-        if self.aspect_name not in valid_aspects:
+        if self.aspect_name not in settings.EXPECTED_ASPECTS:
             raise ValueError(
                 f"Invalid aspect name: {self.aspect_name}. "
-                f"Must be one of {valid_aspects}"
+                f"Must be one of {settings.EXPECTED_ASPECTS}"
             )
 
 

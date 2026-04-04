@@ -21,19 +21,12 @@ class OrganizationalShapExplainer(BaseShapExplainer):
     """Produces human-readable explanations from SHAP values for the organizational model."""
 
     # Feature names mirror the organizational feature_schema.json order
-    FEATURE_NAMES = [
-        "profit_status",
-        "organization_type",
-        "enterprise_type",
-        "years_operated",
-        "total_workers",
-        "ifund",
-        "total_project_cost",
-        "proponent_equity",
-    ]
+    FEATURE_NAMES = settings.ORGANIZATIONAL_FEATURES
 
     def _load_shap_explainer(self) -> Any:
-        return get_explainer_for_model(_MODEL_PATH, background_shape=(1, 8))
+        return get_explainer_for_model(
+            _MODEL_PATH, background_shape=(1, len(self.FEATURE_NAMES))
+        )
 
     def _shap_aspect_label(self) -> str:
         return "organizational readiness"

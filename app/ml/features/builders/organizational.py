@@ -11,6 +11,7 @@ import pandas as pd
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 from app.ml.features.base import BaseFeatureBuilder
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -27,16 +28,7 @@ class OrganizationalFeatureBuilder(BaseFeatureBuilder):
     """
 
     # Define organizational feature columns
-    ORGANIZATIONAL_FEATURES = [
-        "profit_status",
-        "organization_type",
-        "enterprise_type",
-        "years_operated",
-        "total_workers",
-        "ifund",
-        "total_project_cost",
-        "proponent_equity",
-    ]
+    ORGANIZATIONAL_FEATURES = settings.ORGANIZATIONAL_FEATURES
 
     def __init__(self, config: Dict[str, Any] | None = None):
         """

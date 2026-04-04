@@ -8,21 +8,18 @@ all aspect models and the organizational model.
 from dataclasses import dataclass, field
 from typing import List
 
+from app.core.config import settings
+
 
 @dataclass
 class FinalDecisionConfig:
     """Configuration for final decision model (meta-model) training."""
 
-    num_base_models: int = 7  # 5 aspects + 1 environmental + 1 organizational
+    num_base_models: int = (
+        len(settings.EXPECTED_ASPECTS) + 1
+    )  # aspects + 1 organizational
     expected_aspects: List[str] = field(
-        default_factory=lambda: [
-            "marketing",
-            "technological",
-            "financial",
-            "management",
-            "socio_economic",
-            "environmental",
-        ]
+        default_factory=lambda: list(settings.EXPECTED_ASPECTS)
     )
 
     # Meta-model specific settings

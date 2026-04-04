@@ -71,6 +71,28 @@ class Settings(BaseSettings):
         """Directory for raw data files."""
         return self.data_root_dir / "raw" / "proposals"
 
+    # data aspect columns used for training and processing
+    EXPECTED_ASPECTS: List[str] = [
+        "marketing",
+        "technological",
+        "financial",
+        "management",
+        "socio_economic",
+        "environmental",
+    ]
+
+    # organizational specific features used for training and processing
+    ORGANIZATIONAL_FEATURES: List[str] = [
+        "profit_status",
+        "organization_type",
+        "enterprise_type",
+        "years_operated",
+        "total_workers",
+        "ifund",
+        "total_project_cost",
+        "proponent_equity",
+    ]
+
     # ── Extraction / OCR ────────────────────────────────────────────────
     ocr_force_all_pages: bool = False
     ocr_min_text_length: int = 50
@@ -78,14 +100,7 @@ class Settings(BaseSettings):
     # ── NLP Pipeline Flags ───────────────────────────────────────────────
     enable_spacy: bool = False
     enable_bert: bool = True
-    nlp_text_columns: List[str] = [
-        "technological_aspect",
-        "financial_aspect",
-        "marketing_aspect",
-        "management_aspect",
-        "socio_economic_aspect",
-        "environmental_aspect",
-    ]
+    nlp_text_columns: List[str] = [f"{aspect}_aspect" for aspect in EXPECTED_ASPECTS]
 
     # ── NLP Configuration ────────────────────────────────────────────────
     spacy_model: str = "en_core_web_trf"
