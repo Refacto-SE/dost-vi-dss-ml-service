@@ -70,15 +70,18 @@ class EnvironmentalEvaluator(BaseEvaluator):
         # 1. Predict
         success_score, confidence_score = self._predictor.predict(feature_vector)
 
-        # 2. Explain
+        # 2. Classify score into label using TargetConfig thresholds
+        success_label = TargetConfig().classify_rate_of_refund(success_score).title()
+
+        # 3. Explain
         explanation = self._explainer.explain(
             feature_vector=feature_vector,
             success_score=success_score,
         )
 
-        # 3. Generate action items / recommendations
+        # 4. Generate action items / recommendations
         tna_text = (tna_data or {}).get("environmental_aspect", "")
-        recommendations = await self._generator.generate(data, success_score, tna_text)
+        recommendations = await self._generator.generate(data, success_label, tna_text)
 
         logger.info(
             "Environmental evaluation completed: score=%.1f, label=%s, confidence=%.1f",
