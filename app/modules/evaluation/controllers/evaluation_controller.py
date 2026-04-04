@@ -6,7 +6,6 @@ Handles project evaluation endpoints
 from fastapi import APIRouter, Depends
 from app.modules.evaluation.dto import EvaluationRequest, MLResponseDto
 from app.common.guards.auth_guard import verify_auth_key
-from app.modules.evaluation.services.evaluation_service import evaluation_service
 
 router = APIRouter()
 
@@ -35,6 +34,8 @@ async def evaluate_project(request: EvaluationRequest) -> MLResponseDto:
     Returns:
         MLResponseDto: Complete evaluation results
     """
+    from app.modules.evaluation.services.evaluation_service import evaluation_service
+
     result = await evaluation_service.evaluate_project(
         proposal_content=request.proposal_content,
         tna_content=request.tna_content,
