@@ -18,11 +18,11 @@ AspectLabel = Literal["high", "medium", "low"]
 
 
 class OrganizationalFeatures(BaseModel):
-    """Pre-encoded organisational features (must match ORGANIZATIONAL_FEATURES)."""
+    """Organisational features (categorical fields are raw string labels)."""
 
-    profit_status: int
-    organization_type: int
-    enterprise_type: int
+    profit_status: str
+    organization_type: str
+    enterprise_type: str
     years_operated: int
     total_workers: int
     ifund: float
@@ -44,10 +44,10 @@ class AspectTexts(BaseModel):
 class FeatureRecord(BaseModel):
     """Combined feature payload — org features + raw aspect texts."""
 
-    # Organisational features
-    profit_status: int
-    organization_type: int
-    enterprise_type: int
+    # Organisational features (categorical fields are raw string labels)
+    profit_status: str
+    organization_type: str
+    enterprise_type: str
     years_operated: int
     total_workers: int
     ifund: float
