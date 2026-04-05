@@ -2,14 +2,16 @@
 
 import logging
 import pandas as pd
-from typing import Optional, List
+from typing import TYPE_CHECKING, Optional, List
 
-from .spacy.pipeline import NLPPipeline as SpaCyPipeline
-from .spacy.dataframe_processor import DataFrameProcessor
 from .spacy.config import SPACY_MODEL
 from .bert.integration import BERTIntegration
 from .bert.config import BERT_BATCH_SIZE
 from app.core.config import settings
+
+if TYPE_CHECKING:
+    from .spacy.dataframe_processor import DataFrameProcessor
+    from .spacy.pipeline import NLPPipeline as SpaCyPipeline
 
 ENABLE_SPACY = settings.enable_spacy
 ENABLE_BERT = settings.enable_bert
@@ -67,9 +69,12 @@ class NLPPipeline:
         )
 
         # spaCy processing (optional)
-        self.spacy_pipeline: Optional[SpaCyPipeline] = None
-        self.df_processor: Optional[DataFrameProcessor] = None
+        self.spacy_pipeline: Optional["SpaCyPipeline"] = None
+        self.df_processor: Optional["DataFrameProcessor"] = None
         if enable_spacy:
+            from .spacy.dataframe_processor import DataFrameProcessor
+            from .spacy.pipeline import NLPPipeline as SpaCyPipeline
+
             self.spacy_pipeline = SpaCyPipeline(
                 model_name=model_name,
                 disable_components=disable_components,
