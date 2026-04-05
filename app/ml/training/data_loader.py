@@ -35,6 +35,14 @@ class DataLoader:
 
     ASPECTS = settings.EXPECTED_ASPECTS
 
+    # Per-aspect target column names in train.csv / engineered_features.csv
+    ASPECT_TARGET_COLUMNS: Dict[str, str] = {
+        aspect: f"target_{aspect}" for aspect in settings.EXPECTED_ASPECTS
+    }
+
+    # Valid label values for per-aspect targets
+    VALID_ASPECT_LABELS = ["low", "medium", "high"]
+
     # Organizational feature columns — must match OrganizationalFeatureBuilder.ORGANIZATIONAL_FEATURES
     ORGANIZATIONAL_FEATURES = settings.ORGANIZATIONAL_FEATURES
 
@@ -226,7 +234,10 @@ class DataLoader:
         if self.labels is None:
             raise ValueError("Labels not prepared. Call prepare_labels() first.")
 
-        # Create indices for splitting
+        if self.df is None:
+            raise ValueError("Data must be loaded first. Call load_data().")
+
+        # Create indices for splitting (stratify on global labels for consistency)
         indices = np.arange(len(self.labels))
         train_idx, test_idx = train_test_split(
             indices,
@@ -235,17 +246,38 @@ class DataLoader:
             stratify=self.labels,
         )
 
-        # Split aspect embeddings
+        label_to_idx = {
+            label: idx for idx, label in enumerate(self.VALID_ASPECT_LABELS)
+        }
+
+        # Split aspect embeddings — use per-aspect target column when available
         for aspect, embeddings in self.aspect_embeddings.items():
             X_train = embeddings[train_idx]
             X_test = embeddings[test_idx]
-            y_train = self.labels[train_idx]
-            y_test = self.labels[test_idx]
+
+            target_col = self.ASPECT_TARGET_COLUMNS.get(aspect)
+            if target_col and target_col in self.df.columns:
+                aspect_labels = np.array(
+                    [label_to_idx[v] for v in self.df[target_col].str.lower()]
+                )
+                y_train = aspect_labels[train_idx]
+                y_test = aspect_labels[test_idx]
+                logger.info(
+                    f"  {aspect}: using per-aspect target column '{target_col}'"
+                )
+            else:
+                # Fall back to global labels if column not present
+                y_train = self.labels[train_idx]
+                y_test = self.labels[test_idx]
+                logger.warning(
+                    f"  {aspect}: target column '{target_col}' not found — "
+                    "falling back to global labels"
+                )
 
             self.splits[f"{aspect}_aspect"] = (X_train, X_test, y_train, y_test)
             logger.info(f"  {aspect}: train={X_train.shape}, test={X_test.shape}")
 
-        # Split organizational features
+        # Split organizational features — unchanged, uses global labels
         if self.organizational_features is None:
             raise ValueError("Organizational features not prepared.")
 
