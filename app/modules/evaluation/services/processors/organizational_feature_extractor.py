@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 _BUILDER_PATH = settings.trained_models_dir / "organizational_scaler.pkl"
 
 # Feature order must match training — see feature_schema.json
-_FEATURE_COLS = OrganizationalFeatureBuilder.ORGANIZATIONAL_FEATURES
+_FEATURE_COLS = settings.ORGANIZATIONAL_FEATURES
 _CATEGORICAL_COLS = ["profit_status", "organization_type", "enterprise_type"]
 
 _builder: OrganizationalFeatureBuilder | None = None

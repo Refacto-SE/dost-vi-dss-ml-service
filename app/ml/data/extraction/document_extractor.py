@@ -53,7 +53,7 @@ class DocumentExtractor:
 
     def extract_aspects(
         self, page_index: int = 1
-    ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
+    ) -> tuple[str | None, str | None, str | None, str | None, str | None, str | None]:
         """
         Extract only the five aspect sections from the document.
 
@@ -64,7 +64,7 @@ class DocumentExtractor:
             page_index: Page to start reading from (default: 1)
 
         Returns:
-            Tuple of (marketing, technological, management, socio_economic, financial)
+            Tuple of (marketing, technological, management, socio_economic, environmental, financial)
             aspects, each is a str or None when not found.
         """
         logger.info(f"Extracting aspects from '{self.filename}' (page {page_index}+)")
@@ -75,6 +75,7 @@ class DocumentExtractor:
                 technological_aspect,
                 management_aspect,
                 socio_economic_aspect,
+                environmental_aspect,
                 financial_aspect,
             ) = self.aspects_extractor.extract(remaining_text)
             return (
@@ -82,13 +83,14 @@ class DocumentExtractor:
                 technological_aspect,
                 management_aspect,
                 socio_economic_aspect,
+                environmental_aspect,
                 financial_aspect,
             )
         except Exception as e:
             logger.error(
                 f"Aspect extraction failed for '{self.filename}': {e}", exc_info=True
             )
-            return None, None, None, None, None
+            return None, None, None, None, None, None
 
     def extract_project_details(self, page_index: int = 2) -> Optional[ProjectDetails]:
         """
@@ -145,6 +147,7 @@ class DocumentExtractor:
                 technological_aspect,
                 management_aspect,
                 socio_economic_aspect,
+                environmental_aspect,
                 financial_aspect,
             ) = self.extract_aspects(page_index)
             return ProjectDetails(
@@ -171,6 +174,7 @@ class DocumentExtractor:
                 technological_aspect=technological_aspect,
                 financial_aspect=financial_aspect,
                 socio_economic_aspect=socio_economic_aspect,
+                environmental_aspect=environmental_aspect,
                 management_aspect=management_aspect,
             )
 

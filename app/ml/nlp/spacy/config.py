@@ -22,4 +22,4 @@ BATCH_SIZE = settings.spacy_batch_size
 DISABLE_COMPONENTS: List[str] = settings.spacy_disable_components
 
 # Column Configuration
-TEXT_COLUMNS: List[str] = settings.spacy_text_columns
+TEXT_COLUMNS: List[str] = settings.nlp_text_columns

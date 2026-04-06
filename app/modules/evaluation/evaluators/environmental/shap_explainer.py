@@ -1,53 +1,53 @@
 """
 Environmental SHAP Explainer
-Generates explanations for the environmental & health impact / gender sensitivity aspect.
-
-Note: Because no sklearn model backs this aspect yet, SHAP is not applicable.
-Explanations are derived from score thresholds and key points until a trained
-model is available.
+Generates SHAP-based explanations for the environmental aspect prediction.
 """
 
 import logging
-from typing import Optional
+import pickle
+from pathlib import Path
+from typing import Any, Optional
 
-from app.modules.evaluation.dto import EvaluationExplanationDto
+import numpy as np
+
+from app.core.config import settings
+from app.modules.evaluation.evaluators.base_shap_explainer import BaseShapExplainer
 
 logger = logging.getLogger(__name__)
 
+_MODEL_PATH: Path = (
+    settings.trained_models_dir / "aspect_models" / "environmental" / "model.pkl"
+)
 
-class EnvironmentalShapExplainer:
-    """
-    Produces human-readable explanations for the environmental aspect evaluation.
+_explainer = None
 
-    SHAP support will be enabled once a dedicated trained model is available.
-    """
 
-    def explain(
-        self,
-        success_score: float,
-        fallback_key_points: Optional[list[str]] = None,
-    ) -> EvaluationExplanationDto:
-        """
-        Build an EvaluationExplanationDto from score thresholds and key points.
+def _load_explainer():
+    global _explainer
+    if _explainer is None:
+        try:
+            import shap
 
-        Args:
-            success_score: Rule-derived success score (0–100).
-            fallback_key_points: Key observations collected during scoring.
+            with open(_MODEL_PATH, "rb") as f:
+                model = pickle.load(f)
+            # KernelExplainer is model-agnostic and works with AdaBoostClassifier.
+            # A single zero-vector row is used as the background reference.
+            background = np.zeros((1, 384))
+            _explainer = shap.KernelExplainer(model.predict_proba, background)
+            logger.info("Environmental SHAP explainer initialised (KernelExplainer)")
+        except Exception as e:
+            logger.warning("Could not initialise SHAP explainer: %s", e)
+    return _explainer
 
-        Returns:
-            EvaluationExplanationDto with reasoning and key_insights.
-        """
-        key_insights = self._derive_key_insights(success_score, fallback_key_points)
-        reasoning = self._derive_reasoning(success_score, fallback_key_points)
 
-        return EvaluationExplanationDto(
-            reasoning=reasoning,
-            key_insights=key_insights,
-        )
+class EnvironmentalShapExplainer(BaseShapExplainer):
+    """Produces human-readable explanations from SHAP values for the environmental model."""
 
-    # ------------------------------------------------------------------
-    # Private helpers
-    # ------------------------------------------------------------------
+    def _load_shap_explainer(self) -> Any:
+        return _load_explainer()
+
+    def _shap_aspect_label(self) -> str:
+        return "environmental aspect quality"
 
     def _derive_key_insights(
         self, score: float, key_points: Optional[list[str]]
@@ -64,22 +64,21 @@ class EnvironmentalShapExplainer:
             "Environmental, health, and gender sensitivity aspects require development"
         )
 
-    def _derive_reasoning(self, score: float, key_points: Optional[list[str]]) -> str:
-        points_text = f" {' '.join((key_points or [])[:2])}." if key_points else ""
+    def _fallback_reasoning(self, score: float) -> str:
         if score >= 80:
             return (
-                f"Excellent environmental, health, and gender sensitivity considerations.{points_text} "
+                "Excellent environmental, health, and gender sensitivity considerations. "
                 "The project demonstrates strong commitment to sustainability and inclusivity."
             )
         if score >= 60:
             return (
-                f"Good environmental and social considerations with room for improvement.{points_text} "
+                "Good environmental and social considerations with room for improvement. "
                 "Additional focus on comprehensive impact assessment and mitigation strategies "
                 "would strengthen the proposal."
             )
         if score >= 40:
             return (
-                f"Adequate baseline environmental and social measures.{points_text} "
+                "Adequate baseline environmental and social measures. "
                 "Significant enhancements needed in environmental impact assessment, "
                 "health protocols, and gender inclusivity."
             )
@@ -88,3 +87,6 @@ class EnvironmentalShapExplainer:
             "development. Comprehensive assessments and frameworks needed across all areas "
             "to ensure project sustainability and social responsibility."
         )
+
+    def _top_feature_label(self, top_idx: int) -> str:
+        return f"embedding feature {top_idx}"

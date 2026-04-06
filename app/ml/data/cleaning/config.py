@@ -98,5 +98,8 @@ def get_default_config() -> CleaningConfig:
     config.add_column_strategy(
         "socio_economic_aspect", StrategyType.CONSTANT, value="not available"
     )
+    config.add_column_strategy(
+        "environmental_aspect", StrategyType.CONSTANT, value="not available"
+    )
 
     return config

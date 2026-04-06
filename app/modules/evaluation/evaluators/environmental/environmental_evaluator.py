@@ -7,20 +7,25 @@ for the Environmental and Health Impact & Gender Sensitivity section.
 import logging
 from typing import Any, Dict, Optional
 
+import numpy as np
+
 from ..base_evaluator import BaseEvaluator
 from . import (
     EnvironmentalPredictor,
     EnvironmentalShapExplainer,
     EnvironmentalActionItemGenerator,
 )
-from app.modules.evaluation.constants import SectionIds
+from app.modules.evaluation.constants import (
+    SectionIds,
+    get_aspect_model_metadata,
+    get_bert_embedding_dim,
+)
 from app.modules.evaluation.dto import ModelMetadataDto, SectionEvaluationDto
 from app.ml.training.config.target_config import TargetConfig
 
 logger = logging.getLogger(__name__)
 
 
-# work in progress
 class EnvironmentalEvaluator(BaseEvaluator):
     """Evaluate environmental and health impact & gender sensitivity section"""
 
@@ -32,6 +37,7 @@ class EnvironmentalEvaluator(BaseEvaluator):
         self._predictor = EnvironmentalPredictor()
         self._explainer = EnvironmentalShapExplainer()
         self._generator = EnvironmentalActionItemGenerator()
+        self._model_meta = get_aspect_model_metadata("environmental")
 
     async def evaluate(
         self,
@@ -43,12 +49,9 @@ class EnvironmentalEvaluator(BaseEvaluator):
 
         Args:
             data: Extracted project data dictionary containing:
-                - environmental_aspect: Description of environmental impact
-                - health_aspect: Description of health and safety considerations
-                - gender_aspect: Description of gender sensitivity measures
+                - environmental_bert_embeddings: BERT embeddings for environmental aspect
+                - bert_embeddings: Combined BERT embeddings (fallback)
             tna_data: Optional TNA aspect texts for additional LLM context.
-                Environmental has no direct TNA counterpart; this is accepted
-                for interface consistency.
 
         Returns:
             SectionEvaluationDto with evaluation results.
@@ -57,18 +60,28 @@ class EnvironmentalEvaluator(BaseEvaluator):
             "Evaluating Environmental and Health Impact & Gender Sensitivity section"
         )
 
-        # 1. Predict (rule-based — no sklearn model yet for this aspect)
-        success_score, confidence_score = self._predictor.predict(data)
+        # Use environmental-specific BERT embeddings, fall back to combined
+        bert_dim = get_bert_embedding_dim()
+        feature_vector: np.ndarray = data.get(
+            "environmental_bert_embeddings",
+            data.get("bert_embeddings", np.zeros(bert_dim, dtype=np.float32)),
+        )
+
+        # 1. Predict
+        success_score, confidence_score = self._predictor.predict(feature_vector)
 
         # 2. Classify score into label using TargetConfig thresholds
         success_label = TargetConfig().classify_rate_of_refund(success_score).title()
 
         # 3. Explain
-        explanation = self._explainer.explain(success_score=success_score)
+        explanation = self._explainer.explain(
+            feature_vector=feature_vector,
+            success_score=success_score,
+        )
 
         # 4. Generate action items / recommendations
-        # Environmental has no direct TNA aspect; pass empty string
-        recommendations = await self._generator.generate(data, success_label, "")
+        tna_text = (tna_data or {}).get("environmental_aspect", "")
+        recommendations = await self._generator.generate(data, success_label, tna_text)
 
         logger.info(
             "Environmental evaluation completed: score=%.1f, label=%s, confidence=%.1f",
@@ -85,9 +98,9 @@ class EnvironmentalEvaluator(BaseEvaluator):
             explanation=explanation,
             recommendations=recommendations,
             model_version=ModelMetadataDto(
-                model_name="environmental-rule-based",
-                version_tag="v1.0.0",
-                storage_path="N/A",  # rule-based; no trained model file
+                model_name=self._model_meta.model_name,
+                version_tag=self._model_meta.version_tag,
+                storage_path=self._model_meta.storage_path,
             ),
         )
         dto._success_score = success_score
