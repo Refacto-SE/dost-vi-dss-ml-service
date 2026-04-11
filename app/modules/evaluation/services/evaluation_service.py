@@ -81,6 +81,19 @@ class EvaluationService:
                     "Failed to extract project details from tna document"
                 )
 
+            # Step 2b: Validate proponent names match across documents
+            logger.info("Validating proponent name match between documents")
+            tna_proponent_name = (
+                await self.extraction_processor.extract_proponent_name_from_bytes(
+                    tna_bytes, filename="TNA Document"
+                )
+            )
+
+            self.extraction_processor.validate_proponent_match(
+                proposal_name=proposal_extracted_details.get("proponent_name"),
+                tna_name=tna_proponent_name,
+            )
+
             # Step 3: Extract proponent information from extracted details
             proponent = self.extraction_processor.extract_proponent(
                 proposal_extracted_details

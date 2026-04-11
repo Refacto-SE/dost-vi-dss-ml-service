@@ -4,8 +4,6 @@ Simplified processor that delegates all extraction to DocumentExtractor
 and enriches results with BERT embeddings and organizational feature vectors.
 """
 
-import tempfile
-import os
 import logging
 from typing import Dict, Any, Optional
 from app.modules.evaluation.dto import ProponentDto, ProjectDto
@@ -15,6 +13,12 @@ from app.modules.evaluation.services.processors.bert_feature_extractor import (
 )
 from app.modules.evaluation.services.processors.organizational_feature_extractor import (
     OrganizationalFeatureExtractor,
+)
+from app.common.exceptions.http_exceptions import BadRequestException
+from app.modules.evaluation.services.utils.normalization import normalize_company_name
+from app.modules.evaluation.services.utils.file_manager import (
+    create_temp_file,
+    cleanup_temp_file,
 )
 
 logger = logging.getLogger(__name__)
@@ -55,12 +59,7 @@ class ExtractionProcessor:
         """
         temp_file = None
         try:
-            # Create temporary file for DocumentExtractor
-            with tempfile.NamedTemporaryFile(
-                delete=False, suffix=".pdf", mode="wb"
-            ) as temp_file:
-                temp_file.write(proposal_bytes)
-                temp_path = temp_file.name
+            temp_path, temp_file = create_temp_file(proposal_bytes)
 
             # Extract using DocumentExtractor
             with DocumentExtractor(temp_path, filename) as extractor:
@@ -104,14 +103,7 @@ class ExtractionProcessor:
             )
             return None
         finally:
-            # Clean up temporary file
-            if temp_file:
-                temp_path = temp_file.name
-                if os.path.exists(temp_path):
-                    try:
-                        os.unlink(temp_path)
-                    except Exception as e:
-                        logger.warning(f"Failed to delete temp file {temp_path}: {e}")
+            cleanup_temp_file(temp_file)
 
     async def extract_aspects_only(
         self, proposal_bytes: bytes, filename: str = "No filename provided"
@@ -134,11 +126,7 @@ class ExtractionProcessor:
         """
         temp_file = None
         try:
-            with tempfile.NamedTemporaryFile(
-                delete=False, suffix=".pdf", mode="wb"
-            ) as temp_file:
-                temp_file.write(proposal_bytes)
-                temp_path = temp_file.name
+            temp_path, temp_file = create_temp_file(proposal_bytes)
 
             with DocumentExtractor(temp_path, filename) as extractor:
                 (
@@ -166,13 +154,7 @@ class ExtractionProcessor:
             )
             return None
         finally:
-            if temp_file:
-                temp_path = temp_file.name
-                if os.path.exists(temp_path):
-                    try:
-                        os.unlink(temp_path)
-                    except Exception as e:
-                        logger.warning(f"Failed to delete temp file {temp_path}: {e}")
+            cleanup_temp_file(temp_file)
 
     def extract_proponent(self, extracted_details: Dict[str, Any]) -> ProponentDto:
         """
@@ -226,3 +208,72 @@ class ExtractionProcessor:
             duration=duration_str,
             sector=sector,
         )
+
+    async def extract_proponent_name_from_bytes(
+        self, document_bytes: bytes, filename: str = "Document"
+    ) -> Optional[str]:
+        """
+        Extract the proponent/company name from a document's bytes.
+
+        Uses DocumentExtractor + ProponentNameExtractor to pull the company/proponent
+        name from the document. This reuses the existing extractor patterns.
+
+        Args:
+            document_bytes: PDF file bytes
+            filename: Original filename for logging
+
+        Returns:
+            Proponent name if found, None otherwise
+        """
+        temp_file = None
+        try:
+            temp_path, temp_file = create_temp_file(document_bytes)
+
+            with DocumentExtractor(temp_path, filename) as extractor:
+                all_text = extractor._get_page_text_ocr(0)
+                proponent_name = extractor.proponent_name_extractor.extract(all_text)
+
+            logger.info(f"Extracted proponent name from '{filename}': {proponent_name}")
+            return proponent_name
+
+        except Exception as e:
+            logger.error(
+                f"Failed to extract proponent name from '{filename}': {e}",
+                exc_info=True,
+            )
+            return None
+        finally:
+            cleanup_temp_file(temp_file)
+
+    def validate_proponent_match(
+        self, proposal_name: Optional[str], tna_name: Optional[str]
+    ) -> None:
+        """
+        Validate that proponent names match across proposal and TNA documents.
+
+        Normalizes both names (lowercase, strip punctuation/extra whitespace)
+        then compares.
+
+        Args:
+            proposal_name: Proponent name from proposal document
+            tna_name: Proponent name from TNA document
+
+        Raises:
+            BadRequestException: If names don't match after normalization
+        """
+        normalized_proposal = normalize_company_name(proposal_name)
+        normalized_tna = normalize_company_name(tna_name)
+
+        logger.info(
+            f"Comparing normalized proponent names: "
+            f"proposal='{normalized_proposal}' vs tna='{normalized_tna}'"
+        )
+
+        if normalized_proposal != normalized_tna:
+            raise BadRequestException(
+                detail=(
+                    f"Proponent name mismatch: Proposal contains '{proposal_name}' "
+                    f"but TNA document contains '{tna_name}'. "
+                    f"Please ensure the documents are for the same proponent."
+                )
+            )

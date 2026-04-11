@@ -196,7 +196,7 @@ class DocumentExtractor:
         """Extract text from a specific page using Tesseract OCR as fallback."""
         logger.debug(f"Running OCR on page {page_index} of {self.filename}")
         page = self.doc.load_page(page_index)
-        tp = page.get_textpage_ocr(language="eng", dpi=300, full=True)
+        tp = page.get_textpage_ocr(language="eng", dpi=600, full=True)
         return str(page.get_text("text", textpage=tp))
 
     def _get_all_text_ocr(self, starting_page_index: int) -> str:
