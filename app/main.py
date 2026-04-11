@@ -1,3 +1,6 @@
+import logging.config
+import tomllib
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,6 +11,11 @@ from app.modules import (
 )
 from app.common.interceptors.logging_interceptor import LoggingInterceptor
 from app.core.config import settings
+
+log_config_path = Path("logging.toml")
+if log_config_path.exists():
+    with open(log_config_path, "rb") as f:
+        logging.config.dictConfig(tomllib.load(f))
 
 app = FastAPI(
     title=settings.app_name,

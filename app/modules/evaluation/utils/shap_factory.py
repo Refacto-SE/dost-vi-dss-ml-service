@@ -6,6 +6,10 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+# Suppress SHAP internal debug logs
+logging.getLogger("shap").setLevel(logging.WARNING)
+logging.getLogger("shap.explainers").setLevel(logging.WARNING)
+
 _explainer_cache: dict[Path, Any] = {}
 
 
