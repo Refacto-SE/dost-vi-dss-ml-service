@@ -57,7 +57,8 @@ class ExtractionProcessor:
         Returns:
             Dictionary with all extracted project details, or None on failure
         """
-        temp_file = None
+        temp_path = None
+
         try:
             temp_path, temp_file = create_temp_file(proposal_bytes)
 
@@ -103,7 +104,7 @@ class ExtractionProcessor:
             )
             return None
         finally:
-            cleanup_temp_file(temp_file)
+            cleanup_temp_file(temp_path)
 
     async def extract_aspects_only(
         self, proposal_bytes: bytes, filename: str = "No filename provided"
@@ -124,6 +125,7 @@ class ExtractionProcessor:
             financial_aspect, socio_economic_aspect, management_aspect.
             Returns None on failure.
         """
+        temp_path = None
         temp_file = None
         try:
             temp_path, temp_file = create_temp_file(proposal_bytes)
@@ -154,7 +156,7 @@ class ExtractionProcessor:
             )
             return None
         finally:
-            cleanup_temp_file(temp_file)
+            cleanup_temp_file(temp_path)
 
     def extract_proponent(self, extracted_details: Dict[str, Any]) -> ProponentDto:
         """
@@ -225,13 +227,16 @@ class ExtractionProcessor:
         Returns:
             Proponent name if found, None otherwise
         """
-        temp_file = None
+        temp_path = None
+
         try:
             temp_path, temp_file = create_temp_file(document_bytes)
 
             with DocumentExtractor(temp_path, filename) as extractor:
-                all_text = extractor._get_page_text_ocr(0)
-                proponent_name = extractor.proponent_name_extractor.extract(all_text)
+                first_page_text = extractor._get_page_text_ocr(0)
+                proponent_name = extractor.proponent_name_extractor.extract(
+                    first_page_text
+                )
 
             logger.info(f"Extracted proponent name from '{filename}': {proponent_name}")
             return proponent_name
@@ -243,7 +248,7 @@ class ExtractionProcessor:
             )
             return None
         finally:
-            cleanup_temp_file(temp_file)
+            cleanup_temp_file(temp_path)
 
     def validate_proponent_match(
         self, proposal_name: Optional[str], tna_name: Optional[str]
@@ -261,6 +266,12 @@ class ExtractionProcessor:
         Raises:
             BadRequestException: If names don't match after normalization
         """
+        if not proposal_name or not tna_name:
+            logger.info(
+                "Skipping proponent match validation due to missing name extraction."
+            )
+            return
+
         normalized_proposal = normalize_company_name(proposal_name)
         normalized_tna = normalize_company_name(tna_name)
 

@@ -26,16 +26,16 @@ def create_temp_file(document_bytes: bytes) -> tuple[str, IO[bytes]]:
     return temp_file.name, temp_file
 
 
-def cleanup_temp_file(temp_file: IO[bytes] | None) -> None:
+def cleanup_temp_file(temp_file_path: str | os.PathLike | None) -> None:
     """
     Clean up a temporary file.
 
     Args:
-        temp_file: The temporary file object
+        temp_file_path: The path to the temporary file
     """
-    if temp_file:
+    if temp_file_path:
         try:
-            if os.path.exists(temp_file.name):
-                os.unlink(temp_file.name)
+            if os.path.exists(temp_file_path):
+                os.unlink(temp_file_path)
         except Exception as e:
-            logger.warning(f"Failed to delete temp file {temp_file.name}: {e}")
+            logger.warning(f"Failed to delete temp file {temp_file_path}: {e}")
