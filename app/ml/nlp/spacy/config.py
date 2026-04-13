@@ -11,7 +11,7 @@ from app.core.config import settings
 
 # Paths
 CSV_DIR = settings.csv_dir
-INPUT_CSV_PATH = CSV_DIR / "labeled_data_v1.csv"
+INPUT_CSV_PATH = CSV_DIR / "labeled_cleaned.csv"
 OUTPUT_CSV_PATH = CSV_DIR / "processed_nlp_data.csv"
 
 # spaCy Model
@@ -22,4 +22,4 @@ BATCH_SIZE = settings.spacy_batch_size
 DISABLE_COMPONENTS: List[str] = settings.spacy_disable_components
 
 # Column Configuration
-TEXT_COLUMNS: List[str] = settings.spacy_text_columns
+TEXT_COLUMNS: List[str] = settings.nlp_text_columns

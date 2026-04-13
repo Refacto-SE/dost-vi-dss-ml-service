@@ -167,14 +167,14 @@ class DecisionService:
         if section is None and base_key == "marketing":
             # Marketing doesn't appear in our 6 sections; approximate from avg
             avg_score = float(
-                np.mean([s.success_score for s in sections]) if sections else 50.0
+                np.mean([s._success_score for s in sections]) if sections else 50.0
             )
             return DecisionService._score_to_proba(avg_score)
 
         if section is None:
             return np.array([1 / num_classes] * num_classes)
 
-        return DecisionService._score_to_proba(section.success_score)
+        return DecisionService._score_to_proba(section._success_score)
 
     @staticmethod
     def _score_to_proba(score: float) -> np.ndarray:

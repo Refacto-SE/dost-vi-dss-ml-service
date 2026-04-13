@@ -133,10 +133,14 @@ ML_SERVICE_AUTH_KEY=your_secure_internal_key
 
 ## 📋 Prerequisites
 
-Before running this service, ensure you have:
+Before running this service locally, ensure you have:
 
 - **Python**: 3.12 to 3.14
 - **Poetry**: Latest version for dependency management
+- **Tesseract OCR**: Required for PDF extraction and OCR parsing
+  - **macOS:** `brew install tesseract tesseract-lang`
+  - **Ubuntu/Debian:** `sudo apt-get install tesseract-ocr tesseract-ocr-eng`
+  - **Windows:** Download the installer from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki)
 - **Docker**: Optional, for containerized deployment
 
 ---
@@ -333,6 +337,21 @@ poetry run cleaning
 - Prepares data for model training
 - Exports cleaned dataset
 
+#### Labeling
+
+Merge refund labels into the extracted dataset before cleaning:
+
+```bash
+poetry run labeling
+```
+
+**What it does:**
+
+- Reads refund workbooks from the labeling input directory
+- Extracts rate and status of refund labels
+- Merges labels with the intermediate extracted CSV (default `data.csv`)
+- Writes a labeled CSV dataset (default `labeled.csv`) that the cleaning step consumes
+
 #### NLP Processing
 
 Run NLP pipeline for text processing and embedding generation:
@@ -352,6 +371,7 @@ poetry run nlp
 
 - Extraction script: `app/ml/data/extraction/main.py`
 - Cleaning script: `app/ml/data/cleaning/main.py`
+- Labeling script: `app/ml/data/labeling/main.py`
 - NLP script: `app/ml/nlp/main.py`
 - Defined in `pyproject.toml` under `[tool.poetry.scripts]`
 

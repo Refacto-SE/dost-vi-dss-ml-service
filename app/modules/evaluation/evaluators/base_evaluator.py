@@ -12,6 +12,7 @@ from app.modules.evaluation.dto import (
     RecommendationDto,
     ModelMetadataDto,
 )
+from app.ml.training.config.target_config import TargetConfig
 
 
 class BaseEvaluator(ABC):
@@ -68,10 +69,12 @@ class BaseEvaluator(ABC):
             SectionEvaluationDto object
         """
 
-        return SectionEvaluationDto(
+        success_label = TargetConfig().classify_rate_of_refund(score).title()
+
+        dto = SectionEvaluationDto(
             section_id=self.section_id,
             section_name=self.section_name,
-            success_score=score,
+            success_label=success_label,
             confidence_score=confidence_score,
             explanation=EvaluationExplanationDto(
                 reasoning=reasoning,
@@ -84,3 +87,5 @@ class BaseEvaluator(ABC):
                 storage_path="N/A",  # rule-based; no trained model file
             ),
         )
+        dto._success_score = score
+        return dto

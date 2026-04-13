@@ -124,7 +124,7 @@ class ScoreThresholds:
     proba_mid: float = 50.0
 
     # LLM skip threshold
-    llm_skip: float = 101  # temp: for demo
+    llm_skip: str = "High"  # temp: for demo
 
 
 SCORE_THRESHOLDS = ScoreThresholds()
@@ -318,12 +318,9 @@ def get_final_decision_model_metadata() -> ModelMetadata:
 
 # Maps each aspect text field name to its corresponding BERT embedding key.
 # Order is preserved for consistent feature vector construction.
-ASPECT_FIELDS: Tuple[Tuple[str, str], ...] = (
-    ("marketing_aspect", "marketing_bert_embeddings"),
-    ("technological_aspect", "technological_bert_embeddings"),
-    ("financial_aspect", "financial_bert_embeddings"),
-    ("management_aspect", "management_bert_embeddings"),
-    ("socio_economic_aspect", "socio_economic_bert_embeddings"),
+ASPECT_FIELDS: Tuple[Tuple[str, str], ...] = tuple(
+    (f"{aspect}_aspect", f"{aspect}_bert_embeddings")
+    for aspect in settings.EXPECTED_ASPECTS
 )
 
 

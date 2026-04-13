@@ -13,8 +13,8 @@ from typing import List
 class TargetVariable(str, Enum):
     """Supported target variables for training."""
 
-    STATUS = "Status"
-    REPAYMENT = "repayment_class"
+    STATUS = "status_of_refund"
+    rate_of_refund = "rate_of_refund"
 
 
 @dataclass
@@ -23,27 +23,27 @@ class TargetConfig:
 
     Only one target variable should be used per training run.
     Set `target` to choose between project status classification
-    and repayment performance classification.
+    and rate_of_refund performance classification.
 
     Attributes:
         target: The active target variable
         status_column: Column name for project status labels
-        repayment_column: Column name for repayment rate values
-        repayment_low_threshold: Rates below this are classified as 'low'
-        repayment_medium_threshold: Rates below this (but above low) are 'medium'
-        repayment_class_labels: Ordered class labels for repayment classification
+        rate_of_refund_column: Column name for rate_of_refund rate values
+        rate_of_refund_low_threshold: Rates below this are classified as 'low'
+        rate_of_refund_medium_threshold: Rates below this (but above low) are 'medium'
+        rate_of_refund_class_labels: Ordered class labels for rate_of_refund classification
     """
 
-    target: TargetVariable = TargetVariable.REPAYMENT
+    target: TargetVariable = TargetVariable.rate_of_refund
 
     # Status target settings
-    status_column: str = "Status"
+    status_column: str = "status_of_refund"
 
-    # Repayment target settings
-    repayment_column: str = "repayment_rate"
-    repayment_low_threshold: float = 60.0
-    repayment_medium_threshold: float = 95.0
-    repayment_class_labels: List[str] = field(
+    # rate_of_refund target settings
+    rate_of_refund_column: str = "rate_of_refund"
+    rate_of_refund_low_threshold: float = 60.0
+    rate_of_refund_medium_threshold: float = 95.0
+    rate_of_refund_class_labels: List[str] = field(
         default_factory=lambda: ["low", "medium", "high"]
     )
 
@@ -53,29 +53,29 @@ class TargetConfig:
         return self.target == TargetVariable.STATUS
 
     @property
-    def is_repayment_target(self) -> bool:
-        """Check if the active target is repayment classification."""
-        return self.target == TargetVariable.REPAYMENT
+    def is_rate_of_refund_target(self) -> bool:
+        """Check if the active target is rate_of_refund classification."""
+        return self.target == TargetVariable.rate_of_refund
 
     @property
     def label_column(self) -> str:
         """Get the column name used for dropping NaN rows during loading."""
         if self.is_status_target:
             return self.status_column
-        return self.repayment_column
+        return self.rate_of_refund_column
 
-    def classify_repayment(self, rate: float) -> str:
-        """Classify a repayment rate into a category.
+    def classify_rate_of_refund(self, rate: float) -> str:
+        """Classify a rate_of_refund rate into a category.
 
         Args:
-            rate: Repayment rate percentage (0-100)
+            rate: rate_of_refund rate percentage (0-100)
 
         Returns:
             Classification label: 'low', 'medium', or 'high'
         """
-        if rate < self.repayment_low_threshold:
+        if rate < self.rate_of_refund_low_threshold:
             return "low"
-        elif rate < self.repayment_medium_threshold:
+        elif rate < self.rate_of_refund_medium_threshold:
             return "medium"
         else:
             return "high"
