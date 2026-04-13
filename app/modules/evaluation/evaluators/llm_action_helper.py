@@ -55,7 +55,7 @@ def get_label_config(success_label: str) -> Dict[str, Any]:
     mapping = {
         "Low": {"count": 3, "impact_level": "High Impact"},
         "Medium": {"count": 2, "impact_level": "Medium Impact"},
-        "High": {"count": 1, "impact_level": "Enhancement"},
+        "High": {"count": 1, "impact_level": "Low Impact"},
     }
     return mapping.get(success_label, {"count": 2, "impact_level": "Medium Impact"})
 

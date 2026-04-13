@@ -47,7 +47,7 @@ class RecommendationDto(BaseModel):
     category: Literal["Financial", "Technical", "Team", "Market", "Operations"] = Field(
         ..., description="Recommendation category"
     )
-    impact_level: Literal["High Impact", "Medium Impact", "Enhancement"] = Field(
+    impact_level: Literal["High Impact", "Medium Impact", "Low Impact"] = Field(
         ..., description="Impact level of the recommendation"
     )
     title: str = Field(..., description="Recommendation title")
