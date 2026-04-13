@@ -163,7 +163,7 @@ def generate_fallback_recommendations(
         recommendations.append(
             RecommendationDto(
                 category="Operations",
-                impact_level="Low Impact",
+                impact_level="Medium Impact",
                 title="Pursue Environmental Certifications",
                 description="Consider obtaining relevant environmental certifications (e.g., ISO 14001) to demonstrate commitment to environmental management.",
                 display_order=rec_order,

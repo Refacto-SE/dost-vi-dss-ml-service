@@ -29,7 +29,6 @@ _SYSTEM_PROMPT = (
     "Return ONLY a JSON array of recommendation objects with the following fields:\n"
     "- title: short summary of the issue\n"
     "- description: explanation of the weakness or risk\n"
-    '- impact_level: one of ["High Impact", "Medium Impact", "Low Impact"]\n'
     "- action_items: list of concrete steps the authors should take to fix the issue\n\n"
     "Guidelines:\n"
     "- Challenge assumptions and claims\n"
@@ -39,8 +38,26 @@ _SYSTEM_PROMPT = (
     "- Base critiques on the provided text while inferring likely missing elements\n"
     "- Be concise but rigorous\n"
     "- Do not output anything except the JSON array\n\n"
-    f"Return at most {LLM_PARAMS.max_recommendations} recommendations."
+    "Return exactly the number of recommendations specified in the prompt."
 )
+
+
+def get_label_config(success_label: str) -> Dict[str, Any]:
+    """
+    Map success_label to recommendation count and impact level.
+
+    Args:
+        success_label: The predicted success classification (Low/Medium/High)
+
+    Returns:
+        Dictionary with 'count' and 'impact_level' keys
+    """
+    mapping = {
+        "Low": {"count": 3, "impact_level": "High Impact"},
+        "Medium": {"count": 2, "impact_level": "Medium Impact"},
+        "High": {"count": 1, "impact_level": "Low Impact"},
+    }
+    return mapping.get(success_label, {"count": 2, "impact_level": "Medium Impact"})
 
 
 async def generate_llm_recommendations(
@@ -75,13 +92,20 @@ async def generate_llm_recommendations(
     if success_label == SCORE_THRESHOLDS.llm_skip:
         return []
 
+    # Get count and impact level from success_label
+    config = get_label_config(success_label)
+    count = config["count"]
+    impact_level = config["impact_level"]
+
     client = get_llm_client()
-    prompt = _build_prompt(section_name, section_text, success_label, data, tna_text)
+    prompt = _build_prompt(
+        section_name, section_text, success_label, data, count, tna_text
+    )
 
     try:
         response = await client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
         if response:
-            parsed = _parse_llm_response(response, category)
+            parsed = _parse_llm_response(response, category, count, impact_level)
             if parsed:
                 logger.info(
                     "LLM generated %d recommendations for %s",
@@ -105,6 +129,7 @@ def _build_prompt(
     section_text: str,
     success_label: str,
     data: Dict[str, Any],
+    recommendation_count: int,
     tna_text: str = "",
 ) -> str:
     """Build a concise prompt for the LLM."""
@@ -129,14 +154,28 @@ def _build_prompt(
         f"Rating: {success_label}\n\n"
         f"Section Content:\n{truncated}\n"
         f"{tna_section}"
-        f"Generate improvement recommendations for this section {section_name}."
+        f"Generate exactly {recommendation_count} improvement recommendations for this section {section_name}."
     )
 
 
 def _parse_llm_response(
-    response: str, default_category: str
+    response: str,
+    default_category: str,
+    count: int,
+    impact_level: str,
 ) -> Optional[List[RecommendationDto]]:
-    """Parse LLM JSON response into RecommendationDto objects."""
+    """
+    Parse LLM JSON response into RecommendationDto objects.
+
+    Args:
+        response: Raw LLM response string
+        default_category: Default category for recommendations
+        count: Exact number of recommendations to extract
+        impact_level: Impact level to assign to all recommendations
+
+    Returns:
+        List of RecommendationDto objects or None if parsing fails
+    """
     try:
         # Try to extract JSON from the response
         start = response.find("[")
@@ -148,57 +187,27 @@ def _parse_llm_response(
         if not isinstance(raw, list):
             return None
 
-        valid_impacts = {"High Impact", "Medium Impact", "Low Impact"}
-
-        # Collect all action items across all recommendations into a single rec
-        all_action_items: List[ActionItemDto] = []
-        highest_impact: str = "Low Impact"
-        impact_rank = {"High Impact": 3, "Medium Impact": 2, "Low Impact": 1}
-        titles: List[str] = []
-
-        for item in raw[: LLM_PARAMS.max_recommendations]:
-            impact_val: str = item.get("impact_level", "Medium Impact")
-            if impact_val not in valid_impacts:
-                impact_val = "Medium Impact"
-            if impact_rank.get(impact_val, 0) > impact_rank.get(highest_impact, 0):
-                highest_impact = impact_val
-
-            title = item.get("title", "").strip()
-            if title:
-                titles.append(title)
-
-            for ai in item.get("action_items", [])[
-                : LLM_PARAMS.max_action_items_per_rec
-            ]:
-                all_action_items.append(
-                    ActionItemDto(
-                        description=str(ai),
-                        display_order=len(all_action_items) + 1,
-                    )
+        recommendations: List[RecommendationDto] = []
+        for i, item in enumerate(raw[:count]):
+            action_items: List[ActionItemDto] = [
+                ActionItemDto(
+                    description=str(ai),
+                    display_order=j + 1,
                 )
+                for j, ai in enumerate(
+                    item.get("action_items", [])[: LLM_PARAMS.max_action_items_per_rec]
+                )
+            ]
 
-        if not all_action_items:
-            return None
-
-        combined_title = (
-            titles[0] if len(titles) == 1 else f"{default_category} Improvements"
-        )
-        combined_description = (
-            "; ".join(titles)
-            if titles
-            else f"{default_category} improvements identified."
-        )
-
-        recommendations: List[RecommendationDto] = [
-            RecommendationDto(
+            rec = RecommendationDto(
                 category=default_category,  # type: ignore[arg-type]
-                impact_level=highest_impact,  # type: ignore[arg-type]
-                title=combined_title,
-                description=combined_description,
-                display_order=1,
-                action_items=all_action_items,
+                impact_level=impact_level,  # type: ignore[arg-type]
+                title=item.get("title", "").strip(),
+                description=item.get("description", "").strip(),
+                display_order=i + 1,
+                action_items=action_items,
             )
-        ]
+            recommendations.append(rec)
 
         return recommendations if recommendations else None
     except (json.JSONDecodeError, KeyError, TypeError) as e:
