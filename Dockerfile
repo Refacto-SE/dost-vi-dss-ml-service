@@ -22,6 +22,8 @@ RUN --mount=type=cache,target=/tmp/poetry_cache \
     fi && \
     pip cache purge
 
+# ─────────────────────────────────────────────────────────────────────────────
+
 FROM python:3.12.7-slim AS runtime
 
 RUN apt-get update && \
@@ -29,6 +31,9 @@ RUN apt-get update && \
     tesseract-ocr \
     tesseract-ocr-eng && \
     rm -rf /var/lib/apt/lists/*
+
+RUN addgroup --system --gid 1000 appgroup && \
+    adduser --system --uid 1000 --ingroup appgroup appuser
 
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
@@ -41,6 +46,10 @@ COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 
 WORKDIR /app
 COPY app ./app
+
+RUN chown -R appuser:appgroup /app
+
+USER appuser
 
 EXPOSE 8000
 

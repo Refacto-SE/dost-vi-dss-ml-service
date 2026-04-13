@@ -4,6 +4,7 @@ Interfaces with a local Ollama instance for generating action items and summarie
 """
 
 import asyncio
+import json
 import logging
 import time
 from typing import Optional
@@ -13,6 +14,21 @@ import httpx
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _extract_ollama_error(response: httpx.Response) -> str:
+    """Return the most useful error string from an Ollama HTTP error response."""
+    try:
+        data = response.json()
+        if isinstance(data, dict):
+            error = data.get("error")
+            if isinstance(error, str) and error.strip():
+                return error.strip()
+            return json.dumps(data)
+    except Exception:
+        pass
+
+    return response.text.strip()
 
 
 class LLMClient:
@@ -144,6 +160,30 @@ class LLMClient:
             )
             # Invalidate cache so the next request re-checks
             self._available = False
+            return None
+        except httpx.HTTPStatusError as e:
+            error_text = _extract_ollama_error(e.response)
+            if (
+                e.response.status_code >= 500
+                and "requires more system memory" in error_text.lower()
+            ):
+                logger.warning(
+                    "Ollama model '%s' cannot be loaded on this host: %s. "
+                    "Falling back to rule-based generation and suppressing "
+                    "retries until the availability TTL expires.",
+                    self.model,
+                    error_text,
+                )
+                self._available = False
+                self._checked_at = time.monotonic()
+                return None
+
+            logger.warning(
+                "Ollama generation failed with HTTP %s for model '%s': %s",
+                e.response.status_code,
+                self.model,
+                error_text or str(e),
+            )
             return None
         except Exception as e:
             logger.warning("Ollama generation failed: %s", e)
