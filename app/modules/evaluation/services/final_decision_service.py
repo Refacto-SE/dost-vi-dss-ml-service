@@ -38,7 +38,7 @@ def _load_model():
     if _model is None:
         with open(_MODEL_PATH, "rb") as f:
             _model = pickle.load(f)
-        logger.info("Final decision model loaded from %s", _MODEL_PATH)
+        logger.info("Final decision model loaded from %s", str(_MODEL_PATH))
     return _model
 
 
@@ -47,7 +47,7 @@ def _load_label_encoder():
     if _label_encoder is None:
         with open(_LABEL_ENCODER_PATH, "rb") as f:
             _label_encoder = pickle.load(f)
-        logger.info("Label encoder loaded from %s", _LABEL_ENCODER_PATH)
+        logger.info("Label encoder loaded from %s", str(_LABEL_ENCODER_PATH))
     return _label_encoder
 
 
@@ -134,10 +134,7 @@ class DecisionService:
         success_rate = float(sum(proba_out[i] * ((i + 1) / n) for i in range(n))) * 100
 
         logger.info(
-            "Final decision — class=%d (%s), success=%.1f, confidence=%.1f",
-            predicted_class,
-            success_rate,
-            confidence,
+            f"Final decision — class={predicted_class}, success={success_rate:.1f}, confidence={confidence:.1f}"
         )
         return round(success_rate, 2), round(confidence, 2)
 

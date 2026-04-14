@@ -17,10 +17,10 @@ class ProponentNameExtractor(BaseExtractor[Optional[str]]):
 
     def extract(self, text: str) -> Optional[str]:
         """
-        Extract proponent name from proposal text
+        Extract proponent name from text
 
         Args:
-            text: The proposal text (lowercase)
+            text: The text (lowercase)
 
         Returns:
             Proponent name if found, None otherwise
@@ -28,10 +28,10 @@ class ProponentNameExtractor(BaseExtractor[Optional[str]]):
         patterns = [
             r"name\s+of\s+firm[:\s]+([^\n]+)",
             r"name\s+of\s+enterprise[:\s]+([^\n]+)",
-            r"company\s*name[:\s]+([^\n]+)",
             r"organization[:\s]+([^\n]+)",
             r"proponent[:\s]+([^\n]+)",
             r"firm\s*name[:\s]+([^\n]+)",
+            r"company\s*[:\s]+([^\n\r]+)",
         ]
 
         for pattern in patterns:
