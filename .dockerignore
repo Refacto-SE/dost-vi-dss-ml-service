@@ -57,6 +57,10 @@ docs/
 *.doc
 *.xlsx
 
+# Data Folder
+
+app/ml/data/raw/
+
 # Logs
 *.log
 logs/

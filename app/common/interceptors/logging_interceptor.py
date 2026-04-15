@@ -3,10 +3,22 @@ Logging Interceptor
 Logs incoming requests and outgoing responses
 """
 
-import time
 import logging
+import logging.config
+import tomllib
+import time
+from pathlib import Path
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
+
+
+def initialize_logging():
+    """Initialize logging from config file"""
+    log_config_path = Path(__file__).parent.parent.parent.parent / "logging.toml"
+    if log_config_path.exists():
+        with open(log_config_path, "rb") as f:
+            logging.config.dictConfig(tomllib.load(f))
+
 
 logger = logging.getLogger(__name__)
 
