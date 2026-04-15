@@ -41,6 +41,7 @@ COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 
 WORKDIR /app
 COPY app ./app
+COPY logging.toml ./
 
 EXPOSE 8000
 
