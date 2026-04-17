@@ -7,8 +7,6 @@ import pickle
 from pathlib import Path
 from typing import Any
 
-import joblib
-
 logger = logging.getLogger(__name__)
 
 # Module-level cache keyed by model path string.
@@ -31,19 +29,11 @@ def load_pca_model(path: Path | str) -> object | None:
         return _PCA_MODEL_CACHE[cache_key]
 
     try:
-        model = joblib.load(pca_path)
-    except Exception as joblib_exc:
-        try:
-            with open(pca_path, "rb") as model_file:
-                model = pickle.load(model_file)
-        except Exception as pickle_exc:
-            logger.warning(
-                "Failed to load PCA model at %s via joblib/pickle: %s | %s",
-                pca_path,
-                joblib_exc,
-                pickle_exc,
-            )
-            return None
+        with open(pca_path, "rb") as model_file:
+            model = pickle.load(model_file)
+    except Exception as exc:
+        logger.warning(f"Failed to load PCA model at {pca_path}: {exc}")
+        return None
 
     _PCA_MODEL_CACHE[cache_key] = model
     return model
