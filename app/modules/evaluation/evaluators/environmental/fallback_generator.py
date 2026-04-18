@@ -49,7 +49,7 @@ def generate_fallback_recommendations(
     if env_items:
         recommendations.append(
             RecommendationDto(
-                category="Operations",
+                category="Environmental and Health Impact & Gender Sensitivity",
                 impact_level=impact,  # type: ignore[arg-type]
                 title="Enhance Environmental Impact Assessment"
                 if environmental_aspect
@@ -95,7 +95,7 @@ def generate_fallback_recommendations(
     if health_items:
         recommendations.append(
             RecommendationDto(
-                category="Operations",
+                category="Environmental and Health Impact & Gender Sensitivity",
                 impact_level=h_impact,  # type: ignore[arg-type]
                 title="Strengthen Health and Safety Protocols"
                 if health_aspect
@@ -139,7 +139,7 @@ def generate_fallback_recommendations(
     if gender_items:
         recommendations.append(
             RecommendationDto(
-                category="Team",
+                category="Environmental and Health Impact & Gender Sensitivity",
                 impact_level="Medium Impact",
                 title="Enhance Gender Inclusivity Programs"
                 if gender_aspect
@@ -162,7 +162,7 @@ def generate_fallback_recommendations(
     if not any(kw in data_str for kw in compliance_keywords):
         recommendations.append(
             RecommendationDto(
-                category="Operations",
+                category="Environmental and Health Impact & Gender Sensitivity",
                 impact_level="Medium Impact",
                 title="Pursue Environmental Certifications",
                 description="Consider obtaining relevant environmental certifications (e.g., ISO 14001) to demonstrate commitment to environmental management.",

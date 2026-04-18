@@ -38,11 +38,10 @@ class ManagementActionItemGenerator:
         rule_based = generate_fallback_recommendations(data, success_label)
 
         return await generate_llm_recommendations(
-            section_name="Management Capability",
+            category="Management Capability",
             section_text=data.get("management_aspect", ""),
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Operations",
             tna_text=tna_text,
         )

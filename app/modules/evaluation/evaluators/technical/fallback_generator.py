@@ -72,7 +72,7 @@ def generate_fallback_recommendations(
 
     return [
         RecommendationDto(
-            category="Technical",
+            category="Technical Readiness",
             impact_level="High Impact"
             if success_label.lower() == "low"
             else "Medium Impact",

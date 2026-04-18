@@ -9,7 +9,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from app.modules.evaluation.constants import LLM_PARAMS, SCORE_THRESHOLDS
-from app.modules.evaluation.dto import ActionItemDto, RecommendationDto
+from app.modules.evaluation.dto import ActionItemDto, RecommendationDto, CategoryName
 
 logger = logging.getLogger(__name__)
 
@@ -61,12 +61,11 @@ def get_label_config(success_label: str) -> Dict[str, Any]:
 
 
 async def generate_llm_recommendations(
-    section_name: str,
+    category: CategoryName,
     section_text: str,
     success_label: str,
     data: Dict[str, Any],
     fallback_recommendations: List[RecommendationDto],
-    category: str = "Operations",
     tna_text: str = "",
 ) -> List[RecommendationDto]:
     """
@@ -74,12 +73,11 @@ async def generate_llm_recommendations(
     to the provided rule-based recommendations.
 
     Args:
-        section_name: Name of the evaluation section
+        category: Name of the evaluation section
         section_text: The raw aspect text for this section
         success_label: Predicted success classification label (Low/Medium/High)
         data: Full extracted project data
         fallback_recommendations: Rule-based recommendations to use on failure
-        category: Default category for LLM-generated recs
         tna_text: Matching TNA aspect text for this section, used as additional
             context in the LLM prompt
 
@@ -98,25 +96,28 @@ async def generate_llm_recommendations(
     impact_level = config["impact_level"]
 
     client = get_llm_client()
-    prompt = _build_prompt(
-        section_name, section_text, success_label, data, count, tna_text
-    )
+    prompt = _build_prompt(category, section_text, success_label, data, count, tna_text)
 
     try:
         response = await client.generate(prompt=prompt, system_prompt=_SYSTEM_PROMPT)
         if response:
-            parsed = _parse_llm_response(response, category, count, impact_level)
+            parsed = _parse_llm_response(
+                response,
+                category,
+                count,
+                impact_level,
+            )
             if parsed:
                 logger.info(
                     "LLM generated %d recommendations for %s",
                     len(parsed),
-                    section_name,
+                    category,
                 )
                 return parsed
     except Exception as e:
         logger.warning(
             "LLM recommendation generation failed for %s: %s — using fallback",
-            section_name,
+            category,
             e,
         )
 
@@ -125,7 +126,7 @@ async def generate_llm_recommendations(
 
 
 def _build_prompt(
-    section_name: str,
+    section_name: CategoryName,
     section_text: str,
     success_label: str,
     data: Dict[str, Any],
@@ -160,7 +161,7 @@ def _build_prompt(
 
 def _parse_llm_response(
     response: str,
-    default_category: str,
+    section_name: CategoryName,
     count: int,
     impact_level: str,
 ) -> Optional[List[RecommendationDto]]:
@@ -169,7 +170,7 @@ def _parse_llm_response(
 
     Args:
         response: Raw LLM response string
-        default_category: Default category for recommendations
+        section_name: Section name/category for recommendations
         count: Exact number of recommendations to extract
         impact_level: Impact level to assign to all recommendations
 
@@ -200,7 +201,7 @@ def _parse_llm_response(
             ]
 
             rec = RecommendationDto(
-                category=default_category,  # type: ignore[arg-type]
+                category=section_name,
                 impact_level=impact_level,  # type: ignore[arg-type]
                 title=item.get("title", "").strip(),
                 description=item.get("description", "").strip(),

@@ -38,11 +38,10 @@ class FinancialActionItemGenerator:
         rule_based = generate_fallback_recommendations(data, success_label)
 
         return await generate_llm_recommendations(
-            section_name="Financial Capacity",
+            category="Financial Capacity",
             section_text=data.get("financial_aspect", ""),
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Financial",
             tna_text=tna_text,
         )

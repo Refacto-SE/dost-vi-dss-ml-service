@@ -6,13 +6,14 @@ Data Transfer Objects for project evaluation
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 from typing import List, Literal
 
-SectionName = Literal[
+CategoryName = Literal[
     "Technical Readiness",
     "Financial Capacity",
     "Organizational Readiness",
     "Management Capability",
     "Socio-Economic Impact",
     "Environmental and Health Impact & Gender Sensitivity",
+    "Marketing Strategy",
 ]
 
 
@@ -44,9 +45,7 @@ class ActionItemDto(BaseModel):
 class RecommendationDto(BaseModel):
     """Recommendations for improvement"""
 
-    category: Literal["Financial", "Technical", "Team", "Market", "Operations"] = Field(
-        ..., description="Recommendation category"
-    )
+    category: CategoryName = Field(..., description="Section name/category")
     impact_level: Literal["High Impact", "Medium Impact", "Low Impact"] = Field(
         ..., description="Impact level of the recommendation"
     )
@@ -76,7 +75,7 @@ class EvaluationExplanationDto(BaseModel):
 class SectionEvaluationDto(BaseModel):
     """Evaluation of a specific project section"""
 
-    section_name: SectionName = Field(..., description="Name of the section")
+    section_name: CategoryName = Field(..., description="Name of the section")
     section_id: str = Field(..., description="Unique section identifier")
     success_label: str = Field(
         ...,
@@ -185,7 +184,7 @@ class MLResponseDto(BaseModel):
 
 
 __all__ = [
-    "SectionName",
+    "CategoryName",
     "ProponentDto",
     "ProjectDto",
     "ActionItemDto",
