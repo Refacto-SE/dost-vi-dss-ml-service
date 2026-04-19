@@ -102,7 +102,7 @@ async def generate_llm_recommendations(
 
     # Get count and impact level from success_label
     config = get_label_config(success_label)
-    count = config["count"]
+    count = min(config["count"], settings.llm_max_recommendations)
     impact_level = config["impact_level"]
 
     client = get_llm_client()
@@ -144,7 +144,7 @@ def _build_prompt(
     tna_text: str = "",
 ) -> str:
     """Build a concise prompt for the LLM."""
-    max_len = LLM_PARAMS.prompt_truncation_length
+    max_len = settings.llm_prompt_truncation_length
     truncated = section_text[:max_len] if len(section_text) > max_len else section_text
 
     project_title = data.get("project_title", "Unknown Project")
