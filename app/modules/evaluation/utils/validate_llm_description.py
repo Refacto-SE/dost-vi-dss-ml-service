@@ -71,17 +71,24 @@ def validate_llm_description(
         str(description or "")
     )
 
-    provided_action_items = (
-        action_items if isinstance(action_items, list) else [action_items]
-    )
+    if isinstance(action_items, list):
+        provided_action_items = action_items
+    elif action_items is None:
+        provided_action_items = []
+    else:
+        provided_action_items = [action_items]
 
     combined_action_texts = [
         _normalize_action_item_text(ai) for ai in provided_action_items
     ]
     combined_action_texts.extend(inline_action_items)
 
-    # Preserve order while removing empty and duplicate entries.
+    # Preserve order while removing empty, placeholder, and duplicate entries.
     deduped_action_texts = list(
-        dict.fromkeys(text for text in combined_action_texts if text)
+        dict.fromkeys(
+            text
+            for text in combined_action_texts
+            if text and text.casefold() not in {"none", "null"}
+        )
     )
     return description_text, deduped_action_texts

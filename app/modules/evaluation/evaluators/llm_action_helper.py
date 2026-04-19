@@ -154,7 +154,7 @@ def _build_prompt(
     if tna_text:
         truncated_tna = tna_text[:max_len] if len(tna_text) > max_len else tna_text
         tna_section = (
-            f"\nTNA (Training Needs Assessment) Reference for {section_name}:\n"
+            f"\nTNA (Technology Needs Assessment) Reference for {section_name}:\n"
             f"{truncated_tna}\n"
         )
 
