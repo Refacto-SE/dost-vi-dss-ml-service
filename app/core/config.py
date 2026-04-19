@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     ollama_model: str = "granite3.3"  # llama3.2
     ollama_timeout: float = 120.0
     llm_max_tokens: int = 1024
-    llm_temperature: float = 0.0
+    llm_temperature: float = 0.1
     llm_prompt_truncation_length: int = 2000
     llm_max_recommendations: int = 3
     llm_max_action_items: int = 5
