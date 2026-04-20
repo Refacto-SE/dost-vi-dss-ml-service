@@ -38,11 +38,10 @@ class TechnicalActionItemGenerator:
         rule_based = generate_fallback_recommendations(data, success_label)
 
         return await generate_llm_recommendations(
-            section_name="Technical Readiness",
+            category="Technical Readiness",
             section_text=data.get("technological_aspect", ""),
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Technical",
             tna_text=tna_text,
         )

@@ -38,11 +38,10 @@ class SocioEconomicActionItemGenerator:
         rule_based = generate_fallback_recommendations(data, success_label)
 
         return await generate_llm_recommendations(
-            section_name="Socio-Economic Impact",
+            category="Socio-Economic Impact",
             section_text=data.get("socio_economic_aspect", ""),
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Operations",
             tna_text=tna_text,
         )

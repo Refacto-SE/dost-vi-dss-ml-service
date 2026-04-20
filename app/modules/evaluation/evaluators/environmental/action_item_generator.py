@@ -52,11 +52,10 @@ class EnvironmentalActionItemGenerator:
         )
 
         return await generate_llm_recommendations(
-            section_name="Environmental and Health Impact & Gender Sensitivity",
+            category="Environmental and Health Impact & Gender Sensitivity",
             section_text=env_text,
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Operations",
             tna_text=tna_text,
         )

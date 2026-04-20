@@ -6,7 +6,7 @@ Base class for all section evaluators
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional, Any
 from app.modules.evaluation.dto import (
-    SectionName,
+    CategoryName,
     SectionEvaluationDto,
     EvaluationExplanationDto,
     RecommendationDto,
@@ -18,7 +18,7 @@ from app.ml.training.config.target_config import TargetConfig
 class BaseEvaluator(ABC):
     """Base class for all evaluators"""
 
-    def __init__(self, section_id: str, section_name: SectionName):
+    def __init__(self, section_id: str, section_name: CategoryName):
         """
         Initialize the evaluator
 
@@ -27,7 +27,7 @@ class BaseEvaluator(ABC):
             section_name: Human-readable name for the section
         """
         self.section_id = section_id
-        self.section_name: SectionName = section_name
+        self.section_name: CategoryName = section_name
 
     @abstractmethod
     async def evaluate(

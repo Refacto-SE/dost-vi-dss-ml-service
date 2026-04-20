@@ -40,11 +40,10 @@ class OrganizationalActionItemGenerator:
         # For organizational, use management_aspect text as context
         section_text = data.get("management_aspect", "")
         return await generate_llm_recommendations(
-            section_name="Organizational Readiness",
+            category="Organizational Readiness",
             section_text=section_text,
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Team",
             tna_text=tna_text,
         )

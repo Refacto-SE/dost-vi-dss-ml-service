@@ -38,11 +38,10 @@ class MarketingActionItemGenerator:
         rule_based = generate_fallback_recommendations(data, success_label)
 
         return await generate_llm_recommendations(
-            section_name="Marketing Strategy",
+            category="Marketing Strategy",
             section_text=data.get("marketing_aspect", ""),
             success_label=success_label,
             data=data,
             fallback_recommendations=rule_based,
-            category="Market",
             tna_text=tna_text,
         )
